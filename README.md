@@ -4,6 +4,12 @@
 
 # X_eTaL graphics
 
+<p align="center">
+  <img src="images/demo-triangle-metal.png" alt="The triangle demo on Metal: a triangle shading from red at the top to green and blue at the base, on a dark background" width="480">
+  <br>
+  <code>xetal-gfx demo triangle</code> on Metal (Apple M1 Ultra), captured from the window with <code>--capture</code>
+</p>
+
 Portable GPU graphics for [X_eTaL](https://github.com/softwarewrighter/X_eTaL),
 the eXperimental Extensible Typed Array Language: a small Rust
 renderer on [wgpu](https://wgpu.rs) with WGSL shaders, so an X_eTaL
@@ -98,7 +104,9 @@ median and 99th-percentile frame times; the 1% low is the frame rate
 over the slowest hundredth of frames, which shows stutter an average
 hides. `--vsync off` draws without waiting for the display, measuring
 the renderer rather than the refresh rate. `--seconds N` quits after N
-seconds. While the window cannot be seen (minimized, covered, or the
+seconds. `--capture FILE.png` saves the frame the window presented,
+after a second of drawing (the copy stalls that one frame, so measure
+without it). While the window cannot be seen (minimized, covered, or the
 screen locked) drawing pauses instead of spinning, and the demo says
 so.
 

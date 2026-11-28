@@ -58,6 +58,10 @@ pub enum Command {
         /// Quit by itself after this many seconds
         #[arg(long)]
         seconds: Option<f64>,
+        /// Save the frame the window shows after one second of drawing
+        /// as a PNG (what was presented, not a separate render)
+        #[arg(long)]
+        capture: Option<PathBuf>,
     },
 }
 

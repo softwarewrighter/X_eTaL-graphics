@@ -62,8 +62,9 @@ impl WindowSurface {
         let format = pick_format(&caps.formats)
             .ok_or_else(|| Error::Gpu("the surface offers no format for this adapter".into()))?;
         let size = surface_size(width, height).unwrap_or(Size::new(1, 1));
+        let copy = caps.usages & wgpu::TextureUsages::COPY_SRC;
         let config = wgpu::SurfaceConfiguration {
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | copy,
             format,
             color_space: wgpu::SurfaceColorSpace::Auto,
             width: size.width,
@@ -84,6 +85,18 @@ impl WindowSurface {
         };
         s.resize(gpu, width, height);
         Ok(s)
+    }
+
+    /// Whether presented frames can be copied out (`--capture`).
+    pub fn can_capture(&self) -> bool {
+        let rgba8 = matches!(
+            self.config.format,
+            wgpu::TextureFormat::Rgba8Unorm
+                | wgpu::TextureFormat::Rgba8UnormSrgb
+                | wgpu::TextureFormat::Bgra8Unorm
+                | wgpu::TextureFormat::Bgra8UnormSrgb
+        );
+        rgba8 && self.config.usage.contains(wgpu::TextureUsages::COPY_SRC)
     }
 
     /// The surface's color format.

@@ -9,4 +9,5 @@ Options:
       --backend <BACKEND>  Backend: auto (the platform's primary), metal, vulkan, dx12, gl, webgpu. An unavailable backend is an error, never a fallback [env: XETAL_GFX_BACKEND=] [default: auto]
       --vsync <VSYNC>      Wait for the display's refresh (on) or draw as fast as possible (off) [default: on] [possible values: on, off]
       --seconds <SECONDS>  Quit by itself after this many seconds
+      --capture <CAPTURE>  Save the frame the window shows after one second of drawing as a PNG (what was presented, not a separate render)
   -h, --help               Print help

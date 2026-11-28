@@ -43,3 +43,10 @@ pub fn unpad_rows(padded: &[u8], size: Size) -> Vec<u8> {
         .copied()
         .collect()
 }
+
+/// Swap BGRA pixels (common window-surface formats) to RGBA in place.
+pub fn bgra_to_rgba(pixels: &mut [u8]) {
+    for px in pixels.as_chunks_mut::<4>().0 {
+        px.swap(0, 2);
+    }
+}

@@ -24,11 +24,13 @@ fn main() -> ExitCode {
             scene,
             vsync,
             seconds,
+            capture,
         } => demo::run(DemoOptions {
             backend: cli.backend,
             scene,
             vsync: vsync == Switch::On,
             seconds,
+            capture,
         }),
     };
     match result {

@@ -4,7 +4,7 @@ use std::fmt;
 use std::str::FromStr;
 
 use graphics_core::Error;
-use graphics_image::{Rgba8, Size, padded_row_bytes, unpad_rows};
+use graphics_image::{Rgba8, Size, bgra_to_rgba, padded_row_bytes, unpad_rows};
 
 use crate::{Gpu, triangle::Triangle};
 
@@ -100,6 +100,33 @@ impl Renderer {
         self.encode(scene, &view, &mut encoder);
         gpu.queue.submit([encoder.finish()]);
         gpu.queue.present(frame);
+    }
+
+    /// Like `present`, and return the presented pixels as RGBA8 (the
+    /// surface must allow copies: `WindowSurface::can_capture`).
+    pub fn present_captured(
+        &self,
+        gpu: &Gpu,
+        scene: Scene,
+        frame: wgpu::SurfaceTexture,
+    ) -> Result<Rgba8, Error> {
+        let texture = &frame.texture;
+        let size = Size::new(texture.width(), texture.height());
+        let bgra = matches!(
+            texture.format(),
+            wgpu::TextureFormat::Bgra8Unorm | wgpu::TextureFormat::Bgra8UnormSrgb
+        );
+        let view = texture.create_view(&Default::default());
+        let mut encoder = gpu.device.create_command_encoder(&Default::default());
+        self.encode(scene, &view, &mut encoder);
+        let readback = copy_out(gpu, texture, size, &mut encoder);
+        gpu.queue.submit([encoder.finish()]);
+        gpu.queue.present(frame);
+        let mut image = read(gpu, &readback, size)?;
+        if bgra {
+            bgra_to_rgba(&mut image.data);
+        }
+        Ok(image)
     }
 }
 

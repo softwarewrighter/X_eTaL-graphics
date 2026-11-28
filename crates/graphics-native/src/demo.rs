@@ -1,31 +1,37 @@
 //! `xetal-gfx demo SCENE`: a scene in a window, redrawn continuously,
 //! with frame timing printed once a second and summarized on exit.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use graphics_core::{Backend, Error};
+use graphics_image::save_png;
 use graphics_metrics::FrameClock;
 use graphics_wgpu::{Frame, Gpu, Renderer, Scene, WindowSurface};
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
-
-/// How long to wait before trying again while the window is hidden.
-const HIDDEN_RETRY: Duration = Duration::from_millis(100);
 use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowId};
 
 use crate::platform;
 
+/// How long to wait before trying again while the window is hidden.
+const HIDDEN_RETRY: Duration = Duration::from_millis(100);
+/// How long to draw before capturing a frame (`--capture`).
+const CAPTURE_AFTER: Duration = Duration::from_secs(1);
+
 /// What to show and how.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct DemoOptions {
     pub backend: Backend,
     pub scene: Scene,
     pub vsync: bool,
     /// Quit by itself after this long (for measurements and recordings).
     pub seconds: Option<f64>,
+    /// Save one presented frame here, after a second of drawing.
+    pub capture: Option<PathBuf>,
 }
 
 /// Open the window and run until it is closed, Escape is pressed or
@@ -118,10 +124,29 @@ impl ApplicationHandler for App {
 
 impl App {
     fn redraw(&mut self, event_loop: &ActiveEventLoop) {
+        let due =
+            self.options.capture.is_some() && self.clock.elapsed(Instant::now()) >= CAPTURE_AFTER;
         let Some(s) = &mut self.state else { return };
         let frame = s.surface.frame(&s.gpu);
         pause(&mut self.paused_until, matches!(frame, Frame::Hidden));
         match frame {
+            Frame::Ready(frame) if due => {
+                let path = self.options.capture.take().unwrap_or_default();
+                let saved = s
+                    .renderer
+                    .present_captured(&s.gpu, self.options.scene, frame)
+                    .and_then(|image| {
+                        save_png(&image, &path)
+                            .map(|()| image.size)
+                            .map_err(Error::Gpu)
+                    });
+                match saved {
+                    Ok(size) => {
+                        println!("captured {} ({size}, the presented frame)", path.display())
+                    }
+                    Err(e) => return self.fail(event_loop, e),
+                }
+            }
             Frame::Ready(frame) => s.renderer.present(&s.gpu, self.options.scene, frame),
             Frame::Skip | Frame::Hidden => return,
             Frame::Lost => {
@@ -152,6 +177,13 @@ fn open(event_loop: &ActiveEventLoop, options: &DemoOptions) -> Result<State, Er
     let (gpu, surface) = Gpu::with_surface(options.backend, display, window.clone())?;
     let size = window.inner_size();
     let surface = WindowSurface::new(&gpu, surface, size.width, size.height, options.vsync)?;
+    if options.capture.is_some() && !surface.can_capture() {
+        return Err(Error::Gpu(format!(
+            "--capture: this {} window surface ({:?}) cannot be copied",
+            gpu.backend(),
+            surface.format()
+        )));
+    }
     let renderer = Renderer::new(&gpu, surface.format());
     Ok(State {
         window,
