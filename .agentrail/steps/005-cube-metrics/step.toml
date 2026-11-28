@@ -1,8 +1,9 @@
 number = 5
 slug = "cube-metrics"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. A rotating cube with frame metrics: depth buffer, a unifor..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T12:06:18"
-commits = []
+completed_at = "2026-11-28T15:01:16"
+commits = ["43b50a8262ce00b24483c103e2658b79ca9462af"]
