@@ -409,8 +409,12 @@ target add` for Rust targets. Note each install in
    `cfg`-gated under `crates/graphics-native/src/platform/`; run
    `scripts/check-targets.sh` before a commit that touches it.
 5. Rendering tests are headless offscreen renders compared with
-   committed PNG goldens under a tolerance (P7). A GPU test that finds
-   no adapter skips with a message. CLI output is pinned with reg-rs
+   committed PNG goldens in `tests/golden/` under a tolerance (P7).
+   A GPU test that finds no adapter skips with a message. `just bless`
+   (XETAL_GFX_BLESS=1) rewrites goldens: look at every rewritten image
+   before committing, and add a `NAME.BACKEND.png` override only when
+   a backend family genuinely rasterizes differently, recording why in
+   `docs/platforms.md`. CLI output is pinned with reg-rs
    under `reg/` (always via `scripts/reg.sh`); commit `.rgt`, `.out`,
    `.err`; filter host-specific lines.
 6. No panics on bad input or missing hardware: errors are values with

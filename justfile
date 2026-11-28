@@ -41,6 +41,14 @@ backends backend="auto": build
 info backend="auto": build
     {{gfx}} --backend {{backend}} info
 
+# Render a scene offscreen to a PNG, e.g. just render triangle work/tri.png 640x480
+render scene out size="512x512" backend="auto": build
+    {{gfx}} --backend {{backend}} render {{scene}} --out {{out}} --size {{size}}
+
+# Rewrite the golden images from this host's renders (review the diff before committing)
+bless:
+    XETAL_GFX_BLESS=1 cargo test -p graphics-wgpu --test offscreen
+
 # Run a demo by name, e.g. just demo triangle (arrives with step 4)
 demo name backend="auto": build
     {{gfx}} --backend {{backend}} demo {{name}}

@@ -1,6 +1,6 @@
 number = 3
 slug = "offscreen-triangle"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Headless rendering and the golden-image harness (P7). In g..."
 role = "production"
 context_files = []

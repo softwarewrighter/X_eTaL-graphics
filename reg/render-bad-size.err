@@ -1,0 +1,3 @@
+error: invalid value '640' for '--size <SIZE>': bad size '640' (expected WxH, e.g. 640x480)
+
+For more information, try '--help'.

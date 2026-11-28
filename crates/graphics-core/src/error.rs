@@ -16,6 +16,8 @@ pub enum Error {
     },
     /// The backend is offered, but no adapter answered.
     NoAdapter(Backend),
+    /// The GPU refused or failed an operation.
+    Gpu(String),
 }
 
 impl fmt::Display for Error {
@@ -38,6 +40,7 @@ impl fmt::Display for Error {
                 f,
                 "no {b} adapter found (is a {b} driver installed and the GPU supported?)"
             ),
+            Error::Gpu(message) => f.write_str(message),
         }
     }
 }

@@ -1,11 +1,14 @@
 //! The wgpu renderer of X_eTaL-graphics (plan P2): the only
-//! production renderer. It grows step by step: backend selection and
-//! adapter discovery now, offscreen and windowed rendering next.
+//! production renderer. Backend selection, adapter discovery, a
+//! headless device and offscreen rendering read back to RGBA8.
 
 mod convert;
+mod gpu;
 mod probe;
-mod select;
+mod render;
+mod triangle;
 
 pub use convert::{capabilities_of, features_of, key_limits_of};
-pub use probe::{probe, probe_backends};
-pub use select::wgpu_backends;
+pub use gpu::Gpu;
+pub use probe::{probe, probe_backends, wgpu_backends};
+pub use render::{CLEAR, FORMAT, Scene, render};

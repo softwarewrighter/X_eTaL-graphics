@@ -1,9 +1,8 @@
-//! Adapter discovery: every adapter wgpu finds for a backend.
+//! Backend selection and adapter discovery.
 
 use graphics_core::{AdapterReport, Backend, Error, InfoReport, Platform};
 
 use crate::convert::{capabilities_of, device_type_name};
-use crate::wgpu_backends;
 
 /// Reports for every adapter of `backends` (none if empty).
 pub fn probe_backends(backends: wgpu::Backends) -> Vec<AdapterReport> {
@@ -44,4 +43,17 @@ fn report_of(adapter: &wgpu::Adapter) -> AdapterReport {
         (info.vendor, info.device),
         capabilities_of(adapter),
     )
+}
+
+/// The wgpu backends to ask for. `Auto` is the current platform's
+/// primary backend alone, so wgpu never falls back silently (P5).
+pub fn wgpu_backends(backend: Backend) -> wgpu::Backends {
+    match backend {
+        Backend::Auto => wgpu_backends(Platform::current().primary()),
+        Backend::Metal => wgpu::Backends::METAL,
+        Backend::Vulkan => wgpu::Backends::VULKAN,
+        Backend::Dx12 => wgpu::Backends::DX12,
+        Backend::Gl => wgpu::Backends::GL,
+        Backend::WebGpu => wgpu::Backends::BROWSER_WEBGPU,
+    }
 }

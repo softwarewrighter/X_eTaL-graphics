@@ -1,0 +1,15 @@
+//! CPU-side images for X_eTaL-graphics: sizes, RGBA8 buffers, GPU row
+//! padding, comparison under a tolerance and PNG goldens (plan P7).
+//! No GPU here: everything is tested on any host.
+
+mod compare;
+mod golden;
+mod png;
+mod rgba;
+mod size;
+
+pub use compare::{Comparison, Tolerance, compare, diff_image};
+pub use golden::Golden;
+pub use png::{load_png, save_png};
+pub use rgba::{Rgba8, padded_row_bytes, unpad_rows};
+pub use size::Size;

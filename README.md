@@ -21,6 +21,7 @@ just backends                   # the backends this platform offers, the selecte
 just backends vulkan            # select one: an unavailable backend is an error, never a fallback
 just info                       # the selected backend's adapters: driver, features, limits, profile
 ./target/debug/xetal-gfx info --json      # the same as JSON (schema 1)
+just render triangle work/triangle.png    # render offscreen, no window, to a PNG
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
 just gate                       # everything: fmt, clippy, tests, goldens, other targets, docs
@@ -81,6 +82,21 @@ Exit codes: 0 success, 2 a backend this platform does not offer (or a
 usage error), 3 no adapter for the backend (no driver, or the GPU is
 unsupported).
 
+## Testing what is drawn
+
+Rendering is tested without a window: each scene is drawn into an
+offscreen texture, read back and compared with a committed PNG in
+`tests/golden/`, pixel by pixel, under a tolerance (a small difference
+per color channel, and a budget of differing pixels for edges that
+rasterize differently). On a mismatch the rendered image and a diff
+(differing pixels in red) are written to `work/golden/`. After an
+intended change, `just bless` rewrites the goldens from this machine's
+renders; review them before committing. `NAME.png` is shared by every
+backend; `NAME.BACKEND.png` (for example `triangle.gl.png`) overrides
+it for one backend family when its rasterization differs beyond the
+tolerance. A machine with no GPU adapter skips these tests with a
+message.
+
 ## Building for each platform
 
 - **macOS**: `cargo build --workspace`; Metal needs nothing more.
@@ -98,8 +114,11 @@ verified on which machine.
 
 ```
 crates/graphics-core     backends, platforms, profiles, errors (no GPU)
+crates/graphics-image    sizes, row padding, image comparison, PNG goldens (no GPU)
 crates/graphics-wgpu     the wgpu renderer
 crates/graphics-native   xetal-gfx, the command line and native demos
+shaders/wgsl/            WGSL shaders (validated by naga in the tests)
+tests/golden/            golden images
 reg/                     reg-rs goldens for the command line
 scripts/                 the gate, target checks, goldens, CHANGES.md check
 docs/                    platforms, design notes

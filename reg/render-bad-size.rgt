@@ -1,0 +1,2 @@
+command = "./target/debug/xetal-gfx render triangle --out work/reg/render-bad-size.png --size 640"
+exit_code = 2

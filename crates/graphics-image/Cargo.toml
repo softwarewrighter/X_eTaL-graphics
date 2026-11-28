@@ -1,0 +1,11 @@
+[package]
+name = "graphics-image"
+description = "CPU-side images for X_eTaL-graphics: sizes, row padding, comparison, PNG goldens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+image.workspace = true

@@ -36,7 +36,21 @@ adapter details recorded here.
 | 2026-11-28 | super.local | macos    | --      | --     | `cargo check` for aarch64-apple-darwin, x86_64-unknown-linux-gnu, x86_64-pc-windows-gnu, aarch64-linux-android | ok |
 | 2026-11-28 | super.local | macos    | --      | --     | `xetal-gfx backends`, unit tests, reg-rs goldens | ok |
 | 2026-11-28 | super.local | macos    | metal (auto and explicit) | not reported by wgpu's Metal backend | `xetal-gfx info`: one adapter, Apple M1 Ultra, integrated, vendor/device 0x0000/0x0000, profile G3 (ray-query and mesh-shader reported as experimental), 2D textures 16384, 8 bind groups, 29 storage buffers/stage, 1024 workgroup invocations, about 4 GiB buffers | ok |
+| 2026-11-28 | super.local | macos    | metal   | --     | offscreen triangle (256x256) against its golden; `xetal-gfx render triangle` | ok |
 | 2026-11-28 | super.local | macos    | vulkan  | --     | `xetal-gfx --backend vulkan info`: no Vulkan driver installed yet (KosmicKrisp is step 6) | no adapter, exit 3, as expected |
+
+## Golden images by backend family
+
+One shared golden per scene (`tests/golden/NAME.png`), blessed on
+Metal (super.local, 2026-11-28). The triangle test allows a channel
+difference of 8 and 0.5% of pixels differing, enough for edge
+rasterization differences between backends. A backend whose renders
+still differ gets its own `NAME.BACKEND.png`; none needed so far.
+Each override is listed here with the reason.
+
+| Golden | Blessed on | Backend-specific overrides |
+| ------ | ---------- | -------------------------- |
+| triangle.png | super.local, metal | none yet (to check: vulkan on KosmicKrisp, vulkan and gl on Linux, dx12 on Windows, vulkan on Android) |
 
 ## Tools installed
 

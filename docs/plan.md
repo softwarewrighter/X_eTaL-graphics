@@ -94,6 +94,7 @@ where it disagrees.
   super.local classifies as G3; G3 work stays optional.
 - **P11 Code shape.** One Cargo workspace, small crates under
   `crates/` (`graphics-core` without GPU dependencies, `graphics-wgpu`,
+  `graphics-image` (images, comparison, goldens; no GPU),
   `graphics-native` with the `xetal-gfx` binary, later
   `graphics-extension`, `graphics-assets`, `graphics-web`,
   `graphics-bench`); sw-checklist limits as in `../X_eTaL`. Shaders in
@@ -110,7 +111,7 @@ offscreen golden tests and frame timing. No X_eTaL yet.
 | -- | ----------------- | ----------- | -------- |
 | 1  | scaffold          | either      | done: workspace, crates, `xetal-gfx --version`, justfile, gate, check-targets, README, CHANGES.md |
 | 2  | adapter-probe     | super.local | done: `xetal-gfx info`: adapters, backend, driver, features, limits, G-profile; `--json`; reg-rs golden |
-| 3  | offscreen-triangle | super.local | headless render, readback, PNG golden compare harness |
+| 3  | offscreen-triangle | super.local | done: headless render, readback, PNG golden compare harness |
 | 4  | window-triangle   | super.local | winit window, surface, resize, vsync, frame timing |
 | 5  | cube-metrics      | super.local | depth, uniforms, rotating cube, frame metrics (p50/p99, draw calls) |
 | 6  | kosmickrisp       | super.local | Vulkan SDK install, wgpu Vulkan on KosmicKrisp, driver identification, Metal vs Vulkan-over-Metal timing, MoltenVK comparison |

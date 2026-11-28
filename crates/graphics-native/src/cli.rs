@@ -1,7 +1,11 @@
 //! Command-line arguments.
 
 use clap::{Parser, Subcommand};
+use std::path::PathBuf;
+
 use graphics_core::Backend;
+use graphics_image::Size;
+use graphics_wgpu::Scene;
 
 use crate::version::VERSION;
 
@@ -32,5 +36,16 @@ pub enum Command {
         /// Print JSON (schema 1) instead of text
         #[arg(long)]
         json: bool,
+    },
+    /// Render a scene offscreen (no window) to a PNG file
+    Render {
+        /// The scene: triangle
+        scene: Scene,
+        /// The PNG file to write (its directory is created)
+        #[arg(long)]
+        out: PathBuf,
+        /// Image size, WxH
+        #[arg(long, default_value = "512x512")]
+        size: Size,
     },
 }

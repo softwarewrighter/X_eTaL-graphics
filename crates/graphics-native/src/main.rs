@@ -4,16 +4,21 @@
 
 use std::process::ExitCode;
 
+use std::path::Path;
+
 use clap::Parser;
 use graphics_core::{Backend, Error, Platform};
+use graphics_image::{Size, save_png};
 use graphics_native::cli::{Cli, Command};
 use graphics_native::{info, report};
+use graphics_wgpu::{Gpu, Scene};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.command {
         Command::Backends { all } => backends(cli.backend, all),
         Command::Info { json } => run_info(cli.backend, json),
+        Command::Render { scene, out, size } => run_render(cli.backend, scene, &out, size),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -42,6 +47,18 @@ fn run_info(requested: Backend, json: bool) -> Result<(), Error> {
     } else {
         print!("{}", info::info_text(&report));
     }
+    Ok(())
+}
+
+fn run_render(requested: Backend, scene: Scene, out: &Path, size: Size) -> Result<(), Error> {
+    let gpu = Gpu::new(requested)?;
+    let image = graphics_wgpu::render(&gpu, scene, size)?;
+    save_png(&image, out).map_err(Error::Gpu)?;
+    println!(
+        "wrote {} ({scene}, {size}, {})",
+        out.display(),
+        gpu.backend()
+    );
     Ok(())
 }
 

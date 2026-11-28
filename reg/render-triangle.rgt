@@ -1,0 +1,2 @@
+command = '''rm -f work/reg/render-triangle.png; ./target/debug/xetal-gfx render triangle --out work/reg/render-triangle.png --size 64x48 | sed 's/, [a-z0-9]*)$/, BACKEND)/' && python3 -I -c 'import sys; d=open(sys.argv[1],"rb").read(); print("png", d[:8]==b"\x89PNG\r\n\x1a\n", int.from_bytes(d[16:20],"big"), int.from_bytes(d[20:24],"big"))' work/reg/render-triangle.png'''
+exit_code = 0
