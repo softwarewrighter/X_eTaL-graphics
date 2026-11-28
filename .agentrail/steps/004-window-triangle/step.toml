@@ -1,8 +1,9 @@
 number = 4
 slug = "window-triangle"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. A windowed triangle: `xetal-gfx demo triangle [--backend B..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T12:06:18"
-commits = []
+completed_at = "2026-11-28T14:17:48"
+commits = ["73d0f68a4e7f9703582b062dcc386b1e5bf496fa"]
