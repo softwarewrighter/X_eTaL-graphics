@@ -1,0 +1,20 @@
+[package]
+name = "graphics-native"
+description = "xetal-gfx: the native command line and demos of X_eTaL-graphics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "xetal-gfx"
+path = "src/main.rs"
+
+[dependencies]
+graphics-core.workspace = true
+clap.workspace = true
+
+[lib]
+name = "graphics_native"
+path = "src/lib.rs"

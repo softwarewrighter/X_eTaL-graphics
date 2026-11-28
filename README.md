@@ -1,0 +1,111 @@
+<p align="center">
+  <img src="images/xetal-logo-violet.png" alt="X_eTaL: X underlined, a raised e, T, a raised a, L" width="121">
+</p>
+
+# X_eTaL graphics
+
+Portable GPU graphics for [X_eTaL](https://github.com/softwarewrighter/X_eTaL),
+the eXperimental Extensible Typed Array Language: a small Rust
+renderer on [wgpu](https://wgpu.rs) with WGSL shaders, so an X_eTaL
+program can describe a scene as arrays and have it drawn on Metal,
+Vulkan, Direct3D 12 or WebGPU -- without adding graphics to the
+language itself.
+
+## Start here
+
+```sh
+git clone https://github.com/softwarewrighter/X_eTaL-graphics
+cd X_eTaL-graphics
+cargo build --workspace
+just backends                   # the backends this platform offers, the selected one marked
+just backends vulkan            # select one: an unavailable backend is an error, never a fallback
+./target/debug/xetal-gfx backends --all   # every platform's backends
+just test                       # unit tests
+just gate                       # everything: fmt, clippy, tests, goldens, other targets, docs
+```
+
+([`just`](https://github.com/casey/just) runs the recipes; `just`
+alone lists them.) What has been run where, platform by platform:
+[docs/platforms.md](docs/platforms.md).
+
+## What this is
+
+**X_eTaL computes the scene; Rust and the GPU draw it.** An army of
+ten thousand soldiers is a few arrays -- positions, angles, meshes --
+computed by X_eTaL and handed to the renderer, which uploads them and
+draws each mesh once, instanced. The GPU never needs to know which
+soldier is which; the game stays in X_eTaL.
+
+The renderer is wgpu, one Rust code base for every platform. Shaders
+are WGSL. Programs reach the renderer through the native extension
+mechanism of [X_eTaL-extensions](https://github.com/softwarewrighter/X_eTaL-extensions):
+a fixed set of statically typed operations over scalars, arrays and
+tuples, so the type checker sees every call and the base language
+gains no graphics types or syntax.
+
+## Platforms
+
+| Platform             | Primary backend | Also                                  |
+| -------------------- | --------------- | ------------------------------------- |
+| macOS, Apple Silicon | Metal           | Vulkan over Metal (KosmicKrisp)       |
+| Linux                | Vulkan          | OpenGL                                |
+| Windows              | Direct3D 12     | Vulkan, OpenGL                        |
+| Android              | Vulkan          | OpenGL ES                             |
+| Browser              | WebGPU          |                                       |
+
+`--backend` (or `XETAL_GFX_BACKEND`) chooses one: `auto` (the
+platform's primary), `metal`, `vulkan`, `dx12`, `gl` or `webgpu`.
+Asking for one the platform does not offer is an error that lists the
+ones it does. iPhone and iPad are not targets.
+
+On Apple Silicon, `--backend vulkan` runs Vulkan through KosmicKrisp,
+a conformant Vulkan 1.4 driver layered over Metal, so the same scene
+can be compared on native Metal and on Vulkan over Metal on the same
+GPU.
+
+## Building for each platform
+
+- **macOS**: `cargo build --workspace`; Metal needs nothing more.
+- **Linux**: install the Vulkan loader and your GPU's Vulkan driver
+  (on Arch: `vulkan-icd-loader` and `nvidia-utils`, `vulkan-radeon` or
+  `vulkan-intel`), then `cargo build --workspace`.
+- **Every target from one host**: `just check-targets` runs
+  `cargo check` for macOS, Linux, Windows and Android, installing the
+  Rust targets with rustup as needed.
+
+[docs/platforms.md](docs/platforms.md) has the details and what was
+verified on which machine.
+
+## Repository layout
+
+```
+crates/graphics-core     backends, platforms, profiles, errors (no GPU)
+crates/graphics-wgpu     the wgpu renderer
+crates/graphics-native   xetal-gfx, the command line and native demos
+reg/                     reg-rs goldens for the command line
+scripts/                 the gate, target checks, goldens, CHANGES.md check
+docs/                    platforms, design notes
+```
+
+## Related repositories
+
+- [X_eTaL](https://github.com/softwarewrighter/X_eTaL) -- the language
+  ([live](https://softwarewrighter.github.io/X_eTaL/))
+- [X_eTaL-extensions](https://github.com/softwarewrighter/X_eTaL-extensions) --
+  native Rust extensions for X_eTaL, whose extension mechanism this
+  repository uses
+  ([demos](https://softwarewrighter.github.io/X_eTaL-extensions/))
+
+## Links
+
+- Blog: [Software Wrighter Lab](https://software-wrighter-lab.github.io/)
+- Discord: [Join the community](https://discord.com/invite/Ctzk5uHggZ)
+- YouTube: [Software Wrighter](https://www.youtube.com/@SoftwareWrighter)
+
+## Copyright
+
+Copyright (c) 2026 Michael A Wright
+
+## License
+
+MIT. See [`LICENSE`](LICENSE) and [`COPYRIGHT`](COPYRIGHT).

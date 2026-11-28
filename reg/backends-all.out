@@ -1,0 +1,5 @@
+macos: metal (primary), vulkan
+linux: vulkan (primary), gl
+windows: dx12 (primary), vulkan, gl
+android: vulkan (primary), gl
+web: webgpu (primary)

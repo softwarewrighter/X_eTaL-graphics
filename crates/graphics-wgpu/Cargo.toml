@@ -1,0 +1,12 @@
+[package]
+name = "graphics-wgpu"
+description = "The wgpu renderer of X_eTaL-graphics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-core.workspace = true
+wgpu.workspace = true

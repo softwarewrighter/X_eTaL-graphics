@@ -1,0 +1,46 @@
+# X_eTaL-graphics tasks. Recipes call scripts/*.sh, which hold the
+# logic, so the gate has one implementation. `just` alone lists them.
+
+set positional-arguments
+
+gfx := "./target/debug/xetal-gfx"
+
+# List the recipes
+default:
+    @just --list
+
+# Build the workspace (debug)
+build:
+    cargo build --workspace
+
+# Build optimized (frame timings and benchmarks use this)
+build-release:
+    cargo build --workspace --release
+
+# Run every test
+test:
+    cargo test --workspace
+
+# The gate: fmt, clippy, tests, goldens, other targets, docs
+gate:
+    scripts/gate.sh
+
+# cargo check the workspace for the other platforms' targets
+check-targets *targets:
+    scripts/check-targets.sh "$@"
+
+# Run the reg-rs CLI goldens (or any reg-rs command: just reg list)
+reg *args="run":
+    scripts/reg.sh "$@"
+
+# The backends this platform offers (BACKEND selects, e.g. vulkan)
+backends backend="auto": build
+    {{gfx}} --backend {{backend}} backends
+
+# Adapter information (arrives with step 2)
+info backend="auto": build
+    {{gfx}} --backend {{backend}} info
+
+# Run a demo by name, e.g. just demo triangle (arrives with step 4)
+demo name backend="auto": build
+    {{gfx}} --backend {{backend}} demo {{name}}

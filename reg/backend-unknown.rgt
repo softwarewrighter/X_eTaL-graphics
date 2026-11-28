@@ -1,0 +1,2 @@
+command = "./target/debug/xetal-gfx --backend directx backends"
+exit_code = 2

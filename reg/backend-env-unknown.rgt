@@ -1,0 +1,2 @@
+command = "XETAL_GFX_BACKEND=glide ./target/debug/xetal-gfx backends"
+exit_code = 2

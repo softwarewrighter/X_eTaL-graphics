@@ -1,0 +1,29 @@
+//! Command-line arguments.
+
+use clap::{Parser, Subcommand};
+use graphics_core::Backend;
+
+use crate::version::VERSION;
+
+/// Portable GPU graphics for X_eTaL: Metal, Vulkan, DX12, WebGPU via wgpu.
+#[derive(Debug, Parser)]
+#[command(name = "xetal-gfx", version = VERSION, long_version = VERSION)]
+pub struct Cli {
+    /// Backend: auto (the platform's primary), metal, vulkan, dx12, gl,
+    /// webgpu. An unavailable backend is an error, never a fallback.
+    #[arg(long, global = true, env = "XETAL_GFX_BACKEND", default_value = "auto")]
+    pub backend: Backend,
+
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Command {
+    /// List the backends this platform offers and the one selected
+    Backends {
+        /// List every platform's backends instead
+        #[arg(long)]
+        all: bool,
+    },
+}
