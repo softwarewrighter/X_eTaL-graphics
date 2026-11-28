@@ -1,8 +1,9 @@
 number = 3
 slug = "offscreen-triangle"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Headless rendering and the golden-image harness (P7). In g..."
 role = "production"
 context_files = []
 created_at = "2026-11-28T12:06:18"
-commits = []
+completed_at = "2026-11-28T13:15:13"
+commits = ["84fcaeb7d88279465d36ea640863642283e0fafa"]
