@@ -1,0 +1,8 @@
+number = 8
+slug = "windows"
+status = "pending"
+description = "Host: the Arch Linux machine, then a Windows machine. Windows: cross-build fr..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T12:06:18"
+commits = []

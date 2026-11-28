@@ -1,0 +1,35 @@
+# cargo
+/target/
+**/*.rs.bk
+
+# reg-rs: .rgt + .out baselines are committed; .tdb* files are caches
+/reg/*.tdb*
+
+# agentrail raw session transcripts (large, local only)
+.agentrail/sessions/*.jsonl
+.agentrail-archive/*/sessions/*.jsonl
+
+# Claude Code local state (shared slash commands may live in .claude/commands/)
+.claude/*
+!.claude/commands/
+
+# editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# local scratch: demo output, captured frames, benchmark runs, the
+# pinned X_eTaL / X_eTaL-extensions clones
+/tmp/
+work/
+
+# browser build output (trunk); published to gh-pages, not tracked on main
+/pages/
+crates/graphics-web/dist/
+
+# Android build output
+/android/build/
+*.apk
+*.aab

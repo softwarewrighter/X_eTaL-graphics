@@ -1,0 +1,8 @@
+number = 9
+slug = "android"
+status = "pending"
+description = "Host: the Arch Linux machine with an Android device (adb). Android: install t..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T12:06:18"
+commits = []

@@ -1,0 +1,8 @@
+number = 6
+slug = "kosmickrisp"
+status = "pending"
+description = "Host: super.local. Vulkan on Apple Silicon via KosmicKrisp (P4). Install what..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T12:06:18"
+commits = []
