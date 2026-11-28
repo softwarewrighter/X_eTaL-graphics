@@ -1,0 +1,2 @@
+command = "./target/debug/xetal-gfx demo triangle --vsync maybe"
+exit_code = 2

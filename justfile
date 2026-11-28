@@ -37,7 +37,7 @@ reg *args="run":
 backends backend="auto": build
     {{gfx}} --backend {{backend}} backends
 
-# Adapter information (arrives with step 2)
+# Adapter information: driver, features, limits, profile
 info backend="auto": build
     {{gfx}} --backend {{backend}} info
 
@@ -49,6 +49,6 @@ render scene out size="512x512" backend="auto": build
 bless:
     XETAL_GFX_BLESS=1 cargo test -p graphics-wgpu --test offscreen
 
-# Run a demo by name, e.g. just demo triangle (arrives with step 4)
-demo name backend="auto": build
-    {{gfx}} --backend {{backend}} demo {{name}}
+# Show a scene in a window with frame timing, e.g. just demo triangle metal off
+demo name backend="auto" vsync="on": build-release
+    ./target/release/xetal-gfx --backend {{backend}} demo {{name}} --vsync {{vsync}}

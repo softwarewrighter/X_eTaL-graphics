@@ -55,12 +55,60 @@ impl FromStr for Scene {
     }
 }
 
+/// The GPU objects for every scene, built once for one color format
+/// and shared by offscreen and windowed targets.
+pub struct Renderer {
+    triangle: Triangle,
+}
+
+impl Renderer {
+    pub fn new(gpu: &Gpu, format: wgpu::TextureFormat) -> Self {
+        Renderer {
+            triangle: Triangle::new(&gpu.device, format),
+        }
+    }
+
+    /// Clear `view` and draw `scene` into it.
+    pub fn encode(
+        &self,
+        scene: Scene,
+        view: &wgpu::TextureView,
+        encoder: &mut wgpu::CommandEncoder,
+    ) {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("scene pass"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(CLEAR),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            ..Default::default()
+        });
+        match scene {
+            Scene::Triangle => self.triangle.draw(&mut pass),
+        }
+    }
+
+    /// Draw `scene` into a window's frame and present it.
+    pub fn present(&self, gpu: &Gpu, scene: Scene, frame: wgpu::SurfaceTexture) {
+        let view = frame.texture.create_view(&Default::default());
+        let mut encoder = gpu.device.create_command_encoder(&Default::default());
+        self.encode(scene, &view, &mut encoder);
+        gpu.queue.submit([encoder.finish()]);
+        gpu.queue.present(frame);
+    }
+}
+
 /// Render `scene` at `size` without a window and return its pixels.
 pub fn render(gpu: &Gpu, scene: Scene, size: Size) -> Result<Rgba8, Error> {
     let texture = target(gpu, size);
     let view = texture.create_view(&Default::default());
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
-    draw(gpu, scene, &view, &mut encoder);
+    Renderer::new(gpu, FORMAT).encode(scene, &view, &mut encoder);
     let readback = copy_out(gpu, &texture, size, &mut encoder);
     gpu.queue.submit([encoder.finish()]);
     read(gpu, &readback, size)
@@ -77,25 +125,6 @@ fn target(gpu: &Gpu, size: Size) -> wgpu::Texture {
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
     })
-}
-
-fn draw(gpu: &Gpu, scene: Scene, view: &wgpu::TextureView, encoder: &mut wgpu::CommandEncoder) {
-    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("offscreen pass"),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Clear(CLEAR),
-                store: wgpu::StoreOp::Store,
-            },
-        })],
-        ..Default::default()
-    });
-    match scene {
-        Scene::Triangle => Triangle::new(&gpu.device, FORMAT).draw(&mut pass),
-    }
 }
 
 fn copy_out(

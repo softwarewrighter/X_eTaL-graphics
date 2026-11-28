@@ -1,6 +1,6 @@
 number = 4
 slug = "window-triangle"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. A windowed triangle: `xetal-gfx demo triangle [--backend B..."
 role = "production"
 context_files = []

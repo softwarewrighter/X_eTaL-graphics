@@ -37,6 +37,8 @@ adapter details recorded here.
 | 2026-11-28 | super.local | macos    | --      | --     | `xetal-gfx backends`, unit tests, reg-rs goldens | ok |
 | 2026-11-28 | super.local | macos    | metal (auto and explicit) | not reported by wgpu's Metal backend | `xetal-gfx info`: one adapter, Apple M1 Ultra, integrated, vendor/device 0x0000/0x0000, profile G3 (ray-query and mesh-shader reported as experimental), 2D textures 16384, 8 bind groups, 29 storage buffers/stage, 1024 workgroup invocations, about 4 GiB buffers | ok |
 | 2026-11-28 | super.local | macos    | metal   | --     | offscreen triangle (256x256) against its golden; `xetal-gfx render triangle` | ok |
+| 2026-11-28 | super.local | macos    | metal   | --     | `xetal-gfx demo triangle` with the screen locked (remote session): the surface reports occluded on every frame; the demo pauses drawing, says so, and quits on `--seconds` | ok (hidden-window path) |
+| 2026-11-28 | super.local | macos    | metal   | --     | `xetal-gfx demo triangle` visible, vsync on and off | not run yet: the screen was locked |
 | 2026-11-28 | super.local | macos    | vulkan  | --     | `xetal-gfx --backend vulkan info`: no Vulkan driver installed yet (KosmicKrisp is step 6) | no adapter, exit 3, as expected |
 
 ## Golden images by backend family

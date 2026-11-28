@@ -1,6 +1,6 @@
 //! Command-line arguments.
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
 use graphics_core::Backend;
@@ -48,4 +48,22 @@ pub enum Command {
         #[arg(long, default_value = "512x512")]
         size: Size,
     },
+    /// Show a scene in a window with frame timing (Escape quits)
+    Demo {
+        /// The scene: triangle
+        scene: Scene,
+        /// Wait for the display's refresh (on) or draw as fast as possible (off)
+        #[arg(long, value_enum, default_value_t = Switch::On)]
+        vsync: Switch,
+        /// Quit by itself after this many seconds
+        #[arg(long)]
+        seconds: Option<f64>,
+    },
+}
+
+/// An on/off switch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum Switch {
+    On,
+    Off,
 }

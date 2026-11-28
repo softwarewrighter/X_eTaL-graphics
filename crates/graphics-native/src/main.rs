@@ -9,7 +9,8 @@ use std::path::Path;
 use clap::Parser;
 use graphics_core::{Backend, Error, Platform};
 use graphics_image::{Size, save_png};
-use graphics_native::cli::{Cli, Command};
+use graphics_native::cli::{Cli, Command, Switch};
+use graphics_native::demo::{self, DemoOptions};
 use graphics_native::{info, report};
 use graphics_wgpu::{Gpu, Scene};
 
@@ -19,6 +20,16 @@ fn main() -> ExitCode {
         Command::Backends { all } => backends(cli.backend, all),
         Command::Info { json } => run_info(cli.backend, json),
         Command::Render { scene, out, size } => run_render(cli.backend, scene, &out, size),
+        Command::Demo {
+            scene,
+            vsync,
+            seconds,
+        } => demo::run(DemoOptions {
+            backend: cli.backend,
+            scene,
+            vsync: vsync == Switch::On,
+            seconds,
+        }),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

@@ -22,6 +22,8 @@ just backends vulkan            # select one: an unavailable backend is an error
 just info                       # the selected backend's adapters: driver, features, limits, profile
 ./target/debug/xetal-gfx info --json      # the same as JSON (schema 1)
 just render triangle work/triangle.png    # render offscreen, no window, to a PNG
+just demo triangle              # the triangle in a window, frame timing each second (Escape quits)
+just demo triangle metal off    # the same with vsync off: as many frames as the GPU can draw
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
 just gate                       # everything: fmt, clippy, tests, goldens, other targets, docs
@@ -81,6 +83,24 @@ GPU.
 Exit codes: 0 success, 2 a backend this platform does not offer (or a
 usage error), 3 no adapter for the backend (no driver, or the GPU is
 unsupported).
+
+## Frame timing
+
+`xetal-gfx demo SCENE` prints one line a second and a summary when it
+quits:
+
+```
+120.0 fps | mean 8.33 ms | p50 8.33 ms | p99 8.61 ms | 1% low 113.2 fps | 120 frames
+```
+
+The frame rate comes from the mean frame time; p50 and p99 are the
+median and 99th-percentile frame times; the 1% low is the frame rate
+over the slowest hundredth of frames, which shows stutter an average
+hides. `--vsync off` draws without waiting for the display, measuring
+the renderer rather than the refresh rate. `--seconds N` quits after N
+seconds. While the window cannot be seen (minimized, covered, or the
+screen locked) drawing pauses instead of spinning, and the demo says
+so.
 
 ## Testing what is drawn
 

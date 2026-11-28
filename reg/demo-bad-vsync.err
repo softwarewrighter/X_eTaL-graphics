@@ -1,0 +1,4 @@
+error: invalid value 'maybe' for '--vsync <VSYNC>'
+  [possible values: on, off]
+
+For more information, try '--help'.

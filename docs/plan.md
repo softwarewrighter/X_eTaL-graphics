@@ -112,7 +112,7 @@ offscreen golden tests and frame timing. No X_eTaL yet.
 | 1  | scaffold          | either      | done: workspace, crates, `xetal-gfx --version`, justfile, gate, check-targets, README, CHANGES.md |
 | 2  | adapter-probe     | super.local | done: `xetal-gfx info`: adapters, backend, driver, features, limits, G-profile; `--json`; reg-rs golden |
 | 3  | offscreen-triangle | super.local | done: headless render, readback, PNG golden compare harness |
-| 4  | window-triangle   | super.local | winit window, surface, resize, vsync, frame timing |
+| 4  | window-triangle   | super.local | in progress: winit window, surface, resize, vsync, frame timing |
 | 5  | cube-metrics      | super.local | depth, uniforms, rotating cube, frame metrics (p50/p99, draw calls) |
 | 6  | kosmickrisp       | super.local | Vulkan SDK install, wgpu Vulkan on KosmicKrisp, driver identification, Metal vs Vulkan-over-Metal timing, MoltenVK comparison |
 | 7  | linux-vulkan      | Arch        | Vulkan and GL on Linux, Wayland and X11, goldens, packages documented |

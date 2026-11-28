@@ -1,0 +1,12 @@
+Show a scene in a window with frame timing (Escape quits)
+
+Usage: xetal-gfx demo [OPTIONS] <SCENE>
+
+Arguments:
+  <SCENE>  The scene: triangle
+
+Options:
+      --backend <BACKEND>  Backend: auto (the platform's primary), metal, vulkan, dx12, gl, webgpu. An unavailable backend is an error, never a fallback [env: XETAL_GFX_BACKEND=] [default: auto]
+      --vsync <VSYNC>      Wait for the display's refresh (on) or draw as fast as possible (off) [default: on] [possible values: on, off]
+      --seconds <SECONDS>  Quit by itself after this many seconds
+  -h, --help               Print help
