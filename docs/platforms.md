@@ -9,7 +9,7 @@ only after it was run on that machine.
 
 | Host          | Machine                      | OS        | GPU                | Used for |
 | ------------- | ---------------------------- | --------- | ------------------ | -------- |
-| super.local   | Mac Studio, M1 Ultra, 64 GB  | macOS 26  | Apple M1 Ultra     | Metal; Vulkan via KosmicKrisp (and MoltenVK for comparison) |
+| super.local   | Mac Studio, M1 Ultra, 64 GB  | macOS 27.2 | Apple M1 Ultra    | Metal; Vulkan via KosmicKrisp (and MoltenVK for comparison) |
 | Arch machine  | (to be recorded)             | Arch Linux | (to be recorded)  | Linux Vulkan and GL; Windows cross builds; Android builds |
 
 ## Backends by platform
@@ -28,10 +28,15 @@ only after it was run on that machine.
 
 ## Verified results
 
+`xetal-gfx info` (text) and `xetal-gfx info --json` (schema 1) give the
+adapter details recorded here.
+
 | Date       | Host        | Platform | Backend | Driver | What | Result |
 | ---------- | ----------- | -------- | ------- | ------ | ---- | ------ |
 | 2026-11-28 | super.local | macos    | --      | --     | `cargo check` for aarch64-apple-darwin, x86_64-unknown-linux-gnu, x86_64-pc-windows-gnu, aarch64-linux-android | ok |
 | 2026-11-28 | super.local | macos    | --      | --     | `xetal-gfx backends`, unit tests, reg-rs goldens | ok |
+| 2026-11-28 | super.local | macos    | metal (auto and explicit) | not reported by wgpu's Metal backend | `xetal-gfx info`: one adapter, Apple M1 Ultra, integrated, vendor/device 0x0000/0x0000, profile G3 (ray-query and mesh-shader reported as experimental), 2D textures 16384, 8 bind groups, 29 storage buffers/stage, 1024 workgroup invocations, about 4 GiB buffers | ok |
+| 2026-11-28 | super.local | macos    | vulkan  | --     | `xetal-gfx --backend vulkan info`: no Vulkan driver installed yet (KosmicKrisp is step 6) | no adapter, exit 3, as expected |
 
 ## Tools installed
 

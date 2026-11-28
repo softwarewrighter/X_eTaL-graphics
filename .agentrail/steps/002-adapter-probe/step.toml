@@ -1,6 +1,6 @@
 number = 2
 slug = "adapter-probe"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. `xetal-gfx info [--backend B] [--json]`: enumerate wgpu ad..."
 role = "production"
 context_files = []

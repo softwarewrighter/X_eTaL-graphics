@@ -3,12 +3,16 @@
 //! errors. Nothing here touches a GPU, so all of it is unit-tested on
 //! any host.
 
+mod adapter;
 mod backend;
+mod caps;
 mod error;
 mod platform;
 mod profile;
 
+pub use adapter::{AdapterReport, InfoReport, SCHEMA};
 pub use backend::Backend;
+pub use caps::{Capabilities, Feature, KeyLimits};
 pub use error::Error;
 pub use platform::Platform;
-pub use profile::Profile;
+pub use profile::{Profile, classify};

@@ -19,6 +19,8 @@ cd X_eTaL-graphics
 cargo build --workspace
 just backends                   # the backends this platform offers, the selected one marked
 just backends vulkan            # select one: an unavailable backend is an error, never a fallback
+just info                       # the selected backend's adapters: driver, features, limits, profile
+./target/debug/xetal-gfx info --json      # the same as JSON (schema 1)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
 just gate                       # everything: fmt, clippy, tests, goldens, other targets, docs
@@ -62,6 +64,22 @@ On Apple Silicon, `--backend vulkan` runs Vulkan through KosmicKrisp,
 a conformant Vulkan 1.4 driver layered over Metal, so the same scene
 can be compared on native Metal and on Vulkan over Metal on the same
 GPU.
+
+## Capability profiles
+
+`xetal-gfx info` classifies each adapter from its features and limits
+(never from its name) into a profile a program can require:
+
+| Profile | Meaning | Needs |
+| ------- | ------- | ----- |
+| G0 | compatibility | less than G1 |
+| G1 | portable modern | compute, WebGPU compliance, WebGPU's default limits |
+| G2 | advanced desktop | G1 plus indirect-first-instance, timestamp queries, 16384 textures, 1 GiB buffers |
+| G3 | backend-specific experiments | G2 plus ray queries or mesh shaders |
+
+Exit codes: 0 success, 2 a backend this platform does not offer (or a
+usage error), 3 no adapter for the backend (no driver, or the GPU is
+unsupported).
 
 ## Building for each platform
 

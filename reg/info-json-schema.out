@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "platform": "<string>",
+  "requested": "<string>",
+  "backend": "<string>",
+  "adapters": [
+    {
+      "name": "<string>",
+      "backend": "<string>",
+      "device_type": "<string>",
+      "driver": "<string>",
+      "driver_info": "<string>",
+      "vendor_id": "<number>",
+      "device_id": "<number>",
+      "profile": "<string>",
+      "capabilities": {
+        "compute": "<bool>",
+        "webgpu_compliant": "<bool>",
+        "features": [
+          "<string>",
+          "..."
+        ],
+        "limits": {
+          "max_texture_dimension_2d": "<number>",
+          "max_bind_groups": "<number>",
+          "max_storage_buffers_per_shader_stage": "<number>",
+          "max_storage_buffer_binding_size": "<number>",
+          "max_buffer_size": "<number>",
+          "max_compute_invocations_per_workgroup": "<number>"
+        }
+      }
+    },
+    "..."
+  ]
+}

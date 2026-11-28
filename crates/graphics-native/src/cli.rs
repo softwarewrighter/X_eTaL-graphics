@@ -26,4 +26,11 @@ pub enum Command {
         #[arg(long)]
         all: bool,
     },
+    /// Describe the selected backend's adapters: driver, features,
+    /// limits and capability profile (G0-G3)
+    Info {
+        /// Print JSON (schema 1) instead of text
+        #[arg(long)]
+        json: bool,
+    },
 }

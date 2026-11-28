@@ -382,7 +382,7 @@ Read before working:
 
 ## Hosts
 
-- **super.local** (M1 Ultra Mac Studio, macOS 26): Metal, Vulkan via
+- **super.local** (M1 Ultra Mac Studio, macOS 27.2): Metal, Vulkan via
   KosmicKrisp (and MoltenVK only for comparison). macOS steps run here.
 - **The Arch Linux machine**: Linux (Vulkan, GL), Windows cross builds,
   Android builds. Linux, Windows and Android steps run here.

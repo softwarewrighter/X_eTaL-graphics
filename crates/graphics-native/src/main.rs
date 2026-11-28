@@ -1,24 +1,53 @@
 //! xetal-gfx: the native command line of X_eTaL-graphics.
+//! Exit codes: 0 success, 2 a backend this platform lacks (or a usage
+//! error), 3 no adapter for the backend.
 
 use std::process::ExitCode;
 
 use clap::Parser;
-use graphics_core::Platform;
+use graphics_core::{Backend, Error, Platform};
 use graphics_native::cli::{Cli, Command};
-use graphics_native::report;
+use graphics_native::{info, report};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match cli.command {
-        Command::Backends { all: true } => print!("{}", report::backends_all()),
-        Command::Backends { all: false } => {
-            let platform = Platform::current();
-            print!("{}", report::backends_on(platform, cli.backend));
-            if let Err(e) = platform.resolve(cli.backend) {
-                eprintln!("xetal-gfx: {e}");
-                return ExitCode::from(2);
-            }
+    let result = match cli.command {
+        Command::Backends { all } => backends(cli.backend, all),
+        Command::Info { json } => run_info(cli.backend, json),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("xetal-gfx: {e}");
+            ExitCode::from(exit_code(&e))
         }
     }
-    ExitCode::SUCCESS
+}
+
+fn backends(requested: Backend, all: bool) -> Result<(), Error> {
+    if all {
+        print!("{}", report::backends_all());
+        return Ok(());
+    }
+    let platform = Platform::current();
+    print!("{}", report::backends_on(platform, requested));
+    platform.resolve(requested).map(|_| ())
+}
+
+fn run_info(requested: Backend, json: bool) -> Result<(), Error> {
+    let report = graphics_wgpu::probe(requested)?;
+    if json {
+        let text = serde_json::to_string_pretty(&report).unwrap_or_default();
+        println!("{text}");
+    } else {
+        print!("{}", info::info_text(&report));
+    }
+    Ok(())
+}
+
+fn exit_code(e: &Error) -> u8 {
+    match e {
+        Error::NoAdapter(_) => 3,
+        _ => 2,
+    }
 }

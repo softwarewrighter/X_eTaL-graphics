@@ -29,7 +29,7 @@ where it disagrees.
 
   | Platform               | Primary backend      | Also tested                      | Developed on          |
   | ---------------------- | -------------------- | -------------------------------- | --------------------- |
-  | macOS, Apple Silicon   | wgpu Metal           | wgpu Vulkan on KosmicKrisp; MoltenVK only as a comparison | super.local (M1 Ultra Mac Studio, macOS 26) |
+  | macOS, Apple Silicon   | wgpu Metal           | wgpu Vulkan on KosmicKrisp; MoltenVK only as a comparison | super.local (M1 Ultra Mac Studio, macOS 27.2) |
   | Linux                  | wgpu Vulkan          | wgpu GL (fallback); Wayland and X11 | the Arch Linux machine |
   | Windows                | wgpu DX12 (inherited) | wgpu Vulkan                     | cross-built on Arch, run on a Windows machine |
   | Android                | wgpu Vulkan          | GLES fallback only if a device needs it | built on Arch, run on a device |
@@ -83,6 +83,15 @@ where it disagrees.
   (the default target: Metal, Vulkan, DX12, WebGPU), G2 advanced
   desktop, G3 backend-specific experiments. Profiles are computed from
   the adapter's features and limits at run time, never from its name.
+  The rules (`graphics_core::classify`): G1 needs compute, full WebGPU
+  downlevel compliance and at least WebGPU's default limits (2D
+  textures 8192, 4 bind groups, 8 storage buffers per stage, 128 MiB
+  storage bindings, 256 MiB buffers, 256 workgroup invocations); G2
+  adds indirect-first-instance, timestamp queries, 16384 textures and
+  1 GiB storage bindings and buffers (GPU culling, indirect drawing,
+  GPU timing); G3 adds ray queries or mesh shaders on top of G2. wgpu's
+  Metal backend reports both experimental features on the M1 Ultra, so
+  super.local classifies as G3; G3 work stays optional.
 - **P11 Code shape.** One Cargo workspace, small crates under
   `crates/` (`graphics-core` without GPU dependencies, `graphics-wgpu`,
   `graphics-native` with the `xetal-gfx` binary, later
@@ -99,8 +108,8 @@ offscreen golden tests and frame timing. No X_eTaL yet.
 
 | #  | Step slug         | Host        | Delivers |
 | -- | ----------------- | ----------- | -------- |
-| 1  | scaffold          | either      | workspace, crates, `xetal-gfx --version`, justfile, gate, check-targets, README, CHANGES.md |
-| 2  | adapter-probe     | super.local | `xetal-gfx info`: adapters, backend, driver, features, limits, G-profile; `--json`; reg-rs golden |
+| 1  | scaffold          | either      | done: workspace, crates, `xetal-gfx --version`, justfile, gate, check-targets, README, CHANGES.md |
+| 2  | adapter-probe     | super.local | done: `xetal-gfx info`: adapters, backend, driver, features, limits, G-profile; `--json`; reg-rs golden |
 | 3  | offscreen-triangle | super.local | headless render, readback, PNG golden compare harness |
 | 4  | window-triangle   | super.local | winit window, surface, resize, vsync, frame timing |
 | 5  | cube-metrics      | super.local | depth, uniforms, rotating cube, frame metrics (p50/p99, draw calls) |

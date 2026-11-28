@@ -36,3 +36,12 @@ fn unknown_name_is_rejected_with_the_valid_names() {
 fn empty_name_is_rejected() {
     assert!("".parse::<Backend>().is_err());
 }
+
+#[test]
+fn no_adapter_names_the_backend_and_what_to_check() {
+    let err = Error::NoAdapter(Backend::Vulkan);
+    assert_eq!(
+        err.to_string(),
+        "no vulkan adapter found (is a vulkan driver installed and the GPU supported?)"
+    );
+}

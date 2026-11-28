@@ -1,0 +1,2 @@
+command = """out=$(./target/debug/xetal-gfx --backend webgpu info 2>&1); code=$?; echo "$out" | sed 's/ on [a-z]* (available: .*)$/ on PLATFORM (available: ...)/'; exit $code"""
+exit_code = 2

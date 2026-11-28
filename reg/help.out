@@ -4,6 +4,7 @@ Usage: xetal-gfx [OPTIONS] <COMMAND>
 
 Commands:
   backends  List the backends this platform offers and the one selected
+  info      Describe the selected backend's adapters: driver, features, limits and capability profile (G0-G3)
   help      Print this message or the help of the given subcommand(s)
 
 Options:

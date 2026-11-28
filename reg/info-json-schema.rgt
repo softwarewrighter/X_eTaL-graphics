@@ -1,0 +1,2 @@
+command = "./target/debug/xetal-gfx info --json | python3 scripts/json-shape.py"
+exit_code = 0

@@ -4,7 +4,7 @@ use std::fmt;
 
 use crate::{Backend, Platform};
 
-/// What can go wrong choosing a backend.
+/// What can go wrong choosing a backend or an adapter.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
     /// A name that is no backend.
@@ -14,6 +14,8 @@ pub enum Error {
         backend: Backend,
         platform: Platform,
     },
+    /// The backend is offered, but no adapter answered.
+    NoAdapter(Backend),
 }
 
 impl fmt::Display for Error {
@@ -32,6 +34,10 @@ impl fmt::Display for Error {
                 list(f, platform.backends())?;
                 f.write_str(")")
             }
+            Error::NoAdapter(b) => write!(
+                f,
+                "no {b} adapter found (is a {b} driver installed and the GPU supported?)"
+            ),
         }
     }
 }
