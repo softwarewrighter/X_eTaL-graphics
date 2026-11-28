@@ -44,6 +44,7 @@ adapter details recorded here.
 | 2026-11-28 | super.local | macos    | metal   | --     | resize, minimize and Escape by hand | not run: nobody at the screen (the hidden-window path was exercised by the lock screen and window start-up) |
 | 2026-11-28 | super.local | macos    | metal   | --     | offscreen cube (depth, uniforms, Lambert) against cube-30.png; `render cube --angle` | ok |
 | 2026-11-28 | super.local | macos    | metal   | --     | `demo cube --json-metrics` with the screen locked: no frames, no JSON, exit 2 | ok (error path) |
+| 2026-11-28 | super.local | macos    | metal   | --     | `demo cube` visible, vsync on and off, `--json-metrics`, `--capture` | not run yet: the screen was locked; moved into step 6 (kosmickrisp), which runs windows on super.local |
 | 2026-11-28 | super.local | macos    | vulkan  | --     | `xetal-gfx --backend vulkan info`: no Vulkan driver installed yet (KosmicKrisp is step 6) | no adapter, exit 3, as expected |
 
 ## Golden images by backend family
