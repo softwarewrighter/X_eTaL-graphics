@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-metrics", "crates/graphics-wgpu", "crates/graphics-native"]
+members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-native"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,7 +12,9 @@ repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
 [workspace.dependencies]
 graphics-core = { path = "crates/graphics-core" }
 graphics-image = { path = "crates/graphics-image" }
+graphics-math = { path = "crates/graphics-math" }
 graphics-metrics = { path = "crates/graphics-metrics" }
+graphics-scenes = { path = "crates/graphics-scenes" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 wgpu = "30.0.2"
 serde = { version = "1.0.229", features = ["derive"] }
@@ -22,8 +24,8 @@ bytemuck = { version = "1.25.2", features = ["derive"] }
 naga = "30.0.2"
 graphics-wgpu = { path = "crates/graphics-wgpu" }
 winit = "0.30.13"
+glam = { version = "0.34.3", features = ["bytemuck"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
-# Added when first used (current releases, 2026-11-28): glam 0.34.3.
 # winit stays on 0.30 until 0.31 leaves beta.
 
 [profile.dev]

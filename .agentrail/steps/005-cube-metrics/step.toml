@@ -1,6 +1,6 @@
 number = 5
 slug = "cube-metrics"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. A rotating cube with frame metrics: depth buffer, a unifor..."
 role = "production"
 context_files = []

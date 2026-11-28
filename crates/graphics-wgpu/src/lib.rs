@@ -6,12 +6,12 @@
 mod convert;
 mod gpu;
 mod probe;
+mod readback;
 mod render;
 mod surface;
-mod triangle;
 
 pub use convert::{capabilities_of, features_of, key_limits_of};
 pub use gpu::{Display, Gpu};
 pub use probe::{probe, probe_backends, wgpu_backends};
-pub use render::{CLEAR, FORMAT, Renderer, Scene, render};
+pub use render::{CLEAR, DEPTH_FORMAT, FORMAT, Renderer, Scene, SceneParams, depth_view, render};
 pub use surface::{Frame, WindowSurface, pick_format, present_mode, surface_size};

@@ -3,9 +3,10 @@ Render a scene offscreen (no window) to a PNG file
 Usage: xetal-gfx render [OPTIONS] --out <OUT> <SCENE>
 
 Arguments:
-  <SCENE>  The scene: triangle
+  <SCENE>  The scene: triangle, cube
 
 Options:
+      --angle <ANGLE>      The cube's rotation in degrees [default: 30]
       --backend <BACKEND>  Backend: auto (the platform's primary), metal, vulkan, dx12, gl, webgpu. An unavailable backend is an error, never a fallback [env: XETAL_GFX_BACKEND=] [default: auto]
       --out <OUT>          The PNG file to write (its directory is created)
       --size <SIZE>        Image size, WxH [default: 512x512]

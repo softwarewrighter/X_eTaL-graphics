@@ -5,7 +5,7 @@ use std::path::Path;
 
 use graphics_core::{Backend, Error};
 use graphics_image::{Golden, Rgba8, Size, Tolerance};
-use graphics_wgpu::{Gpu, Scene, render};
+use graphics_wgpu::{Gpu, Scene, SceneParams, render};
 
 fn gpu() -> Option<Gpu> {
     match Gpu::new(Backend::Auto) {
@@ -35,7 +35,13 @@ fn pixel(img: &Rgba8, x: u32, y: u32) -> [u8; 4] {
 #[test]
 fn the_triangle_renders_at_the_requested_size() {
     let Some(gpu) = gpu() else { return };
-    let img = render(&gpu, Scene::Triangle, Size::new(96, 64)).unwrap();
+    let img = render(
+        &gpu,
+        Scene::Triangle,
+        Size::new(96, 64),
+        SceneParams::default(),
+    )
+    .unwrap();
     assert_eq!(img.size, Size::new(96, 64));
     assert_eq!(img.data.len(), 96 * 64 * 4);
 }
@@ -43,7 +49,13 @@ fn the_triangle_renders_at_the_requested_size() {
 #[test]
 fn the_triangle_covers_the_center_and_not_the_corners() {
     let Some(gpu) = gpu() else { return };
-    let img = render(&gpu, Scene::Triangle, Size::new(128, 128)).unwrap();
+    let img = render(
+        &gpu,
+        Scene::Triangle,
+        Size::new(128, 128),
+        SceneParams::default(),
+    )
+    .unwrap();
     let corner = pixel(&img, 0, 0);
     let center = pixel(&img, 64, 64);
     assert_eq!(corner, pixel(&img, 127, 0));
@@ -55,7 +67,7 @@ fn the_triangle_covers_the_center_and_not_the_corners() {
 fn the_triangle_matches_its_golden() {
     let Some(gpu) = gpu() else { return };
     let size = Size::new(256, 256);
-    let img = render(&gpu, Scene::Triangle, size).unwrap();
+    let img = render(&gpu, Scene::Triangle, size, SceneParams::default()).unwrap();
     let tolerance = Tolerance {
         channel: 8,
         pixels: size.pixels() / 200,
@@ -68,8 +80,33 @@ fn the_triangle_matches_its_golden() {
 #[test]
 fn scene_names_parse_and_unknown_ones_are_rejected() {
     assert_eq!("triangle".parse::<Scene>(), Ok(Scene::Triangle));
+    assert_eq!("cube".parse::<Scene>(), Ok(Scene::Cube));
     assert_eq!(
         "teapot".parse::<Scene>().unwrap_err(),
-        "unknown scene 'teapot' (valid: triangle)"
+        "unknown scene 'teapot' (valid: triangle, cube)"
     );
+}
+
+#[test]
+fn the_cube_matches_its_golden_at_30_degrees() {
+    let Some(gpu) = gpu() else { return };
+    let size = Size::new(320, 240);
+    let img = render(&gpu, Scene::Cube, size, SceneParams { angle_deg: 30.0 }).unwrap();
+    let tolerance = Tolerance {
+        channel: 8,
+        pixels: size.pixels() / 200,
+    };
+    golden()
+        .check("cube-30", gpu.backend().name(), &img, tolerance)
+        .unwrap_or_else(|e| panic!("{e}"));
+}
+
+#[test]
+fn the_cube_turns_with_the_angle() {
+    let Some(gpu) = gpu() else { return };
+    let size = Size::new(64, 64);
+    let a = render(&gpu, Scene::Cube, size, SceneParams { angle_deg: 0.0 }).unwrap();
+    let b = render(&gpu, Scene::Cube, size, SceneParams { angle_deg: 45.0 }).unwrap();
+    assert_ne!(a, b);
+    assert_eq!(pixel(&a, 0, 0), pixel(&b, 0, 0), "the background stays");
 }

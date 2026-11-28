@@ -4,6 +4,8 @@
 
 mod clock;
 mod frames;
+mod json;
 
-pub use clock::FrameClock;
+pub use clock::{FrameClock, FrameCounters, Report};
 pub use frames::{FrameStats, FrameSummary};
+pub use json::{RunContext, RunReportJson, SCHEMA};

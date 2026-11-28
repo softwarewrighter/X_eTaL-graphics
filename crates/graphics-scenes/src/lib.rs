@@ -1,0 +1,29 @@
+//! The scenes X_eTaL-graphics draws: each owns its pipeline, buffers
+//! and shader, is built for one color format, and draws into a render
+//! pass with a depth attachment, reporting what the draw cost.
+
+mod cube;
+mod triangle;
+
+pub use cube::Cube;
+pub use triangle::Triangle;
+
+/// The depth format of every target scenes draw into.
+pub const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+
+/// Depth testing as a scene needs it: tested and written (`true`), or
+/// ignored by flat 2D scenes that share the pass's depth attachment.
+pub fn depth_state(test: bool) -> wgpu::DepthStencilState {
+    let compare = if test {
+        wgpu::CompareFunction::Less
+    } else {
+        wgpu::CompareFunction::Always
+    };
+    wgpu::DepthStencilState {
+        format: DEPTH_FORMAT,
+        depth_write_enabled: Some(test),
+        depth_compare: Some(compare),
+        stencil: Default::default(),
+        bias: Default::default(),
+    }
+}

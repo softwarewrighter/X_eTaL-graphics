@@ -1,0 +1,12 @@
+[package]
+name = "graphics-math"
+description = "Camera math and meshes for X_eTaL-graphics (no GPU)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+glam.workspace = true
+bytemuck.workspace = true

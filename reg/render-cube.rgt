@@ -1,0 +1,2 @@
+command = "rm -f work/reg/render-cube.png; ./target/debug/xetal-gfx render cube --angle 45 --out work/reg/render-cube.png --size 80x60 | sed 's/, [a-z0-9]*)$/, BACKEND)/'"
+exit_code = 0

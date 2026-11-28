@@ -12,25 +12,32 @@ use graphics_image::{Size, save_png};
 use graphics_native::cli::{Cli, Command, Switch};
 use graphics_native::demo::{self, DemoOptions};
 use graphics_native::{info, report};
-use graphics_wgpu::{Gpu, Scene};
+use graphics_wgpu::{Gpu, Scene, SceneParams};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.command {
         Command::Backends { all } => backends(cli.backend, all),
         Command::Info { json } => run_info(cli.backend, json),
-        Command::Render { scene, out, size } => run_render(cli.backend, scene, &out, size),
+        Command::Render {
+            scene,
+            angle,
+            out,
+            size,
+        } => run_render(cli.backend, (scene, angle), &out, size),
         Command::Demo {
             scene,
             vsync,
             seconds,
             capture,
+            json_metrics,
         } => demo::run(DemoOptions {
             backend: cli.backend,
             scene,
             vsync: vsync == Switch::On,
             seconds,
             capture,
+            json_metrics,
         }),
     };
     match result {
@@ -63,9 +70,14 @@ fn run_info(requested: Backend, json: bool) -> Result<(), Error> {
     Ok(())
 }
 
-fn run_render(requested: Backend, scene: Scene, out: &Path, size: Size) -> Result<(), Error> {
+fn run_render(
+    requested: Backend,
+    (scene, angle): (Scene, f32),
+    out: &Path,
+    size: Size,
+) -> Result<(), Error> {
     let gpu = Gpu::new(requested)?;
-    let image = graphics_wgpu::render(&gpu, scene, size)?;
+    let image = graphics_wgpu::render(&gpu, scene, size, SceneParams { angle_deg: angle })?;
     save_png(&image, out).map_err(Error::Gpu)?;
     println!(
         "wrote {} ({scene}, {size}, {})",

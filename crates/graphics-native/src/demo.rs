@@ -1,14 +1,15 @@
 //! `xetal-gfx demo SCENE`: a scene in a window, redrawn continuously,
-//! with frame timing printed once a second and summarized on exit.
+//! with frame timing and renderer counters printed once a second and
+//! summarized on exit (optionally as JSON for the bench tooling).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use graphics_core::{Backend, Error};
 use graphics_image::save_png;
-use graphics_metrics::FrameClock;
-use graphics_wgpu::{Frame, Gpu, Renderer, Scene, WindowSurface};
+use graphics_metrics::{FrameClock, Report, RunContext, RunReportJson};
+use graphics_wgpu::{Frame, Gpu, Renderer, Scene, SceneParams, WindowSurface};
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
@@ -21,6 +22,8 @@ use crate::platform;
 const HIDDEN_RETRY: Duration = Duration::from_millis(100);
 /// How long to draw before capturing a frame (`--capture`).
 const CAPTURE_AFTER: Duration = Duration::from_secs(1);
+/// How fast the cube turns.
+const DEGREES_PER_SECOND: f32 = 45.0;
 
 /// What to show and how.
 #[derive(Clone, Debug)]
@@ -32,6 +35,8 @@ pub struct DemoOptions {
     pub seconds: Option<f64>,
     /// Save one presented frame here, after a second of drawing.
     pub capture: Option<PathBuf>,
+    /// Write the run's report here as JSON when the demo quits.
+    pub json_metrics: Option<PathBuf>,
 }
 
 /// Open the window and run until it is closed, Escape is pressed or
@@ -49,11 +54,18 @@ pub fn run(options: DemoOptions) -> Result<(), Error> {
     event_loop
         .run_app(&mut app)
         .map_err(|e| Error::Gpu(format!("event loop: {e}")))?;
-    match app.clock.run_summary() {
-        Some(summary) => println!("summary: {summary}"),
+    if let Some(e) = app.error {
+        return Err(e);
+    }
+    let report = app.clock.run_report();
+    match &report {
+        Some(r) => println!("summary: {r}"),
         None => println!("summary: no frames drawn"),
     }
-    app.error.map_or(Ok(()), Err)
+    match (&app.options.json_metrics, &app.state) {
+        (Some(path), Some(state)) => write_json(path, &app.options, state, report),
+        _ => Ok(()),
+    }
 }
 
 struct App {
@@ -124,30 +136,16 @@ impl ApplicationHandler for App {
 
 impl App {
     fn redraw(&mut self, event_loop: &ActiveEventLoop) {
-        let due =
-            self.options.capture.is_some() && self.clock.elapsed(Instant::now()) >= CAPTURE_AFTER;
+        let elapsed = self.clock.elapsed(Instant::now());
+        let capture = self.options.capture.is_some() && elapsed >= CAPTURE_AFTER;
+        let params = SceneParams {
+            angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
+        };
         let Some(s) = &mut self.state else { return };
         let frame = s.surface.frame(&s.gpu);
         pause(&mut self.paused_until, matches!(frame, Frame::Hidden));
-        match frame {
-            Frame::Ready(frame) if due => {
-                let path = self.options.capture.take().unwrap_or_default();
-                let saved = s
-                    .renderer
-                    .present_captured(&s.gpu, self.options.scene, frame)
-                    .and_then(|image| {
-                        save_png(&image, &path)
-                            .map(|()| image.size)
-                            .map_err(Error::Gpu)
-                    });
-                match saved {
-                    Ok(size) => {
-                        println!("captured {} ({size}, the presented frame)", path.display())
-                    }
-                    Err(e) => return self.fail(event_loop, e),
-                }
-            }
-            Frame::Ready(frame) => s.renderer.present(&s.gpu, self.options.scene, frame),
+        let frame = match frame {
+            Frame::Ready(frame) => frame,
             Frame::Skip | Frame::Hidden => return,
             Frame::Lost => {
                 if let Err(e) = s.surface.recreate(&s.gpu, s.window.clone()) {
@@ -155,10 +153,35 @@ impl App {
                 }
                 return;
             }
-        }
-        if let Some(second) = self.clock.tick(Instant::now()) {
+        };
+        let scene = (self.options.scene, params);
+        let drawn = s
+            .renderer
+            .present(&s.gpu, scene, (frame, s.surface.depth()), capture);
+        let counters = match drawn.and_then(|(counters, image)| {
+            self.save_capture(image)?;
+            Ok(counters)
+        }) {
+            Ok(counters) => counters,
+            Err(e) => return self.fail(event_loop, e),
+        };
+        if let Some(second) = self.clock.tick(Instant::now(), counters) {
             println!("{second}");
         }
+    }
+
+    /// Save a captured frame (once) to the `--capture` path.
+    fn save_capture(&mut self, image: Option<graphics_image::Rgba8>) -> Result<(), Error> {
+        let (Some(image), Some(path)) = (image, self.options.capture.take()) else {
+            return Ok(());
+        };
+        save_png(&image, &path).map_err(Error::Gpu)?;
+        println!(
+            "captured {} ({}, the presented frame)",
+            path.display(),
+            image.size
+        );
+        Ok(())
     }
 
     fn fail(&mut self, event_loop: &ActiveEventLoop, e: Error) {
@@ -205,6 +228,36 @@ fn banner(options: &DemoOptions, s: &State) -> String {
         size.height,
         s.surface.format()
     )
+}
+
+/// Write the run's report as JSON (schema 1); an error if nothing was drawn.
+fn write_json(
+    path: &Path,
+    options: &DemoOptions,
+    s: &State,
+    report: Option<Report>,
+) -> Result<(), Error> {
+    let report = report.ok_or_else(|| {
+        Error::Gpu(format!(
+            "no frames drawn, so no metrics to write to {}",
+            path.display()
+        ))
+    })?;
+    let size = s.window.inner_size();
+    let context = RunContext {
+        scene: options.scene.to_string(),
+        backend: s.gpu.backend().to_string(),
+        adapter: s.gpu.adapter_name(),
+        vsync: options.vsync,
+        width: size.width,
+        height: size.height,
+    };
+    let json = serde_json::to_string_pretty(&RunReportJson::new(context, report))
+        .map_err(|e| Error::Gpu(format!("metrics JSON: {e}")))?;
+    std::fs::write(path, json + "\n")
+        .map_err(|e| Error::Gpu(format!("cannot write {}: {e}", path.display())))?;
+    println!("metrics written to {}", path.display());
+    Ok(())
 }
 
 /// Pause drawing while hidden, saying so once when it starts and ends.

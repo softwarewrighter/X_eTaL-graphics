@@ -4,7 +4,7 @@
 use graphics_core::Error;
 use graphics_image::Size;
 
-use crate::Gpu;
+use crate::{Gpu, depth_view};
 
 /// The surface size for a window's inner size; None when minimized.
 pub fn surface_size(width: u32, height: u32) -> Option<Size> {
@@ -46,6 +46,7 @@ pub enum Frame {
 pub struct WindowSurface {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
+    depth: wgpu::TextureView,
     visible: bool,
 }
 
@@ -78,9 +79,11 @@ impl WindowSurface {
                 .unwrap_or(wgpu::CompositeAlphaMode::Auto),
             view_formats: vec![],
         };
+        let depth = depth_view(gpu, size);
         let mut s = WindowSurface {
             surface,
             config,
+            depth,
             visible: false,
         };
         s.resize(gpu, width, height);
@@ -99,6 +102,11 @@ impl WindowSurface {
         rgba8 && self.config.usage.contains(wgpu::TextureUsages::COPY_SRC)
     }
 
+    /// The depth buffer matching the surface's size.
+    pub fn depth(&self) -> &wgpu::TextureView {
+        &self.depth
+    }
+
     /// The surface's color format.
     pub fn format(&self) -> wgpu::TextureFormat {
         self.config.format
@@ -111,6 +119,7 @@ impl WindowSurface {
                 self.config.width = size.width;
                 self.config.height = size.height;
                 self.surface.configure(&gpu.device, &self.config);
+                self.depth = depth_view(gpu, size);
                 true
             }
             None => false,

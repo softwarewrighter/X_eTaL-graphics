@@ -42,6 +42,8 @@ adapter details recorded here.
 | 2026-11-28 | super.local | macos    | metal   | --     | the same, vsync off, 5 s: 439.1 fps, mean 2.28 ms, p50 1.44 ms, p99 7.31 ms, 1% low 72.4 fps (the first second includes start-up) | ok |
 | 2026-11-28 | super.local | macos    | metal   | --     | `--capture`: the presented frame saved as images/demo-triangle-metal.png; same colors as the offscreen golden (sRGB surface, BGRA swapped) | ok |
 | 2026-11-28 | super.local | macos    | metal   | --     | resize, minimize and Escape by hand | not run: nobody at the screen (the hidden-window path was exercised by the lock screen and window start-up) |
+| 2026-11-28 | super.local | macos    | metal   | --     | offscreen cube (depth, uniforms, Lambert) against cube-30.png; `render cube --angle` | ok |
+| 2026-11-28 | super.local | macos    | metal   | --     | `demo cube --json-metrics` with the screen locked: no frames, no JSON, exit 2 | ok (error path) |
 | 2026-11-28 | super.local | macos    | vulkan  | --     | `xetal-gfx --backend vulkan info`: no Vulkan driver installed yet (KosmicKrisp is step 6) | no adapter, exit 3, as expected |
 
 ## Golden images by backend family
@@ -55,6 +57,7 @@ Each override is listed here with the reason.
 
 | Golden | Blessed on | Backend-specific overrides |
 | ------ | ---------- | -------------------------- |
+| cube-30.png | super.local, metal | none yet (same list as the triangle) |
 | triangle.png | super.local, metal | none yet (to check: vulkan on KosmicKrisp, vulkan and gl on Linux, dx12 on Windows, vulkan on Android) |
 
 ## Tools installed

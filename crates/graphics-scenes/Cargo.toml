@@ -1,0 +1,14 @@
+[package]
+name = "graphics-scenes"
+description = "The scenes X_eTaL-graphics draws: pipelines, buffers and shaders per scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+graphics-math.workspace = true
+graphics-metrics.workspace = true

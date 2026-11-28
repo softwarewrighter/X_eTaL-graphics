@@ -39,8 +39,11 @@ pub enum Command {
     },
     /// Render a scene offscreen (no window) to a PNG file
     Render {
-        /// The scene: triangle
+        /// The scene: triangle, cube
         scene: Scene,
+        /// The cube's rotation in degrees
+        #[arg(long, default_value_t = 30.0)]
+        angle: f32,
         /// The PNG file to write (its directory is created)
         #[arg(long)]
         out: PathBuf,
@@ -50,7 +53,7 @@ pub enum Command {
     },
     /// Show a scene in a window with frame timing (Escape quits)
     Demo {
-        /// The scene: triangle
+        /// The scene: triangle, cube (turning)
         scene: Scene,
         /// Wait for the display's refresh (on) or draw as fast as possible (off)
         #[arg(long, value_enum, default_value_t = Switch::On)]
@@ -62,6 +65,9 @@ pub enum Command {
         /// as a PNG (what was presented, not a separate render)
         #[arg(long)]
         capture: Option<PathBuf>,
+        /// Write the run's timing and counters as JSON (schema 1) on exit
+        #[arg(long)]
+        json_metrics: Option<PathBuf>,
     },
 }
 

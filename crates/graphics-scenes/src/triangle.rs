@@ -1,6 +1,7 @@
 //! The triangle: one vertex buffer, one pipeline, vertex colors.
 
 use bytemuck::{Pod, Zeroable};
+use graphics_metrics::FrameCounters;
 use wgpu::util::DeviceExt;
 
 const SHADER: &str = include_str!("../../../shaders/wgsl/triangle.wgsl");
@@ -49,10 +50,14 @@ impl Triangle {
     }
 
     /// Record the draw into an open render pass.
-    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {
+    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) -> FrameCounters {
         pass.set_pipeline(&self.pipeline);
         pass.set_vertex_buffer(0, self.vertices.slice(..));
         pass.draw(0..3, 0..1);
+        FrameCounters {
+            draw_calls: 1,
+            bytes_uploaded: 0,
+        }
     }
 }
 
@@ -76,7 +81,7 @@ fn pipeline(
             buffers: &[Some(layout)],
         },
         primitive: wgpu::PrimitiveState::default(),
-        depth_stencil: None,
+        depth_stencil: Some(crate::depth_state(false)),
         multisample: wgpu::MultisampleState::default(),
         fragment: Some(wgpu::FragmentState {
             module,
