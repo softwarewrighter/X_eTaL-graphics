@@ -32,6 +32,7 @@ just render triangle work/triangle.png    # render offscreen, no window, to a PN
 just demo triangle              # the triangle in a window, frame timing each second (Escape quits)
 just demo cube                  # a turning, lit cube with a depth buffer
 just demo cube metal off        # vsync off: as many frames as the GPU can draw
+just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
 just gate                       # everything: fmt, clippy, tests, goldens, other targets, docs
@@ -74,7 +75,9 @@ ones it does. iPhone and iPad are not targets.
 On Apple Silicon, `--backend vulkan` runs Vulkan through KosmicKrisp,
 a conformant Vulkan 1.4 driver layered over Metal, so the same scene
 can be compared on native Metal and on Vulkan over Metal on the same
-GPU.
+GPU (and with MoltenVK, the older Vulkan-over-Metal layer).
+`xetal-gfx --backend vulkan info` says which driver each adapter runs
+on.
 
 ## Capability profiles
 
@@ -107,7 +110,7 @@ over the slowest hundredth of frames, which shows stutter an average
 hides. Draws per frame and bytes uploaded per frame are counted by
 the renderer: the cube uploads its camera (two 4x4 matrices, 128
 bytes) each frame and draws once. `--json-metrics FILE` writes the
-run's numbers with the scene, backend, adapter, vsync and size as
+run's numbers with the scene, backend, adapter, driver, vsync and size as
 JSON (schema 1), for comparing runs. `--vsync off` draws without waiting for the display, measuring
 the renderer rather than the refresh rate. `--seconds N` quits after N
 seconds. `--capture FILE.png` saves the frame the window presented,
@@ -134,6 +137,10 @@ message.
 ## Building for each platform
 
 - **macOS**: `cargo build --workspace`; Metal needs nothing more.
+  For Vulkan: `brew install vulkan-loader mesa` (KosmicKrisp, macOS
+  26 and later) and, to compare, `molten-vk`. xetal-gfx finds
+  Homebrew's loader by itself; `just demo-kk cube` and
+  `just demo-mvk cube` pick one driver when both are installed.
 - **Linux**: install the Vulkan loader and your GPU's Vulkan driver
   (on Arch: `vulkan-icd-loader` and `nvidia-utils`, `vulkan-radeon` or
   `vulkan-intel`), then `cargo build --workspace`.

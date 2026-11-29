@@ -6,6 +6,7 @@
 mod adapter;
 mod backend;
 mod caps;
+mod driver;
 mod error;
 mod platform;
 mod profile;
@@ -13,6 +14,7 @@ mod profile;
 pub use adapter::{AdapterReport, InfoReport, SCHEMA};
 pub use backend::Backend;
 pub use caps::{Capabilities, Feature, KeyLimits};
+pub use driver::Driver;
 pub use error::Error;
 pub use platform::Platform;
 pub use profile::{Profile, classify};

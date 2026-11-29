@@ -18,3 +18,8 @@ graphics-metrics.workspace = true
 
 [dev-dependencies]
 naga = { workspace = true, features = ["wgsl-in"] }
+
+# Vulkan on macOS runs through a portability driver (KosmicKrisp or
+# MoltenVK), which wgpu enumerates only with this feature.
+[target.'cfg(target_os = "macos")'.dependencies]
+wgpu = { workspace = true, features = ["vulkan-portability"] }

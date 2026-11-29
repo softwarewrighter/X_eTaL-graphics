@@ -46,6 +46,11 @@ adapter details recorded here.
 | 2026-11-28 | super.local | macos    | metal   | --     | `demo cube --json-metrics` with the screen locked: no frames, no JSON, exit 2 | ok (error path) |
 | 2026-11-28 | super.local | macos    | metal   | --     | `demo cube` visible, vsync on and off, `--json-metrics`, `--capture` | not run yet: the screen was locked; moved into step 6 (kosmickrisp), which runs windows on super.local |
 | 2026-11-28 | super.local | macos    | vulkan  | --     | `xetal-gfx --backend vulkan info`: no Vulkan driver installed yet (KosmicKrisp is step 6) | no adapter, exit 3, as expected |
+| 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp (Mesa 26.3.1), llvmpipe, MoltenVK 1.4.2 | `xetal-gfx --backend vulkan info` with no variables set: three adapters; KosmicKrisp: Apple M1 Ultra, integrated, 0x106b/0x0064, G2; MoltenVK: Apple M1 Ultra, integrated, 0x106b/0x1b020207, G2; llvmpipe: cpu, G1. Each identified by `identified driver:` | ok |
+| 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp, MoltenVK | `VK_DRIVER_FILES` selects one driver: `info` then lists one adapter | ok |
+| 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp, MoltenVK | offscreen triangle and cube-30 (`just goldens-kk`, `just goldens-mvk`): pass the shared goldens; the renders are byte-identical to Metal's | ok |
+| 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp, MoltenVK | `demo cube` window with the screen locked: the window, the Vulkan surface (960x720 Bgra8UnormSrgb) and `--capture` work, the captured frames look right; but unlike Metal, the Vulkan surface never reports occluded on a locked screen and does not wait for vsync there (about 1700 fps with vsync on), so locked-screen timings are not comparable | ok (window path); timings not recorded |
+| 2026-11-29 | super.local | macos    | metal, vulkan | -- | `demo --capture` had stopped saving since step 5 (the first frame took the path before any image existed); fixed, with a unit test | fixed |
 
 ## Golden images by backend family
 
@@ -58,8 +63,8 @@ Each override is listed here with the reason.
 
 | Golden | Blessed on | Backend-specific overrides |
 | ------ | ---------- | -------------------------- |
-| cube-30.png | super.local, metal | none yet (same list as the triangle) |
-| triangle.png | super.local, metal | none yet (to check: vulkan on KosmicKrisp, vulkan and gl on Linux, dx12 on Windows, vulkan on Android) |
+| cube-30.png | super.local, metal | none (same list as the triangle) |
+| triangle.png | super.local, metal | none; vulkan on KosmicKrisp and on MoltenVK match it exactly (2026-11-29). To check: vulkan and gl on Linux, dx12 on Windows, vulkan on Android |
 
 ## Tools installed
 
@@ -68,3 +73,31 @@ Each override is listed here with the reason.
 | 2026-11-28 | super.local | poppler (pdftotext) | `brew install poppler` | docs/research.txt from docs/research.pdf |
 | 2026-11-28 | super.local | Screen Sharing (partly) | `sudo launchctl enable` and `bootstrap` of com.apple.screensharing over ssh: port 5900 listens, but connections are refused until Screen Sharing is turned on in System Settings, General, Sharing at the machine | seeing windows on super.local from another room (instead, `demo --capture` saves what the window shows) |
 | 2026-11-28 | super.local | Rust targets x86_64-unknown-linux-gnu, x86_64-pc-windows-gnu, aarch64-linux-android | `rustup target add` (scripts/check-targets.sh) | checking the other platforms from this host |
+| 2026-11-29 | super.local | vulkan-loader 1.4.363.0, vulkan-tools 1.4.363.0 (vulkaninfo), molten-vk 1.4.2, mesa 26.3.1 (KosmicKrisp and llvmpipe Vulkan drivers; Homebrew builds KosmicKrisp on macOS 26 and later) | `brew install vulkan-loader vulkan-tools molten-vk mesa` | Vulkan on Apple Silicon: the loader, KosmicKrisp, and MoltenVK for comparison. No LunarG SDK needed |
+
+## Vulkan on macOS
+
+wgpu enumerates Vulkan drivers on macOS only with its
+`vulkan-portability` feature (graphics-wgpu turns it on for macOS):
+both KosmicKrisp and MoltenVK are portability drivers.
+
+wgpu opens the loader by its bare name, `libvulkan.dylib`, and dyld
+looks for bare names only in /usr/lib and in
+`DYLD_FALLBACK_LIBRARY_PATH`, which it reads when a process starts.
+Homebrew installs the loader in /opt/homebrew/lib (the LunarG SDK in
+$VULKAN_SDK/lib). So when Vulkan is selected and the loader is in
+neither place dyld looks, xetal-gfx starts itself again, once, with
+that directory added to `DYLD_FALLBACK_LIBRARY_PATH`
+(graphics-native `platform/macos.rs`). Loading the library by its
+full path first does not help: dyld does not match a bare name to an
+already loaded library. Test binaries cannot restart themselves, so
+`scripts/goldens-vulkan.sh` sets the path for them.
+
+With both drivers installed the loader lists both, and llvmpipe (a
+CPU driver) too. `VK_DRIVER_FILES` names the one driver manifest to
+load: `just demo-kk NAME` and `just goldens-kk` use KosmicKrisp's
+(/opt/homebrew/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json),
+`just demo-mvk NAME` and `just goldens-mvk` MoltenVK's
+(/opt/homebrew/etc/vulkan/icd.d/MoltenVK_icd.json). `xetal-gfx info`
+and the demo's banner and JSON report name the driver: both report
+the same adapter name, Apple M1 Ultra.

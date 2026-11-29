@@ -172,7 +172,7 @@ impl App {
 
     /// Save a captured frame (once) to the `--capture` path.
     fn save_capture(&mut self, image: Option<graphics_image::Rgba8>) -> Result<(), Error> {
-        let (Some(image), Some(path)) = (image, self.options.capture.take()) else {
+        let Some((image, path)) = with_capture_path(image, &mut self.options.capture) else {
             return Ok(());
         };
         save_png(&image, &path).map_err(Error::Gpu)?;
@@ -219,10 +219,11 @@ fn open(event_loop: &ActiveEventLoop, options: &DemoOptions) -> Result<State, Er
 fn banner(options: &DemoOptions, s: &State) -> String {
     let size = s.window.inner_size();
     format!(
-        "{} on {} ({}), vsync {}, {}x{} {:?}; Escape or close the window to quit",
+        "{} on {} ({}, driver {}), vsync {}, {}x{} {:?}; Escape or close the window to quit",
         options.scene,
         s.gpu.backend(),
         s.gpu.adapter_name(),
+        s.gpu.driver(),
         if options.vsync { "on" } else { "off" },
         size.width,
         size.height,
@@ -248,6 +249,7 @@ fn write_json(
         scene: options.scene.to_string(),
         backend: s.gpu.backend().to_string(),
         adapter: s.gpu.adapter_name(),
+        driver: s.gpu.driver(),
         vsync: options.vsync,
         width: size.width,
         height: size.height,
@@ -272,6 +274,33 @@ fn pause(paused_until: &mut Option<Instant>, hidden: bool) {
     *paused_until = hidden.then(|| Instant::now() + HIDDEN_RETRY);
 }
 
+/// The image and where to save it, taking the path only when there is
+/// an image: frames before the capture have none and must leave the
+/// path for the one that does.
+fn with_capture_path<T>(image: Option<T>, path: &mut Option<PathBuf>) -> Option<(T, PathBuf)> {
+    let image = image?;
+    Some((image, path.take()?))
+}
+
 fn is_escape(event: &KeyEvent) -> bool {
     event.state == ElementState::Pressed && event.logical_key == Key::Named(NamedKey::Escape)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frames_without_an_image_keep_the_capture_path() {
+        let mut path = Some(PathBuf::from("out.png"));
+        assert_eq!(with_capture_path(None::<u8>, &mut path), None);
+        assert!(path.is_some(), "a frame with no image took the path");
+        let got = with_capture_path(Some(7u8), &mut path);
+        assert_eq!(got, Some((7, PathBuf::from("out.png"))));
+        assert_eq!(
+            with_capture_path(Some(8u8), &mut path),
+            None,
+            "captured twice"
+        );
+    }
 }

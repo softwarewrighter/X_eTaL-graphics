@@ -11,12 +11,14 @@ use graphics_core::{Backend, Error, Platform};
 use graphics_image::{Size, save_png};
 use graphics_native::cli::{Cli, Command, Switch};
 use graphics_native::demo::{self, DemoOptions};
-use graphics_native::{info, report};
+use graphics_native::{info, platform, report};
 use graphics_wgpu::{Gpu, Scene, SceneParams};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    let uses_gpu = !matches!(cli.command, Command::Backends { .. });
     let result = match cli.command {
+        _ if uses_gpu && let Err(e) = platform::prepare(cli.backend) => Err(e),
         Command::Backends { all } => backends(cli.backend, all),
         Command::Info { json } => run_info(cli.backend, json),
         Command::Render {

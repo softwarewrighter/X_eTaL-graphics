@@ -2,7 +2,7 @@
 //! outside this module is the same on every platform; what differs is
 //! here, behind cfg, and `scripts/check-targets.sh` compiles it all.
 
-use graphics_core::Error;
+use graphics_core::{Backend, Error, Platform};
 use winit::event_loop::EventLoop;
 use winit::window::WindowAttributes;
 
@@ -10,6 +10,8 @@ use winit::window::WindowAttributes;
 mod android;
 #[cfg(all(unix, not(target_vendor = "apple"), not(target_os = "android")))]
 mod linux;
+#[cfg(target_os = "macos")]
+mod macos;
 
 /// The window's initial size in logical pixels.
 const SIZE: (f64, f64) = (960.0, 720.0);
@@ -30,4 +32,16 @@ pub fn event_loop() -> Result<EventLoop<()>, Error> {
     return android::event_loop();
     #[cfg(not(target_os = "android"))]
     EventLoop::new().map_err(|e| Error::Gpu(format!("cannot start the event loop: {e}")))
+}
+
+/// Whatever `requested` needs before wgpu opens it. On macOS, Vulkan
+/// needs its loader found (which may restart this program, once).
+pub fn prepare(requested: Backend) -> Result<(), Error> {
+    let vulkan = Platform::current().resolve(requested) == Ok(Backend::Vulkan);
+    #[cfg(target_os = "macos")]
+    if vulkan {
+        return macos::find_vulkan_loader();
+    }
+    let _ = vulkan;
+    Ok(())
 }

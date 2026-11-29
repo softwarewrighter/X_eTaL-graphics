@@ -56,16 +56,10 @@ impl Gpu {
         self.adapter.get_info().name
     }
 
-    /// Block until submitted work is done.
-    pub(crate) fn wait(&self) -> Result<(), Error> {
-        let wait = wgpu::PollType::Wait {
-            submission_index: None,
-            timeout: None,
-        };
-        self.device
-            .poll(wait)
-            .map(|_| ())
-            .map_err(|e| Error::Gpu(format!("waiting for the GPU: {e}")))
+    /// The adapter's driver, as it names itself (e.g. KosmicKrisp,
+    /// MoltenVK); empty when the backend does not say.
+    pub fn driver(&self) -> String {
+        self.adapter.get_info().driver
     }
 }
 

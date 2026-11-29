@@ -21,8 +21,13 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-11-29
+
+- 12:19 `platform` Vulkan on Apple Silicon (Saga 1 step 6, kosmickrisp, in progress): Homebrew's vulkan-loader, vulkan-tools, molten-vk and mesa (KosmicKrisp) installed on super.local; wgpu's vulkan-portability feature on macOS; xetal-gfx finds Homebrew's or the SDK's Vulkan loader by itself (restarting once with DYLD_FALLBACK_LIBRARY_PATH, platform/macos.rs, tested); graphics-core `Driver` identifies KosmicKrisp, MoltenVK and llvmpipe from the driver strings (`identified driver:` in `info`, unit-tested over sample strings); the demo's banner and JSON report name the driver; offscreen tests honor XETAL_GFX_BACKEND; `just demo-kk`, `demo-mvk`, `goldens-kk`, `goldens-mvk` select a driver with VK_DRIVER_FILES; triangle and cube on both drivers byte-identical to Metal, so the goldens stay one family; `fix` `demo --capture` had saved nothing since step 5 (the path was taken on the first frame), now with a test. Windowed timings wait for super.local's screen to be unlocked.
+
 ## 2026-11-28
 
+- 15:01 `chore` agentrail: step 5 (cube-metrics) complete.
 - 15:01 `docs` step 5 closes without the windowed cube run (super.local's screen locked); the run, its JSON metrics and a capture move into step 6.
 - 14:52 `feat` the lit, turning cube (Saga 1 step 5, cube-metrics, in progress): graphics-math (new crate: perspective to wgpu's depth 0..1, look-at, the cube's rotation, MVP, camera uniforms, the cube mesh with outward normals and counterclockwise faces; 11 tests); shaders/wgsl/cube.wgsl (Lambert plus ambient); a depth buffer on every target; graphics-scenes (new crate: triangle and cube pipelines, so graphics-wgpu stays at six modules); readback in its own module; `render cube --angle DEG` and tests/golden/cube-30.png (looked at before blessing; the triangle golden unchanged); graphics-metrics counters (draws and bytes uploaded per frame, counted by the renderer) in the per-second line and `demo --json-metrics FILE` (schema 1; an error when no frames were drawn); goldens updated and added.
 - 14:17 `chore` agentrail: step 4 (window-triangle) complete.

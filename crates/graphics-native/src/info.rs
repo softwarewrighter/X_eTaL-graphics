@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use graphics_core::{AdapterReport, InfoReport, KeyLimits};
+use graphics_core::{AdapterReport, Driver, InfoReport, KeyLimits};
 
 /// The report as indented text, one block per adapter.
 pub fn info_text(report: &InfoReport) -> String {
@@ -24,6 +24,9 @@ fn adapter_text(out: &mut String, i: usize, a: &AdapterReport) {
     let _ = writeln!(out, "  device type: {}", a.device_type);
     let _ = writeln!(out, "  driver: {}", or_unreported(&a.driver));
     let _ = writeln!(out, "  driver info: {}", or_unreported(&a.driver_info));
+    if let Some(d) = Driver::identify(&a.driver, &a.driver_info) {
+        let _ = writeln!(out, "  identified driver: {d} ({})", d.meaning());
+    }
     let _ = writeln!(
         out,
         "  vendor/device: {:#06x} / {:#06x}",

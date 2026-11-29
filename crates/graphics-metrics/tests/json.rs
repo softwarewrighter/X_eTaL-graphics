@@ -18,6 +18,7 @@ fn the_json_carries_the_context_and_the_numbers() {
         scene: "cube".into(),
         backend: "metal".into(),
         adapter: "Test GPU".into(),
+        driver: "KosmicKrisp".into(),
         vsync: false,
         width: 960,
         height: 720,
@@ -26,6 +27,7 @@ fn the_json_carries_the_context_and_the_numbers() {
     let v: serde_json::Value = serde_json::to_value(&json).unwrap();
     assert_eq!(v["schema"], 1);
     assert_eq!(v["scene"], "cube");
+    assert_eq!(v["driver"], "KosmicKrisp");
     assert_eq!(v["vsync"], false);
     assert_eq!(v["width"], 960);
     assert_eq!(v["frames"], 1);

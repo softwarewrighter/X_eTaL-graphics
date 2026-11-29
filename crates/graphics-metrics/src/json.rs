@@ -13,6 +13,8 @@ pub struct RunContext {
     pub scene: String,
     pub backend: String,
     pub adapter: String,
+    /// The adapter's driver as it names itself (empty if unreported).
+    pub driver: String,
     pub vsync: bool,
     pub width: u32,
     pub height: u32,
@@ -25,6 +27,8 @@ pub struct RunReportJson {
     pub scene: String,
     pub backend: String,
     pub adapter: String,
+    /// The adapter's driver as it names itself (empty if unreported).
+    pub driver: String,
     pub vsync: bool,
     pub width: u32,
     pub height: u32,
@@ -46,6 +50,7 @@ impl RunReportJson {
             scene: c.scene,
             backend: c.backend,
             adapter: c.adapter,
+            driver: c.driver,
             vsync: c.vsync,
             width: c.width,
             height: c.height,

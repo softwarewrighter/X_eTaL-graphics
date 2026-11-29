@@ -53,7 +53,7 @@ impl Readback {
         slice.map_async(wgpu::MapMode::Read, move |r| {
             let _ = tx.send(r);
         });
-        gpu.wait()?;
+        wait(gpu)?;
         rx.recv().map_err(|e| fail(&e))?.map_err(|e| fail(&e))?;
         let mut pixels = {
             let view = slice.get_mapped_range().map_err(|e| fail(&e))?;
@@ -73,4 +73,16 @@ pub fn extent(size: Size) -> wgpu::Extent3d {
         height: size.height,
         depth_or_array_layers: 1,
     }
+}
+
+/// Block until submitted work is done.
+fn wait(gpu: &Gpu) -> Result<(), Error> {
+    let wait = wgpu::PollType::Wait {
+        submission_index: None,
+        timeout: None,
+    };
+    gpu.device
+        .poll(wait)
+        .map(|_| ())
+        .map_err(|e| Error::Gpu(format!("waiting for the GPU: {e}")))
 }

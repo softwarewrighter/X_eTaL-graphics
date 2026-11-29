@@ -52,3 +52,23 @@ bless:
 # Show a scene in a window with frame timing, e.g. just demo triangle metal off
 demo name backend="auto" vsync="on": build-release
     ./target/release/xetal-gfx --backend {{backend}} demo {{name}} --vsync {{vsync}}
+
+# Vulkan on macOS through one driver, chosen with the loader's VK_DRIVER_FILES
+kk_icd := "/opt/homebrew/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json"
+mvk_icd := "/opt/homebrew/etc/vulkan/icd.d/MoltenVK_icd.json"
+
+# A scene in a window on Vulkan over Metal via KosmicKrisp, e.g. just demo-kk cube off
+demo-kk name vsync="on": build-release
+    VK_DRIVER_FILES={{kk_icd}} ./target/release/xetal-gfx --backend vulkan demo {{name}} --vsync {{vsync}}
+
+# A scene in a window on Vulkan over Metal via MoltenVK, e.g. just demo-mvk cube off
+demo-mvk name vsync="on": build-release
+    VK_DRIVER_FILES={{mvk_icd}} ./target/release/xetal-gfx --backend vulkan demo {{name}} --vsync {{vsync}}
+
+# The offscreen goldens on Vulkan via KosmicKrisp (macOS; Homebrew's loader)
+goldens-kk:
+    scripts/goldens-vulkan.sh {{kk_icd}}
+
+# The offscreen goldens on Vulkan via MoltenVK (macOS; Homebrew's loader)
+goldens-mvk:
+    scripts/goldens-vulkan.sh {{mvk_icd}}

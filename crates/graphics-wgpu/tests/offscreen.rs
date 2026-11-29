@@ -1,5 +1,6 @@
 //! Headless rendering checked against committed goldens (plan P7).
-//! Skips with a message when this host has no adapter.
+//! Skips with a message when this host has no adapter. XETAL_GFX_BACKEND
+//! picks the backend (`just goldens-kk`, `just goldens-mvk` on macOS).
 
 use std::path::Path;
 
@@ -7,8 +8,14 @@ use graphics_core::{Backend, Error};
 use graphics_image::{Golden, Rgba8, Size, Tolerance};
 use graphics_wgpu::{Gpu, Scene, SceneParams, render};
 
+/// The backend under test: XETAL_GFX_BACKEND (as for xetal-gfx), else
+/// the platform's primary.
 fn gpu() -> Option<Gpu> {
-    match Gpu::new(Backend::Auto) {
+    let backend = match std::env::var("XETAL_GFX_BACKEND") {
+        Ok(name) => name.parse().unwrap_or_else(|e| panic!("{e}")),
+        Err(_) => Backend::Auto,
+    };
+    match Gpu::new(backend) {
         Ok(g) => Some(g),
         Err(Error::NoAdapter(b)) => {
             eprintln!("SKIP: no {b} adapter on this host");

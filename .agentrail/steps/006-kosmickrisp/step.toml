@@ -1,6 +1,6 @@
 number = 6
 slug = "kosmickrisp"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Vulkan on Apple Silicon via KosmicKrisp (P4). Install what..."
 role = "production"
 context_files = []
