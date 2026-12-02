@@ -6,7 +6,7 @@ mod camera;
 mod first_person;
 mod mesh;
 
-pub use blocks::{Block, blocks_mesh, walk_blocks};
+pub use blocks::{Block, Material, TEXELS_PER_METER, blocks_mesh, walk_blocks};
 pub use camera::{CameraUniforms, cube_model, look_at, mvp, perspective};
 pub use first_person::{FirstPerson, PITCH_LIMIT_DEG, Walk};
 pub use mesh::{Vertex, cube_mesh};

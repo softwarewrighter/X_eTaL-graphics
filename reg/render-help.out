@@ -10,4 +10,5 @@ Options:
       --backend <BACKEND>  Backend: auto (the platform's primary), metal, vulkan, dx12, gl, webgpu. An unavailable backend is an error, never a fallback [env: XETAL_GFX_BACKEND=] [default: auto]
       --out <OUT>          The PNG file to write (its directory is created)
       --size <SIZE>        Image size, WxH [default: 512x512]
+      --filter <FILTER>    Texture sampling: linear (smooth, mipmapped) or nearest (square texels, the early first-person games' look) [default: linear]
   -h, --help               Print help

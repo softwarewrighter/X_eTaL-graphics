@@ -26,6 +26,7 @@ impl App {
         let params = SceneParams {
             angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
             camera: self.camera,
+            filter: self.options.filter,
         };
         let Some(s) = &mut self.state else { return };
         let frame = s.surface.frame(&s.gpu);

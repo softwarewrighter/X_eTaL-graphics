@@ -12,7 +12,7 @@ use graphics_demo::{DemoOptions, platform};
 use graphics_image::{Size, save_png};
 use graphics_native::cli::{Cli, Command, Switch};
 use graphics_native::{info, report};
-use graphics_wgpu::{Gpu, Scene, SceneParams};
+use graphics_wgpu::{Filter, Gpu, Scene, SceneParams};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -26,9 +26,11 @@ fn main() -> ExitCode {
             angle,
             out,
             size,
-        } => run_render(cli.backend, (scene, angle), &out, size),
+            filter,
+        } => run_render(cli.backend, (scene, angle, filter), &out, size),
         Command::Demo {
             scene,
+            filter,
             vsync,
             seconds,
             capture,
@@ -36,6 +38,7 @@ fn main() -> ExitCode {
         } => graphics_demo::run(DemoOptions {
             backend: cli.backend,
             scene,
+            filter,
             vsync: vsync == Switch::On,
             seconds,
             capture,
@@ -74,7 +77,7 @@ fn run_info(requested: Backend, json: bool) -> Result<(), Error> {
 
 fn run_render(
     requested: Backend,
-    (scene, angle): (Scene, f32),
+    (scene, angle, filter): (Scene, f32, Filter),
     out: &Path,
     size: Size,
 ) -> Result<(), Error> {
@@ -85,6 +88,7 @@ fn run_render(
         size,
         SceneParams {
             angle_deg: angle,
+            filter,
             ..Default::default()
         },
     )?;

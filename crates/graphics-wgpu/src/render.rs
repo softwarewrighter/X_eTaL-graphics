@@ -9,7 +9,7 @@ use graphics_metrics::FrameCounters;
 use crate::Gpu;
 use crate::readback::{Readback, extent};
 use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, walk_blocks};
-use graphics_scenes::{LitMesh, Scene, SceneParams, Triangle};
+use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Triangle};
 
 /// The color format of offscreen targets (sRGB, as PNGs are).
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
@@ -51,10 +51,13 @@ pub struct Renderer {
 
 impl Renderer {
     pub fn new(gpu: &Gpu, format: wgpu::TextureFormat) -> Self {
+        let materials = Materials::new(&gpu.device, &gpu.queue);
+        let target = (&gpu.device, format);
+        let walk = blocks_mesh(&walk_blocks());
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
-            cube: LitMesh::new(&gpu.device, format, "cube", cube_mesh()),
-            walk: LitMesh::new(&gpu.device, format, "walk", blocks_mesh(&walk_blocks())),
+            cube: LitMesh::new(target, "cube", cube_mesh(), &materials),
+            walk: LitMesh::new(target, "walk", walk, &materials),
             format,
         }
     }
@@ -82,8 +85,8 @@ impl Renderer {
         let mut pass = begin(encoder, color, depth);
         let drawn = match scene {
             Scene::Triangle => self.triangle.draw(&mut pass),
-            Scene::Cube => self.cube.draw(&mut pass),
-            Scene::Walk => self.walk.draw(&mut pass),
+            Scene::Cube => self.cube.draw(&mut pass, params.filter),
+            Scene::Walk => self.walk.draw(&mut pass, params.filter),
         };
         FrameCounters {
             draw_calls: drawn.draw_calls,

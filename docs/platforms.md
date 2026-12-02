@@ -85,13 +85,20 @@ Metal vs Vulkan timings without Screen Sharing.
 
 ## The walk scene
 
-The first-person walk scene (2026-12-01, super.local, Apple M1 Ultra):
+The first-person walk scene (2026-12-01, super.local, Apple M1 Ultra).
+Textures (step 2): goldens `walk.png` (linear filtering, the start
+view) and `walk-crates-nearest.png` (nearest filtering, the plank
+crates up close).
 
-| Backend | Driver | Offscreen golden (walk.png) | Window |
-| ------- | ------ | --------------------------- | ------ |
-| metal | (not reported) | verified (blessed here) | verified: opens, draws, captures (3 s run) |
-| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified: opens, draws, captures |
+| Backend | Driver | Offscreen goldens (walk, walk-crates-nearest) | Window |
+| ------- | ------ | --------------------------------------------- | ------ |
+| metal | (not reported) | verified (blessed here) | verified untextured (3 s run, captured); textured not run (screen locked) |
+| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified untextured (3 s run, captured); textured not run (screen locked) |
 | vulkan | MoltenVK 1.4.2 | verified | not run |
+
+The cube and triangle goldens did not change with textures: untextured
+surfaces sample the plain white layer, which leaves their color as it
+was.
 
 Not yet tried by hand: walking with WASD and the arrows, mouse look
 with the cursor grabbed, Escape releasing then quitting (the runs

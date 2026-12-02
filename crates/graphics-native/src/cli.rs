@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use graphics_core::Backend;
 use graphics_image::Size;
-use graphics_wgpu::Scene;
+use graphics_wgpu::{Filter, Scene};
 
 use crate::version::VERSION;
 
@@ -60,6 +60,10 @@ pub enum Command {
         /// Image size, WxH
         #[arg(long, default_value = "512x512")]
         size: Size,
+        /// Texture sampling: linear (smooth, mipmapped) or nearest
+        /// (square texels, the early first-person games' look)
+        #[arg(long, default_value = "linear")]
+        filter: Filter,
     },
     /// Show a scene in a window with frame timing (Escape quits)
     Demo {
@@ -67,6 +71,10 @@ pub enum Command {
         /// move, Space and Shift rise and sink, the mouse looks; click to
         /// grab the cursor, Escape releases it)
         scene: Scene,
+        /// Texture sampling: linear (smooth, mipmapped) or nearest
+        /// (square texels, the early first-person games' look)
+        #[arg(long, default_value = "linear")]
+        filter: Filter,
         /// Wait for the display's refresh (on) or draw as fast as possible (off)
         #[arg(long, value_enum, default_value_t = Switch::On)]
         vsync: Switch,

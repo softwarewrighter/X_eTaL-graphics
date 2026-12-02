@@ -730,6 +730,7 @@ name = "graphics-scenes"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "graphics-image",
  "graphics-math",
  "graphics-metrics",
  "wgpu",
@@ -755,6 +756,7 @@ name = "graphics-wgpu"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "glam",
  "graphics-core",
  "graphics-image",
  "graphics-math",

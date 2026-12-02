@@ -3,15 +3,36 @@
 
 use glam::Vec3;
 
-use crate::mesh::{FACES, Vertex, push_face};
+use crate::mesh::{FACES, Uv, Vertex, push_face};
 
-/// An axis-aligned box of one color.
+/// Texels a meter: textures are 64 texels a side, so one repeats every
+/// two meters, chunky as the early first-person games.
+pub const TEXELS_PER_METER: f32 = 32.0;
+const TEXTURE_SIDE: f32 = 64.0;
+
+/// What a surface is made of: a layer of the texture array, in the
+/// order of graphics-image's `Pattern::ALL`.
+#[repr(u32)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Material {
+    /// No texture: the color alone.
+    #[default]
+    Plain = 0,
+    Brick = 1,
+    Stone = 2,
+    Planks = 3,
+    Tiles = 4,
+}
+
+/// An axis-aligned box of one color and material (the color tints the
+/// material's texture).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Block {
     pub center: Vec3,
     /// Half its size along each axis.
     pub half: Vec3,
     pub color: [f32; 3],
+    pub material: Material,
 }
 
 impl Block {
@@ -20,7 +41,13 @@ impl Block {
             center,
             half,
             color,
+            material: Material::Plain,
         }
+    }
+
+    /// The block made of `material`.
+    pub fn with(self, material: Material) -> Self {
+        Block { material, ..self }
     }
 
     /// Whether `p` is inside the block (its surface included).
@@ -37,35 +64,42 @@ pub fn blocks_mesh(blocks: &[Block]) -> (Vec<Vertex>, Vec<u16>) {
     );
     for b in blocks {
         for (normal, _) in FACES {
-            push_face(&mut mesh, (b.center, b.half), normal, b.color);
+            let surface = (
+                b.color,
+                b.material as u32,
+                Uv::World(TEXELS_PER_METER / TEXTURE_SIDE),
+            );
+            push_face(&mut mesh, (b.center, b.half), normal, surface);
         }
     }
     mesh
 }
 
-const FLOOR: [f32; 3] = [0.28, 0.27, 0.25];
-const STONE: [f32; 3] = [0.62, 0.58, 0.50];
-const BRICK: [f32; 3] = [0.66, 0.34, 0.26];
+/// Textured surfaces show their texture's own colors, a little tinted.
+const FLOOR: [f32; 3] = [0.9, 0.9, 0.9];
+const STONE: [f32; 3] = [1.0, 0.98, 0.94];
+const WHITE: [f32; 3] = [1.0, 1.0, 1.0];
 const SLATE: [f32; 3] = [0.30, 0.40, 0.52];
 
-/// The walk scene: a 30 by 30 floor whose top is at height 0, a ring
-/// of eight pillars around the center, a low wall with a gap to the
-/// north, and a few crates to walk around. An original layout.
+/// The walk scene: a 30 by 30 tiled floor whose top is at height 0, a
+/// ring of eight stone pillars around the center, a low brick wall
+/// with a gap to the north, plank crates and one plain slate crate to
+/// walk around. An original layout.
 pub fn walk_blocks() -> Vec<Block> {
-    let b = |x: f32, y: f32, z: f32, hx: f32, hy: f32, hz: f32, c| {
-        Block::new(Vec3::new(x, y, z), Vec3::new(hx, hy, hz), c)
+    let b = |x: f32, y: f32, z: f32, hx: f32, hy: f32, hz: f32, c, m| {
+        Block::new(Vec3::new(x, y, z), Vec3::new(hx, hy, hz), c).with(m)
     };
-    let mut blocks = vec![b(0.0, -0.25, 0.0, 15.0, 0.25, 15.0, FLOOR)];
+    let mut blocks = vec![b(0.0, -0.25, 0.0, 15.0, 0.25, 15.0, FLOOR, Material::Tiles)];
     for i in 0..8 {
         let a = (i as f32 * 45.0 + 22.5).to_radians();
         let (x, z) = (a.sin() * 4.5, -a.cos() * 4.5);
-        blocks.push(b(x, 1.5, z, 0.35, 1.5, 0.35, STONE));
+        blocks.push(b(x, 1.5, z, 0.35, 1.5, 0.35, STONE, Material::Stone));
     }
-    blocks.push(b(-5.5, 0.75, -10.0, 4.0, 0.75, 0.4, BRICK));
-    blocks.push(b(5.5, 0.75, -10.0, 4.0, 0.75, 0.4, BRICK));
-    blocks.push(b(-9.0, 0.5, 3.0, 0.5, 0.5, 0.5, SLATE));
-    blocks.push(b(-8.2, 0.4, 4.1, 0.4, 0.4, 0.4, SLATE));
-    blocks.push(b(8.5, 0.6, -2.0, 0.6, 0.6, 0.6, SLATE));
-    blocks.push(b(0.0, 0.3, 0.0, 1.0, 0.3, 1.0, STONE));
+    blocks.push(b(-5.5, 0.75, -10.0, 4.0, 0.75, 0.4, WHITE, Material::Brick));
+    blocks.push(b(5.5, 0.75, -10.0, 4.0, 0.75, 0.4, WHITE, Material::Brick));
+    blocks.push(b(-9.0, 0.5, 3.0, 0.5, 0.5, 0.5, WHITE, Material::Planks));
+    blocks.push(b(-8.2, 0.4, 4.1, 0.4, 0.4, 0.4, WHITE, Material::Planks));
+    blocks.push(b(8.5, 0.6, -2.0, 0.6, 0.6, 0.6, SLATE, Material::Plain));
+    blocks.push(b(0.0, 0.3, 0.0, 1.0, 0.3, 1.0, STONE, Material::Stone));
     blocks
 }

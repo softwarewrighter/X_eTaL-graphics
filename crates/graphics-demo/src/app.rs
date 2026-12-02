@@ -9,7 +9,7 @@ use web_time::{Duration, Instant};
 use graphics_core::{Backend, Error};
 use graphics_math::FirstPerson;
 use graphics_metrics::FrameClock;
-use graphics_wgpu::{Gpu, Renderer, Scene, WindowSurface};
+use graphics_wgpu::{Filter, Gpu, Renderer, Scene, WindowSurface};
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, DeviceId, ElementState, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
@@ -30,6 +30,8 @@ pub(crate) const DEGREES_PER_SECOND: f32 = 45.0;
 pub struct DemoOptions {
     pub backend: Backend,
     pub scene: Scene,
+    /// How textures are sampled.
+    pub filter: Filter,
     pub vsync: bool,
     /// Quit by itself after this long (for measurements and recordings).
     pub seconds: Option<f64>,

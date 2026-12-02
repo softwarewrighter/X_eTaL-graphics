@@ -47,3 +47,14 @@ fn each_face_has_its_own_color() {
     colors.dedup();
     assert_eq!(colors.len(), 6);
 }
+
+#[test]
+fn the_cube_maps_each_face_to_the_whole_plain_texture() {
+    let (vertices, _) = cube_mesh();
+    for face in vertices.chunks(4) {
+        let mut uvs: Vec<[f32; 2]> = face.iter().map(|v| v.uv).collect();
+        uvs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        assert_eq!(uvs, [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]);
+        assert!(face.iter().all(|v| v.layer == 0), "plain: the color alone");
+    }
+}

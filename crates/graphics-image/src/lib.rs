@@ -4,12 +4,16 @@
 
 mod compare;
 mod golden;
+mod mips;
+mod patterns;
 mod png;
 mod rgba;
 mod size;
 
 pub use compare::{Comparison, Tolerance, compare, diff_image};
 pub use golden::Golden;
+pub use mips::mip_chain;
+pub use patterns::Pattern;
 pub use png::{load_png, save_png};
 pub use rgba::{Rgba8, bgra_to_rgba, padded_row_bytes, unpad_rows};
 pub use size::Size;

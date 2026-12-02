@@ -44,6 +44,7 @@ EXAMPLES:
   xetal-gfx demo triangle --capture work/triangle.png
   xetal-gfx demo walk          (WASD or arrows, the mouse; Escape twice quits)
   xetal-gfx render walk --out work/walk.png --size 640x360
+  xetal-gfx demo walk --filter nearest   (square texels, the early games' look)
 
 AI CODING AGENT INSTRUCTIONS:
   1. Never assume a backend works on a platform: run `xetal-gfx info`

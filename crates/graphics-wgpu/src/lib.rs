@@ -13,7 +13,7 @@ mod surface_config;
 
 pub use convert::{capabilities_of, features_of, key_limits_of};
 pub use gpu::{Display, Gpu};
-pub use graphics_scenes::{Scene, SceneParams};
+pub use graphics_scenes::{Filter, Scene, SceneParams};
 pub use probe::{probe, probe_backends, wgpu_backends};
 pub use render::{CLEAR, DEPTH_FORMAT, FORMAT, Renderer, depth_view, render};
 pub use surface::{Frame, WindowSurface};
