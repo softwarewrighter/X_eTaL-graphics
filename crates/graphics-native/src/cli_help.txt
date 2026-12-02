@@ -21,14 +21,15 @@ EXAMPLES:
   xetal-gfx demo walk          (WASD or arrows, the mouse; Escape twice quits)
   xetal-gfx render walk --out work/walk.png --size 640x360
   xetal-gfx demo walk --filter nearest   (square texels, the early games' look)
+  xetal-gfx demo maze          (levels/maze.map; walls stop you)
 
 AI CODING AGENT INSTRUCTIONS:
   1. Never assume a backend works on a platform: run `xetal-gfx info`
      with --backend there, and record what ran in docs/platforms.md.
-  2. Rendering is tested headless: `cargo test -p graphics-wgpu --test
-     offscreen --test walk` compares renders with tests/golden/*.png (XETAL_GFX_BACKEND
-     picks the backend); `just bless` rewrites them, so look at every
-     rewritten image before committing.
+  2. Rendering is tested headless: `cargo test -p graphics-wgpu` compares
+     renders with tests/golden/*.png (XETAL_GFX_BACKEND picks the
+     backend); `just bless` rewrites them, so look at every rewritten
+     image before committing.
   3. CLI output is pinned by reg-rs goldens under reg/ (scripts/reg.sh).
   4. Run scripts/gate.sh (fmt, clippy, tests, reg-rs, other targets,
      markdown) before claiming a change is done.

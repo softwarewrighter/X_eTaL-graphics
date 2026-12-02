@@ -59,15 +59,15 @@ pub(crate) fn banner(options: &DemoOptions, s: &State) -> String {
     )
 }
 
-/// What the banner says about keys: the walk scene's controls, or how
-/// to quit.
+/// What the banner says about keys: a first-person scene's controls,
+/// or how to quit.
 fn how_to_quit(scene: graphics_wgpu::Scene) -> &'static str {
-    match scene {
-        graphics_wgpu::Scene::Walk => {
+    match scene.start() {
+        Some(_) => {
             "WASD or arrows move, Space and Shift rise and sink, the mouse looks; \
              click to grab the cursor, Escape releases it, Escape again quits"
         }
-        _ => "Escape or close the window to quit",
+        None => "Escape or close the window to quit",
     }
 }
 
@@ -114,6 +114,14 @@ fn driver_or_unreported(driver: String) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_person_scenes_list_their_controls() {
+        use graphics_wgpu::Scene;
+        assert!(how_to_quit(Scene::Maze).contains("WASD"));
+        assert!(how_to_quit(Scene::Walk).contains("WASD"));
+        assert!(!how_to_quit(Scene::Cube).contains("WASD"));
+    }
 
     #[test]
     fn an_unnamed_driver_says_so() {

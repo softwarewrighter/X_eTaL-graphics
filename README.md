@@ -43,6 +43,7 @@ just demo triangle              # the triangle in a window, frame timing each se
 just demo cube                  # a turning, lit cube with a depth buffer
 just demo cube metal off        # vsync off: as many frames as the GPU can draw
 just demo walk                  # walk through a small textured level: WASD or arrows, the mouse looks (click to grab)
+just demo maze                  # a maze from levels/maze.map; walls stop you
 just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
@@ -151,6 +152,24 @@ is smooth.
 ```
 $ xetal-gfx demo walk --filter nearest
 $ xetal-gfx render walk --filter nearest --out work/walk.png
+```
+
+The maze scene is a level built from a grid, as the early first-person
+games built theirs: a map text (`levels/maze.map`, an original maze)
+with one character a cell (`.` open, `#` brick, `S` stone, `P`
+planks, `T` tiles) and one start facing north, east, south or west
+(`^ > v <`). Each cell is 2 meters, walls 2.5 meters high; only the
+wall faces that face an open cell are built, into one mesh. Walls stop
+you and let you slide along them.
+
+<p align="center">
+  <img src="images/demo-maze-metal.png" alt="The maze demo on Metal: a brick corridor with a tiled floor and a dark stone ceiling, ending in a brick wall" width="480">
+</p>
+
+```
+$ xetal-gfx demo maze --seconds 3 --capture work/maze.png
+maze on metal (Apple M1 Ultra, driver not reported), vsync on, 960x720 Bgra8UnormSrgb; WASD or arrows move, Space and Shift rise and sink, the mouse looks; click to grab the cursor, Escape releases it, Escape again quits
+captured work/maze.png (960x720, the presented frame)
 ```
 
 What has been verified on which platform, backend and driver:
@@ -302,6 +321,7 @@ web/                     the live page's HTML (trunk); pages/ is its build, publ
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
 reg/                     reg-rs goldens for the command line
+levels/                  grid maps (the maze)
 sagas/                   saga plans kept for later (just start-saga NAME)
 scripts/                 the gate, target checks, goldens, CHANGES.md check
 docs/                    platforms, design notes

@@ -13,6 +13,9 @@ use winit::keyboard::{Key, NamedKey};
 
 use crate::app::{App, CAPTURE_AFTER, DEGREES_PER_SECOND, HIDDEN_RETRY};
 
+/// How close the camera may come to a wall, in meters.
+const BODY_RADIUS: f32 = 0.3;
+
 impl App {
     pub(crate) fn redraw(&mut self, event_loop: &ActiveEventLoop) {
         let elapsed = self.clock.elapsed(Instant::now());
@@ -22,7 +25,12 @@ impl App {
             .last_frame
             .replace(now)
             .map(|t| (now - t).as_secs_f32());
+        let before = self.camera.position;
         self.controls.apply(&mut self.camera, step.unwrap_or(0.0));
+        if let Some(level) = &self.level {
+            let moved = self.camera.position - before;
+            self.camera.position = level.slide(before, moved, BODY_RADIUS);
+        }
         let params = SceneParams {
             angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
             camera: self.camera,

@@ -103,6 +103,7 @@ fn draw(live: &mut Live) -> Result<(), String> {
     let elapsed = live.clock.elapsed(Instant::now());
     let params = SceneParams {
         angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
+        camera: scene.start().unwrap_or_default(),
         ..Default::default()
     };
     let frame = match live.surface.frame(&live.gpu) {

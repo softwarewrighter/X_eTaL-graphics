@@ -4,7 +4,10 @@
 use std::fmt;
 use std::str::FromStr;
 
-use graphics_math::FirstPerson;
+use graphics_math::{FirstPerson, Grid};
+
+/// The maze scene's map (an original level).
+const MAZE: &str = include_str!("../../../levels/maze.map");
 
 /// A scene the renderer can draw.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -13,6 +16,8 @@ pub enum Scene {
     Cube,
     /// A level to walk through with a first-person camera.
     Walk,
+    /// A grid level (levels/maze.map) walked through in first person.
+    Maze,
 }
 
 /// What changes a scene from frame to frame.
@@ -56,13 +61,31 @@ impl FromStr for Filter {
 }
 
 impl Scene {
-    pub const ALL: [Scene; 3] = [Scene::Triangle, Scene::Cube, Scene::Walk];
+    pub const ALL: [Scene; 4] = [Scene::Triangle, Scene::Cube, Scene::Walk, Scene::Maze];
 
     pub fn name(self) -> &'static str {
         match self {
             Scene::Triangle => "triangle",
             Scene::Cube => "cube",
             Scene::Walk => "walk",
+            Scene::Maze => "maze",
+        }
+    }
+
+    /// Where a first-person scene starts; None for the others.
+    pub fn start(self) -> Option<FirstPerson> {
+        match self {
+            Scene::Walk => Some(FirstPerson::default()),
+            Scene::Maze => Grid::parse(MAZE).ok().map(|(_, start)| start),
+            Scene::Triangle | Scene::Cube => None,
+        }
+    }
+
+    /// The grid a scene is built from (its walls stop the camera).
+    pub fn level(self) -> Option<Grid> {
+        match self {
+            Scene::Maze => Grid::parse(MAZE).ok().map(|(grid, _)| grid),
+            _ => None,
         }
     }
 }

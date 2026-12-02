@@ -63,9 +63,10 @@ fn scene_names_parse_and_unknown_ones_are_rejected() {
     assert_eq!("triangle".parse::<Scene>(), Ok(Scene::Triangle));
     assert_eq!("cube".parse::<Scene>(), Ok(Scene::Cube));
     assert_eq!("walk".parse::<Scene>(), Ok(Scene::Walk));
+    assert_eq!("maze".parse::<Scene>(), Ok(Scene::Maze));
     assert_eq!(
         "teapot".parse::<Scene>().unwrap_err(),
-        "unknown scene 'teapot' (valid: triangle, cube, walk)"
+        "unknown scene 'teapot' (valid: triangle, cube, walk, maze)"
     );
 }
 

@@ -92,18 +92,29 @@ crates up close).
 
 | Backend | Driver | Offscreen goldens (walk, walk-crates-nearest) | Window |
 | ------- | ------ | --------------------------------------------- | ------ |
-| metal | (not reported) | verified (blessed here) | verified untextured (3 s run, captured); textured not run (screen locked) |
-| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified untextured (3 s run, captured); textured not run (screen locked) |
+| metal | (not reported) | verified (blessed here) | verified untextured and textured (`--filter nearest`), 3 s runs, captured |
+| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified untextured (3 s run, captured); textured not run |
 | vulkan | MoltenVK 1.4.2 | verified | not run |
 
 The cube and triangle goldens did not change with textures: untextured
 surfaces sample the plain white layer, which leaves their color as it
 was.
 
+The maze scene (step 3): goldens `maze-start.png` and `maze-room.png`.
+
+| Backend | Driver | Offscreen goldens (maze-start, maze-room) | Window |
+| ------- | ------ | ----------------------------------------- | ------ |
+| metal | (not reported) | verified (blessed here) | verified (3 s run, captured) |
+| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified (3 s run, captured) |
+| vulkan | MoltenVK 1.4.2 | verified | not run |
+
+Wall collision is unit tested (graphics-math), not tried by hand.
+
 Not yet tried by hand: walking with WASD and the arrows, mouse look
 with the cursor grabbed, Escape releasing then quitting (the runs
 above had no input). Not run on the Arch machine, and not in the
-browser: the live page has not been rebuilt with the walk scene.
+browser: the live page has not been rebuilt with the walk or maze
+scenes.
 
 ## The live demo in browsers
 

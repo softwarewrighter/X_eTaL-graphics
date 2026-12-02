@@ -7,7 +7,7 @@ use std::sync::Arc;
 use web_time::{Duration, Instant};
 
 use graphics_core::{Backend, Error};
-use graphics_math::FirstPerson;
+use graphics_math::{FirstPerson, Grid};
 use graphics_metrics::FrameClock;
 use graphics_wgpu::{Filter, Gpu, Renderer, Scene, WindowSurface};
 use winit::application::ApplicationHandler;
@@ -47,14 +47,15 @@ pub fn run(options: DemoOptions) -> Result<(), Error> {
     let event_loop = platform::event_loop()?;
     event_loop.set_control_flow(ControlFlow::Poll);
     let mut app = App {
-        options,
         state: None,
         error: None,
         clock: FrameClock::new(Instant::now()),
         paused_until: None,
         controls: Controls::default(),
-        camera: FirstPerson::default(),
+        camera: options.scene.start().unwrap_or_default(),
+        level: options.scene.level(),
         last_frame: None,
+        options,
     };
     event_loop
         .run_app(&mut app)
@@ -83,6 +84,8 @@ pub(crate) struct App {
     /// The walk scene: keys and mouse, the camera, the last frame's time.
     pub(crate) controls: Controls,
     pub(crate) camera: FirstPerson,
+    /// The grid whose walls stop the camera (the maze).
+    pub(crate) level: Option<Grid>,
     pub(crate) last_frame: Option<Instant>,
 }
 

@@ -320,7 +320,7 @@ super.local unless noted):
 | -- | ---------------- | -------- |
 | 1  | first-person-camera | done 2026-12-01: the camera (graphics-math, unit tested), the `walk` scene (a block level as one mesh, a golden), WASD and mouse look in the native demo; the depth buffer already existed (since the cube) |
 | 2  | textures         | done 2026-12-01: procedural original textures (brick, stone, planks, tiles) with linear-light mipmaps, one array texture, nearest and linear samplers (`--filter`), world-space UVs, the walk level textured, goldens; PNG loading and texture ids through the Saga 2 registry wait for later steps |
-| 3  | grid-level       | a level from a 2-D grid of cell codes (wall material, floor, ceiling, open) given as an array (the shape the bridge will pass from X_eTaL), built into a few large meshes; a map text format for the native demo; goldens from fixed camera positions; the walk demo stops at walls (collision in the demo's game state, P9) |
+| 3  | grid-level       | done 2026-12-01: `Grid` (cell codes 0 open, 1-4 wall materials; errors, never panics), `grid_mesh` (only faces toward open cells), the map text (`levels/maze.map`, errors by line and column), the `maze` scene, wall collision with sliding in the demo (P9); goldens on Metal, KosmicKrisp, MoltenVK |
 | 4  | sprites-and-fog  | billboard sprites (instanced quads facing the camera, alpha tested, original procedural art), distance light falloff and fog, per-cell brightness |
 | 5  | basics-retro     | README section with captures, docs, retrospective; hands the X_eTaL maze to Saga 2 |
 

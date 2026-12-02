@@ -49,7 +49,8 @@ pub enum Command {
     },
     /// Render a scene offscreen (no window) to a PNG file
     Render {
-        /// The scene: triangle, cube, walk (from its start position)
+        /// The scene: triangle, cube, walk, maze (the first-person scenes
+        /// from their start)
         scene: Scene,
         /// The cube's rotation in degrees
         #[arg(long, default_value_t = 30.0)]
@@ -67,8 +68,8 @@ pub enum Command {
     },
     /// Show a scene in a window with frame timing (Escape quits)
     Demo {
-        /// The scene: triangle, cube (turning), walk (WASD or arrows
-        /// move, Space and Shift rise and sink, the mouse looks; click to
+        /// The scene: triangle, cube (turning), walk or maze (WASD or
+        /// arrows move, Space and Shift rise and sink, the mouse looks; click to
         /// grab the cursor, Escape releases it)
         scene: Scene,
         /// Texture sampling: linear (smooth, mipmapped) or nearest

@@ -8,7 +8,7 @@ use graphics_metrics::FrameCounters;
 
 use crate::Gpu;
 use crate::readback::{Readback, extent};
-use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, walk_blocks};
+use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, grid_mesh, walk_blocks};
 use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Triangle};
 
 /// The color format of offscreen targets (sRGB, as PNGs are).
@@ -45,6 +45,7 @@ pub struct Renderer {
     triangle: Triangle,
     cube: LitMesh,
     walk: LitMesh,
+    maze: LitMesh,
     /// The color format the scenes' pipelines render to.
     format: wgpu::TextureFormat,
 }
@@ -54,10 +55,15 @@ impl Renderer {
         let materials = Materials::new(&gpu.device, &gpu.queue);
         let target = (&gpu.device, format);
         let walk = blocks_mesh(&walk_blocks());
+        // the shipped map is tested to parse and to fit 16-bit indices
+        let maze = Scene::Maze
+            .level()
+            .map(|g| grid_mesh(&g).unwrap_or_default());
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
             cube: LitMesh::new(target, "cube", cube_mesh(), &materials),
             walk: LitMesh::new(target, "walk", walk, &materials),
+            maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
             format,
         }
     }
@@ -72,21 +78,20 @@ impl Renderer {
         encoder: &mut wgpu::CommandEncoder,
     ) -> FrameCounters {
         let aspect = size.width as f32 / size.height as f32;
-        let uploaded = match scene {
-            Scene::Triangle => FrameCounters::default(),
-            Scene::Cube => {
-                let camera = CameraUniforms::cube(params.angle_deg, aspect);
-                self.cube.update(&gpu.queue, &camera)
-            }
-            Scene::Walk => self
-                .walk
-                .update(&gpu.queue, &params.camera.uniforms(aspect)),
+        let lit = match scene {
+            Scene::Triangle => None,
+            Scene::Cube => Some((&self.cube, CameraUniforms::cube(params.angle_deg, aspect))),
+            Scene::Walk => Some((&self.walk, params.camera.uniforms(aspect))),
+            Scene::Maze => Some((&self.maze, params.camera.uniforms(aspect))),
+        };
+        let uploaded = match &lit {
+            Some((mesh, camera)) => mesh.update(&gpu.queue, camera),
+            None => FrameCounters::default(),
         };
         let mut pass = begin(encoder, color, depth);
-        let drawn = match scene {
-            Scene::Triangle => self.triangle.draw(&mut pass),
-            Scene::Cube => self.cube.draw(&mut pass, params.filter),
-            Scene::Walk => self.walk.draw(&mut pass, params.filter),
+        let drawn = match &lit {
+            Some((mesh, _)) => mesh.draw(&mut pass, params.filter),
+            None => self.triangle.draw(&mut pass),
         };
         FrameCounters {
             draw_calls: drawn.draw_calls,

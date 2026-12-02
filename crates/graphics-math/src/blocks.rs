@@ -8,7 +8,7 @@ use crate::mesh::{FACES, Uv, Vertex, push_face};
 /// Texels a meter: textures are 64 texels a side, so one repeats every
 /// two meters, chunky as the early first-person games.
 pub const TEXELS_PER_METER: f32 = 32.0;
-const TEXTURE_SIDE: f32 = 64.0;
+pub(crate) const TEXTURE_SIDE: f32 = 64.0;
 
 /// What a surface is made of: a layer of the texture array, in the
 /// order of graphics-image's `Pattern::ALL`.
@@ -22,6 +22,21 @@ pub enum Material {
     Stone = 2,
     Planks = 3,
     Tiles = 4,
+}
+
+impl Material {
+    /// The material with texture layer `code`, if there is one.
+    pub fn from_code(code: u8) -> Option<Material> {
+        [
+            Material::Plain,
+            Material::Brick,
+            Material::Stone,
+            Material::Planks,
+            Material::Tiles,
+        ]
+        .into_iter()
+        .find(|m| *m as u8 == code)
+    }
 }
 
 /// An axis-aligned box of one color and material (the color tints the

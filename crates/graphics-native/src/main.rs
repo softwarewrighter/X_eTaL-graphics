@@ -89,7 +89,7 @@ fn run_render(
         SceneParams {
             angle_deg: angle,
             filter,
-            ..Default::default()
+            camera: scene.start().unwrap_or_default(),
         },
     )?;
     save_png(&image, out).map_err(Error::Gpu)?;

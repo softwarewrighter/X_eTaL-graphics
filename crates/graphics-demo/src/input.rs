@@ -3,7 +3,6 @@
 //! cursor is grabbed (click the window to grab, Escape to release).
 
 use graphics_math::{FirstPerson, Walk};
-use graphics_wgpu::Scene;
 use winit::event::{ElementState, KeyEvent};
 use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::{KeyCode, PhysicalKey};
@@ -77,9 +76,10 @@ impl Controls {
 }
 
 impl App {
-    /// A key in the walk scene: movement keys held or released.
+    /// A key in a first-person scene: movement keys held or released.
     pub(crate) fn walk_key(&mut self, event: &KeyEvent) {
-        if let (Scene::Walk, PhysicalKey::Code(code)) = (self.options.scene, event.physical_key) {
+        let first_person = self.options.scene.start().is_some();
+        if let (true, PhysicalKey::Code(code)) = (first_person, event.physical_key) {
             self.controls
                 .key(code, event.state == ElementState::Pressed);
         }
@@ -94,11 +94,11 @@ impl App {
         }
     }
 
-    /// Grab (hide and lock) or release the cursor, in the walk scene
-    /// only; releasing also lets go of every key.
+    /// Grab (hide and lock) or release the cursor, in first-person
+    /// scenes only; releasing also lets go of every key.
     pub(crate) fn grab(&mut self, on: bool) {
         let Some(s) = &self.state else { return };
-        if self.options.scene != Scene::Walk || self.controls.grabbed == on {
+        if self.options.scene.start().is_none() || self.controls.grabbed == on {
             return;
         }
         let window: &Window = &s.window;
