@@ -1,8 +1,9 @@
 number = 1
 slug = "arch-linux-vulkan"
-status = "in-progress"
+status = "completed"
 description = "Host: the Arch Linux machine (if you are on super.local, stop and say so). Li..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T19:23:57"
-commits = []
+completed_at = "2026-12-01T19:45:59"
+commits = ["c63ca8921b9145f54f0cf8550e0c530319056b6a"]

@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 19:47 `chore` record completion of the Arch Linux verification step.
 - 19:30 `platform` verify Vulkan and GL on Arch Linux and add the Lavapipe golden test recipe.
 - 19:21 `plan` the deferred platforms saga (Saga 1b): Saga 1 steps 7-9 (Linux, Windows, Android) plus a retro step kept under sagas/platforms/ until it is started on the Arch machine with `just start-saga platforms` (scripts/start-saga.sh: agentrail init plus one add per step file, tried in a scratch repository); in Saga 1 the three steps stay reserved for it, and step 10 now closes Saga 1 for macOS.
 - 19:19 `plan` steps 7-9 (linux-vulkan, windows, android) reserved for the Arch machine, so step 10 runs next on super.local; `agentrail unreserve N` there takes each back.
