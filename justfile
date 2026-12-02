@@ -73,6 +73,10 @@ goldens-kk:
 goldens-mvk:
     scripts/goldens-vulkan.sh {{mvk_icd}}
 
+# The offscreen goldens on Linux using Mesa's Vulkan software driver
+goldens-lavapipe icd="/usr/share/vulkan/icd.d/lvp_icd.json":
+    scripts/goldens-vulkan.sh {{quote(icd)}}
+
 # Metal vs Vulkan over Metal timings (macOS, at the machine, no Screen Sharing), e.g. just compare-macos 10
 compare-macos seconds="10":
     scripts/compare-macos.sh {{seconds}}

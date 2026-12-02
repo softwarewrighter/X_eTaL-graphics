@@ -1,6 +1,6 @@
-name = "foundations"
+name = "arch-platforms"
 status = "active"
-current_step = 10
-created_at = "2026-11-28T12:06:18"
+current_step = 1
+created_at = "2026-12-01T19:23:57"
 plan_file = ".agentrail/plan.md"
 retroactive = false
