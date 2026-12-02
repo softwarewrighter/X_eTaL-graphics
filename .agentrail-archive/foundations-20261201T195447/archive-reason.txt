@@ -1,0 +1,1 @@
+Saga 1 (foundations) done for macOS; Linux, Windows and Android continue in the platforms saga (sagas/platforms, Arch lane)
