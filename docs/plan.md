@@ -203,7 +203,7 @@ to settle in `docs/xetal-asks.md` before building:
    a scene outgrows the CPU"). Should `graphics` be that wgpu path
    for scene, a separate package, or eventually replace it?
 
-## Saga 1b -- platforms  [DEFERRED]
+## Saga 1b -- platforms  [ACTIVE on the Arch machine, arch- lane]
 
 Saga 1's steps 7-9 need the Arch Linux machine (and a Windows machine
 and an Android device), so they moved into a saga of their own, kept
@@ -214,7 +214,7 @@ platforms` loads it. In Saga 1 the three steps stay reserved for it.
 
 | #  | Step slug         | Host        | Delivers |
 | -- | ----------------- | ----------- | -------- |
-| 1  | linux-vulkan      | Arch        | Saga 1 step 7: Vulkan and GL on Linux, Wayland and X11, goldens, lavapipe recipe, packages documented |
+| 1  | linux-vulkan      | Arch        | done 2026-12-01 (large12, RTX 5060 Ti): Saga 1 step 7: Vulkan and GL on Linux, Wayland and X11, goldens, lavapipe recipe, packages documented |
 | 2  | windows           | Arch + Windows | Saga 1 step 8: cross build, DX12 and Vulkan runs, how-to |
 | 3  | android           | Arch + device | Saga 1 step 9: NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
 | 4  | platforms-retro   | Arch        | the verified-results matrix for Linux, Windows and Android; README platform notes; gate on Arch; retrospective |

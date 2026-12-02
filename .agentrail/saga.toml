@@ -1,0 +1,6 @@
+name = "arch-platforms"
+status = "active"
+current_step = 2
+created_at = "2026-12-01T19:23:57"
+plan_file = ".agentrail/plan.md"
+retroactive = false

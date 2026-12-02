@@ -1,0 +1,1 @@
+Verified NVIDIA Vulkan and GL on Arch under X11 and nested Weston, including resize. NVIDIA and Lavapipe passed the existing goldens. All 18 CLI goldens and Linux, Windows GNU, and Android compile checks passed. macOS target skipped. The gate's nine sw-checklist failures match the base revision.

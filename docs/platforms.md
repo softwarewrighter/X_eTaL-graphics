@@ -10,7 +10,7 @@ only after it was run on that machine.
 | Host          | Machine                      | OS        | GPU                | Used for |
 | ------------- | ---------------------------- | --------- | ------------------ | -------- |
 | super.local   | Mac Studio, M1 Ultra, 64 GB  | macOS 27.2 | Apple M1 Ultra    | Metal; Vulkan via KosmicKrisp (and MoltenVK for comparison) |
-| Arch machine  | (to be recorded)             | Arch Linux | (to be recorded)  | Linux Vulkan and GL; Windows cross builds; Android builds |
+| large12       | x86_64 workstation           | Arch Linux | RTX 5060 Ti       | Linux Vulkan and GL; Windows cross builds; Android builds |
 
 ## Backends by platform
 
@@ -59,8 +59,9 @@ adapter details recorded here.
 Each cell: verified (with the date), failed, or not run. "Offscreen"
 is the scene rendered without a window and compared with its golden;
 "window" is the demo in a window, vsync on and off. Details and
-numbers are in the table above. Linux, Windows and Android are the
-deferred platforms saga (sagas/platforms), run on the Arch machine.
+numbers are in the tables above and in Linux on Arch below. Linux,
+Windows and Android are the deferred platforms saga (sagas/platforms),
+run on the Arch machine.
 
 | Platform | Backend | Driver | Host | GPU | info | Offscreen triangle | Offscreen cube | Window triangle | Window cube |
 | -------- | ------- | ------ | ---- | --- | ---- | ------------------ | -------------- | --------------- | ----------- |
@@ -68,8 +69,9 @@ deferred platforms saga (sagas/platforms), run on the Arch machine.
 | macos | vulkan | KosmicKrisp (Mesa 26.3.1) | super.local | Apple M1 Ultra | verified 2026-11-29 | verified 2026-11-29 | verified 2026-11-29 | verified 2026-12-01 | verified 2026-12-01 |
 | macos | vulkan | MoltenVK 1.4.2 | super.local | Apple M1 Ultra | verified 2026-11-29 | verified 2026-11-29 | verified 2026-11-29 | verified 2026-12-01 | verified 2026-12-01 |
 | macos | vulkan | llvmpipe (Mesa 26.3.1) | super.local | CPU | verified 2026-11-29 (listed) | not run | not run | not run | not run |
-| linux | vulkan | | Arch machine | | not run | not run | not run | not run | not run |
-| linux | gl | | Arch machine | | not run | not run | not run | not run | not run |
+| linux | vulkan | NVIDIA 620.70.06 | large12 | RTX 5060 Ti | verified 2026-12-01 | verified 2026-12-01 | verified 2026-12-01 | verified 2026-12-01 (X11, Wayland) | verified 2026-12-01 (X11, Wayland) |
+| linux | vulkan | lavapipe (Mesa 26.3.1) | large12 | CPU | not run | verified 2026-12-01 | verified 2026-12-01 | not run | not run |
+| linux | gl | NVIDIA 620.70.06 (X11), llvmpipe (Weston) | large12 | RTX 5060 Ti | verified 2026-12-01 | not run | not run | verified 2026-12-01 (X11, Wayland) | verified 2026-12-01 (X11, Wayland) |
 | windows | dx12 | | Windows machine | | not run | not run | not run | not run | not run |
 | windows | vulkan | | Windows machine | | not run | not run | not run | not run | not run |
 | android | vulkan | | Android device | | not run | not run | not run | not run | not run |
@@ -151,3 +153,54 @@ drew about 440 fps in step 4). One run each; the medians vary with
 how frames line up against that pacing. The renderers' own cost
 needs a run without Screen Sharing (`just compare-macos`, at the
 machine) or GPU timestamp queries, both left for later.
+
+## Linux on Arch
+
+On 2026-12-01, large12 ran Arch Linux with kernel 7.3.4-arch1-2 and
+an NVIDIA GeForce RTX 5060 Ti (driver 620.70.06). The existing packages
+were vulkan-icd-loader and vulkan-tools 1.4.363.0-1, nvidia-utils
+620.70.06-1, and mesa 1:26.2.7-1. The host owner installed Weston
+15.0.1-3, xdotool 4.20260303.1-1, and vulkan-swrast with
+vulkan-mesa-implicit-layers 1:26.3.1-3 through pacman. Rust targets
+x86_64-pc-windows-gnu and aarch64-linux-android were added with rustup.
+
+- `xetal-gfx --backend vulkan info` reported the RTX 5060 Ti and NVIDIA
+  driver 620.70.06. Explicit `--backend gl info` reported the same GPU
+  and OpenGL 3.3.0 NVIDIA 620.70.06.
+- The workspace suite, including WGSL validation and NVIDIA Vulkan
+  offscreen tests, passed. `just goldens-lavapipe` selects the Mesa CPU
+  driver through its Vulkan manifest and runs the offscreen suite. Both
+  drivers passed against the existing Metal goldens. All 18 reg-rs
+  cases passed.
+- X11 ran through the Chrome Remote Desktop Xorg display. Unset
+  `WAYLAND_DISPLAY` and `WAYLAND_SOCKET` to select X11 with winit.
+  For a native Wayland client, unset `DISPLAY` and set
+  `WAYLAND_DISPLAY` to the compositor's socket. Wayland was tested
+  under Weston 15.0.1 nested in X11, with Mesa llvmpipe compositing.
+  Both scenes ran with vsync on and off in Vulkan and GL. The GL
+  demos used NVIDIA under X11 and Mesa llvmpipe under Weston.
+- X11 Vulkan resize was verified with a cube capture at 720x540 after
+  starting at 960x720. The native Wayland cube accepted a maximize
+  configure of 1280x748 in Weston on Xvfb and continued rendering.
+
+Release Vulkan runs used 960x720 windows and three seconds per run.
+The figures include presentation and compositor overhead in these
+remote and nested sessions.
+
+| Window system | Scene | Vsync | fps | Mean ms | p50 ms | p99 ms | 1% low fps |
+| ------------- | ----- | ----- | --- | ------- | ------ | ------ | ---------- |
+| x11 | triangle | on | 60.7 | 16.48 | 14.87 | 34.18 | 29.0 |
+| x11 | triangle | off | 69.7 | 14.34 | 12.78 | 29.44 | 30.2 |
+| x11 | cube | on | 75.4 | 13.27 | 12.35 | 20.16 | 30.6 |
+| x11 | cube | off | 75.5 | 13.25 | 12.17 | 19.91 | 37.5 |
+| wayland | triangle | on | 41.8 | 23.94 | 23.41 | 33.99 | 11.5 |
+| wayland | triangle | off | 602.7 | 1.66 | 0.73 | 15.09 | 43.4 |
+| wayland | cube | on | 42.6 | 23.45 | 22.71 | 46.28 | 14.6 |
+| wayland | cube | off | 391.8 | 2.55 | 0.80 | 30.94 | 25.3 |
+
+The Arch gate passed formatting, Clippy, tests, CLI goldens, and
+Markdown checks. Cross-target checks passed for Linux, Windows GNU,
+and Android. macOS was skipped because its Rust target was absent.
+The installed sw-checklist reported the same nine failures on the
+starting revision and on this change, covering existing Rust module
+limits and CLI help checks.
