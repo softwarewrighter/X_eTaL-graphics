@@ -1,0 +1,1 @@
+Resource ids: new crate graphics-ids (kind bits 40-47, generation 24-39, slot 0-23 in a positive Int < 2^48); Registry checks shape, kind, generation on every use; released/stale/wrong-kind/unknown/full are IdError values with messages, no panics; 6 unit tests. Gate green.

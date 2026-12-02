@@ -1,8 +1,9 @@
 number = 2
 slug = "resource-ids"
-status = "pending"
+status = "completed"
 description = "Host: either. Resource ids (Saga 2 step 2): graphics-core ids, a kind and a g..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T23:43:16"
-commits = []
+completed_at = "2026-12-02T07:12:43"
+commits = ["4d9235cf323eba2362ce19dc70637e91ef9984e5"]
