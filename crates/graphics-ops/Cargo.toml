@@ -1,0 +1,19 @@
+[package]
+name = "graphics-ops"
+description = "The operations X_eTaL drives (P8) as a Rust API: resources named by checked Int ids, arrays in, pictures out"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-core.workspace = true
+graphics-ids.workspace = true
+graphics-image.workspace = true
+graphics-math.workspace = true
+graphics-metrics.workspace = true
+graphics-scenes.workspace = true
+graphics-wgpu.workspace = true
+glam.workspace = true
+wgpu.workspace = true

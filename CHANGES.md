@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 10:55 `feat` the operations as a Rust API (Saga 2 step 3): a new crate, graphics-ops, what the extension will wrap one function each: open, capabilities, metrics, release; offscreen targets; flat meshes (x y r g b), lit meshes (12 Floats a vertex, Int indices), grids (cell codes and light), sprites (x z kind); cameras (the cube's orbit or a first-person eye, with fog); `scene_render(target, camera, items)` and `target_read`. Resources are graphics-ids Ints checked on every use (now with `get_mut`); every bad array or id is a message. The triangle, cube-30, maze-start and maze-sprites drawn through it match their goldens on Metal, KosmicKrisp and MoltenVK (`just goldens-kk`/`goldens-mvk` run them too). The triangle pipeline takes any flat vertices; graphics-wgpu exposes the device, queue and adapter and its readback.
 - 07:12 `chore` agentrail: Saga 2 step 2 (resource-ids) complete.
 - 07:12 `feat` resource ids (Saga 2 step 2): a new crate, graphics-ids: a resource (window, mesh, camera, grid, sprites, texture) is a positive X_eTaL Int packing its kind, slot and the slot's generation (below 2^48, so it survives a Float); `Registry` hands ids out and checks every use; an id of another kind, a made-up id, a released or reused one, and a full registry are errors with messages, never panics (ABI V1 has no handles: docs/xetal-asks.md question 3); unit tests, no GPU.
 - 07:11 `chore` agentrail: the bridge saga (Saga 2) started; step 1 (pin-and-asks) complete.

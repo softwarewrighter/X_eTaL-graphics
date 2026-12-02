@@ -730,6 +730,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-ops"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "graphics-core",
+ "graphics-ids",
+ "graphics-image",
+ "graphics-math",
+ "graphics-metrics",
+ "graphics-scenes",
+ "graphics-wgpu",
+ "wgpu",
+]
+
+[[package]]
 name = "graphics-scenes"
 version = "0.1.0"
 dependencies = [

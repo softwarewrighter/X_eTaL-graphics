@@ -1,6 +1,6 @@
 number = 3
 slug = "graphics-ops"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. The operations as a Rust API (Saga 2 step 3): P8's operati..."
 role = "production"
 context_files = []

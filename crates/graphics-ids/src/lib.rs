@@ -5,6 +5,7 @@
 //! another kind, a made-up id, or one already released is an error
 //! with a message, never a crash. No GPU here.
 
+mod access;
 mod id;
 mod kind;
 mod registry;

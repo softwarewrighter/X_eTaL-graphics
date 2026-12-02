@@ -112,6 +112,12 @@ in the fog), reblessed for fog and sprites on 2026-12-01.
 
 Wall collision is unit tested (graphics-math), not tried by hand.
 
+The operations X_eTaL drives (graphics-ops, 2026-12-02): the triangle,
+`cube-30`, `maze-start` and `maze-sprites` drawn through the API
+(arrays in, ids back) match the same goldens, with no overrides, on
+Metal, Vulkan via KosmicKrisp and Vulkan via MoltenVK on super.local
+(`cargo test -p graphics-ops`, `just goldens-kk`, `just goldens-mvk`).
+
 Not yet tried by hand: walking with WASD and the arrows, mouse look
 with the cursor grabbed, Escape releasing then quitting (the runs
 above had no input). Not run on the Arch machine, and not in the

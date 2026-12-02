@@ -317,6 +317,7 @@ crates/graphics-ids      resource ids for X_eTaL: kind and generation in an Int 
 crates/graphics-image    sizes, row padding, image comparison, PNG goldens (no GPU)
 crates/graphics-math     camera matrices and meshes (glam; no GPU)
 crates/graphics-metrics  frame timing, counters, JSON reports (no GPU)
+crates/graphics-ops      the operations X_eTaL drives: arrays in, checked Int ids back
 crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos and per-platform window and driver code

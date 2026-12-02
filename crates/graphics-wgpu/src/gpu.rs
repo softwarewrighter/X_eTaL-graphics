@@ -8,9 +8,9 @@ use crate::wgpu_backends;
 /// A device on the selected backend.
 pub struct Gpu {
     pub(crate) instance: wgpu::Instance,
-    pub(crate) adapter: wgpu::Adapter,
-    pub(crate) device: wgpu::Device,
-    pub(crate) queue: wgpu::Queue,
+    pub adapter: wgpu::Adapter,
+    pub device: wgpu::Device,
+    pub queue: wgpu::Queue,
     backend: Backend,
 }
 

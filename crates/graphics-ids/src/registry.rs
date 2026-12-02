@@ -4,14 +4,14 @@
 use crate::id::{MAX_SLOTS, pack, unpack};
 use crate::{IdError, Kind};
 
-struct Slot<T> {
-    generation: u16,
-    value: Option<T>,
+pub(crate) struct Slot<T> {
+    pub(crate) generation: u16,
+    pub(crate) value: Option<T>,
 }
 
 pub struct Registry<T> {
     kind: Kind,
-    slots: Vec<Slot<T>>,
+    pub(crate) slots: Vec<Slot<T>>,
     free: Vec<u32>,
 }
 
@@ -68,7 +68,7 @@ impl<T> Registry<T> {
     }
 
     /// The slot `id` names, checking its shape, kind and generation.
-    fn check(&self, id: i64) -> Result<usize, IdError> {
+    pub(crate) fn check(&self, id: i64) -> Result<usize, IdError> {
         let (code, generation, slot) = unpack(id).ok_or(IdError::NotAnId(id))?;
         let is = Kind::of(id).ok_or(IdError::NotAnId(id))?;
         if code != self.kind as u8 {

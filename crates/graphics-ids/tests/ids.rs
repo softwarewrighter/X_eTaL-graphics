@@ -86,3 +86,13 @@ fn a_full_registry_is_an_error_not_a_crash() {
         )
     );
 }
+
+#[test]
+fn a_resource_changes_in_place_under_the_same_id() {
+    let mut meshes = Registry::new(Kind::Mesh);
+    let id = meshes.insert(1).unwrap();
+    *meshes.get_mut(id).unwrap() = 2;
+    assert_eq!(meshes.get(id), Ok(&2));
+    meshes.release(id).unwrap();
+    assert_eq!(meshes.get_mut(id), Err(IdError::Released(id)));
+}

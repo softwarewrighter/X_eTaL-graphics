@@ -15,4 +15,6 @@ if [ "$(uname -s)" = Darwin ]; then
 fi
 
 export VK_DRIVER_FILES="$icd" XETAL_GFX_BACKEND=vulkan
-exec cargo test -p graphics-wgpu --test offscreen --test walk --test maze -- --nocapture
+cargo test -p graphics-wgpu --test offscreen --test walk --test maze -- --nocapture
+# the same goldens drawn through the operations X_eTaL drives
+exec cargo test -p graphics-ops --test goldens -- --nocapture

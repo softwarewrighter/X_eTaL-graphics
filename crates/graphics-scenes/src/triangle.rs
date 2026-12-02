@@ -32,28 +32,48 @@ const VERTICES: [Vertex; 3] = [
 pub struct Triangle {
     pipeline: wgpu::RenderPipeline,
     vertices: wgpu::Buffer,
+    count: u32,
 }
 
 impl Triangle {
     pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
+        let flat = VERTICES.map(|v| {
+            [
+                v.position[0],
+                v.position[1],
+                v.color[0],
+                v.color[1],
+                v.color[2],
+            ]
+        });
+        Triangle::flat(device, format, &flat)
+    }
+
+    /// Flat triangles from x, y (clip space) and r, g, b a vertex; at
+    /// least one triangle, three vertices each.
+    pub fn flat(device: &wgpu::Device, format: wgpu::TextureFormat, xyrgb: &[[f32; 5]]) -> Self {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("triangle.wgsl"),
             source: wgpu::ShaderSource::Wgsl(SHADER.into()),
         });
         let vertices = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("triangle vertices"),
-            contents: bytemuck::cast_slice(&VERTICES),
+            contents: bytemuck::cast_slice(xyrgb),
             usage: wgpu::BufferUsages::VERTEX,
         });
         let pipeline = pipeline(device, &module, format);
-        Triangle { pipeline, vertices }
+        Triangle {
+            pipeline,
+            vertices,
+            count: xyrgb.len() as u32,
+        }
     }
 
     /// Record the draw into an open render pass.
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) -> FrameCounters {
         pass.set_pipeline(&self.pipeline);
         pass.set_vertex_buffer(0, self.vertices.slice(..));
-        pass.draw(0..3, 0..1);
+        pass.draw(0..self.count, 0..1);
         FrameCounters {
             draw_calls: 1,
             bytes_uploaded: 0,
