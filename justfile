@@ -76,3 +76,7 @@ goldens-mvk:
 # Metal vs Vulkan over Metal timings (macOS, at the machine, no Screen Sharing), e.g. just compare-macos 10
 compare-macos seconds="10":
     scripts/compare-macos.sh {{seconds}}
+
+# Start a saga kept under sagas/NAME/ as the active agentrail saga, e.g. just start-saga platforms
+start-saga name:
+    scripts/start-saga.sh {{name}}

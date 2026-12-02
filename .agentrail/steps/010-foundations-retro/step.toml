@@ -1,7 +1,7 @@
 number = 10
 slug = "foundations-retro"
 status = "pending"
-description = "Host: either. Close the foundations saga: docs/platforms.md has a verified-re..."
+description = "Host: either (super.local). Close the foundations saga as far as super.local ..."
 role = "meta"
 context_files = []
 created_at = "2026-11-28T12:06:18"

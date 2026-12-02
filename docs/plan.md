@@ -118,10 +118,26 @@ offscreen golden tests and frame timing. No X_eTaL yet.
 | 4  | window-triangle   | super.local | done: winit window, surface, resize, vsync, frame timing |
 | 5  | cube-metrics      | super.local | done (the windowed run moved to step 6): depth, uniforms, rotating cube, frame metrics (p50/p99, draw calls) |
 | 6  | kosmickrisp       | super.local | done (timings with Screen Sharing connected, about 120 fps for all): brew install, wgpu Vulkan on KosmicKrisp, driver identification, Metal vs Vulkan-over-Metal timing, MoltenVK comparison |
-| 7  | linux-vulkan      | Arch        | reserved for the Arch machine (`agentrail unreserve 7` there): Vulkan and GL on Linux, Wayland and X11, goldens, packages documented |
-| 8  | windows           | Arch + Windows | reserved for the Arch machine (`agentrail unreserve 8` there): cross build, DX12 and Vulkan runs, how-to |
-| 9  | android           | Arch + device | reserved for the Arch machine (`agentrail unreserve 9` there): NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
-| 10 | foundations-retro | either      | docs/platforms.md matrix of verified results, README tour, retrospective |
+| 7  | linux-vulkan      | Arch        | moved to the deferred platforms saga (reserved here): Vulkan and GL on Linux, Wayland and X11, goldens, packages documented |
+| 8  | windows           | Arch + Windows | moved to the deferred platforms saga (reserved here): cross build, DX12 and Vulkan runs, how-to |
+| 9  | android           | Arch + device | moved to the deferred platforms saga (reserved here): NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
+| 10 | foundations-retro | either      | docs/platforms.md matrix of verified results, README tour, retrospective; closes Saga 1 for macOS |
+
+## Saga 1b -- platforms  [DEFERRED]
+
+Saga 1's steps 7-9 need the Arch Linux machine (and a Windows machine
+and an Android device), so they moved into a saga of their own, kept
+in the repository under `sagas/platforms/` (plan.md and one prompt
+file per step) until it is started there. agentrail keeps one active
+saga at a time: archive the finished one, then `just start-saga
+platforms` loads it. In Saga 1 the three steps stay reserved for it.
+
+| #  | Step slug         | Host        | Delivers |
+| -- | ----------------- | ----------- | -------- |
+| 1  | linux-vulkan      | Arch        | Saga 1 step 7: Vulkan and GL on Linux, Wayland and X11, goldens, lavapipe recipe, packages documented |
+| 2  | windows           | Arch + Windows | Saga 1 step 8: cross build, DX12 and Vulkan runs, how-to |
+| 3  | android           | Arch + device | Saga 1 step 9: NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
+| 4  | platforms-retro   | Arch        | the verified-results matrix for Linux, Windows and Android; README platform notes; gate on Arch; retrospective |
 
 ## Saga 2 -- X_eTaL bridge
 

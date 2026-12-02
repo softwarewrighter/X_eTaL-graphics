@@ -164,6 +164,7 @@ crates/graphics-native   xetal-gfx, the command line and native demos
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
 reg/                     reg-rs goldens for the command line
+sagas/                   saga plans kept for later (just start-saga NAME)
 scripts/                 the gate, target checks, goldens, CHANGES.md check
 docs/                    platforms, design notes
 ```
