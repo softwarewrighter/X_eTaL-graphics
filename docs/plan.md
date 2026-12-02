@@ -261,6 +261,12 @@ DX12 on Windows and Vulkan on Android.
 Goal: the Saga 1-3 demos in the browser: Rust to WASM, WebGPU, Yew and
 Trunk, published to GitHub Pages from a local build.
 
+Started early, outside the sagas (2026-12-01, the user's request): a
+first live page with the Saga 1 triangle and cube (graphics-web,
+WebGPU only, trunk, the committed pages/ published by the Pages
+workflow, the sibling repositories' footer). Saga 4 grows it to the
+later sagas' demos and decides on Yew.
+
 ## Saga 5 -- realistic rendering
 
 Goal: terrain from X_eTaL height fields (`06-terrain`), glTF import of

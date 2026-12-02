@@ -2,6 +2,16 @@
   <img src="images/xetal-logo-violet.png" alt="X_eTaL: X underlined, a raised e, T, a raised a, L" width="121">
 </p>
 
+<p align="center">
+  <b><a href="https://softwarewrighter.github.io/X_eTaL-graphics/">Try it live in your browser</a></b>
+  -- the triangle and the turning cube, drawn by this renderer through WebGPU
+  (current Chrome or Edge, Safari 26 or later)
+</p>
+
+<p align="center">
+  <a href="https://softwarewrighter.github.io/X_eTaL-graphics/"><img src="images/live-demo.png" alt="The live demo in Chrome: the turning cube drawn through WebGPU, a frame timing line below it, and the footer with copyright, license, links and the build" width="640"></a>
+</p>
+
 # X_eTaL graphics
 
 <p align="center">
@@ -134,6 +144,20 @@ a fixed set of statically typed operations over scalars, arrays and
 tuples, so the type checker sees every call and the base language
 gains no graphics types or syntax.
 
+## The live demo
+
+[The live page](https://softwarewrighter.github.io/X_eTaL-graphics/)
+draws the triangle and the turning cube with the same Rust renderer
+compiled to WebAssembly, through the browser's WebGPU (there is no
+WebGL fallback: a browser without WebGPU says so). `#cube` in the
+address opens the cube. The frame timing line is the native demo's;
+the browser paces frames to the display.
+
+```sh
+just pages          # build it into pages/ (trunk; commit pages/, and a push publishes it)
+just serve-pages    # preview pages/ at http://127.0.0.1:8470/X_eTaL-graphics/
+```
+
 ## Platforms
 
 | Platform             | Primary backend | Also                                  |
@@ -239,6 +263,8 @@ crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos and per-platform window and driver code
 crates/graphics-native   xetal-gfx, the command line
+crates/graphics-web      the live demo: the renderer in a browser canvas (WebGPU)
+web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
 reg/                     reg-rs goldens for the command line
