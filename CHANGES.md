@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 07:11 `chore` agentrail: the bridge saga (Saga 2) started; step 1 (pin-and-asks) complete.
 - 07:11 `docs` Saga 2 (the bridge) starts, step 1 (pin-and-asks): EXTENSIONS_COMMIT (ecf574e4) and XETAL_COMMIT (bcdd3530, the X_eTaL commit those extensions pin), `just pins` (scripts/pins.sh: clones both into work/ from the sibling checkouts or GitHub, checks they pair and are unedited, builds the extension SDK and loader) and `just pins --check` in the gate; docs/xetal-asks.md answers the six questions of the Saga 1 retrospective from the pinned sources (file and line) and drafts asks G1-G6 (not filed); P12, the user's decision: GPU windows through a host binary built here from the extensions' bridge, loader and UI crates, `graphics` linked in.
 
 ## 2026-12-01
