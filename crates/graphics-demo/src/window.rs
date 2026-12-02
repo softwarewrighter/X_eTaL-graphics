@@ -20,7 +20,11 @@ pub(crate) fn open(event_loop: &ActiveEventLoop, options: &DemoOptions) -> Resul
         .map_err(|e| Error::Gpu(format!("cannot open a window: {e}")))?;
     let window = Arc::new(window);
     let display = Box::new(event_loop.owned_display_handle());
-    let (gpu, surface) = Gpu::with_surface(options.backend, display, window.clone())?;
+    let (gpu, surface) = pollster::block_on(Gpu::with_surface(
+        options.backend,
+        Some(display),
+        window.clone(),
+    ))?;
     let size = window.inner_size();
     let surface = WindowSurface::new(&gpu, surface, size.width, size.height, options.vsync)?;
     if options.capture.is_some() && !surface.can_capture() {

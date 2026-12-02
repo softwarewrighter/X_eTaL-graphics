@@ -26,6 +26,7 @@ naga = "30.0.2"
 graphics-wgpu = { path = "crates/graphics-wgpu" }
 winit = "0.30.13"
 glam = { version = "0.34.3", features = ["bytemuck"] }
+web-time = "1.1.0"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 # winit stays on 0.30 until 0.31 leaves beta.
 

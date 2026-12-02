@@ -14,6 +14,8 @@ graphics-metrics.workspace = true
 graphics-wgpu.workspace = true
 winit.workspace = true
 serde_json.workspace = true
+web-time.workspace = true
+pollster.workspace = true
 
 # winit on Android needs an activity glue; native-activity until the
 # Android app (the platforms saga) chooses.

@@ -1,7 +1,7 @@
 //! A frame clock: frame times and per-frame counters from successive
 //! ticks, a report each second, and one for the whole run.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use graphics_metrics::{FrameClock, FrameCounters};
 

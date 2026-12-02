@@ -1,7 +1,7 @@
 //! A frame clock: turns successive frame instants and per-frame
 //! counters into a report each second and one for the whole run.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use crate::{FrameCounters, FrameStats, Report};
 

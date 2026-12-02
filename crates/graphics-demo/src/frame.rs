@@ -2,7 +2,7 @@
 //! optional capture, the clock; pausing while the window is hidden.
 
 use std::path::PathBuf;
-use std::time::Instant;
+use web_time::Instant;
 
 use graphics_core::Error;
 use graphics_image::save_png;
