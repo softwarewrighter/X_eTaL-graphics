@@ -1,6 +1,6 @@
 number = 5
 slug = "basics-retro"
-status = "pending"
+status = "in-progress"
 description = """
 Host: super.local. Close the basics saga (Saga 2b retro).
 - README section wi..."""

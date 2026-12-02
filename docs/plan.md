@@ -310,7 +310,7 @@ then Saga 2 (the bridge, ending with the X_eTaL maze), Saga 3 (tier 2), Saga 5 (
 (tier 5). Saga 4 (browser parity) follows each tier on the live page
 rather than waiting; Saga 6 (evolving-game) after Saga 5.
 
-## Saga 2b -- first-person basics (tiers 0 and 1)  [ACTIVE on super.local (sagas/basics): steps 1-2 done 2026-12-01]
+## Saga 2b -- first-person basics (tiers 0 and 1)  [native steps DONE 2026-12-01 on super.local; archived]
 
 Goal: a small original Wolfenstein-style level, defined by an X_eTaL
 array, walked through in first person: demo `04-maze`. Steps (host
@@ -322,7 +322,32 @@ super.local unless noted):
 | 2  | textures         | done 2026-12-01: procedural original textures (brick, stone, planks, tiles) with linear-light mipmaps, one array texture, nearest and linear samplers (`--filter`), world-space UVs, the walk level textured, goldens; PNG loading and texture ids through the Saga 2 registry wait for later steps |
 | 3  | grid-level       | done 2026-12-01: `Grid` (cell codes 0 open, 1-4 wall materials; errors, never panics), `grid_mesh` (only faces toward open cells), the map text (`levels/maze.map`, errors by line and column), the `maze` scene, wall collision with sliding in the demo (P9); goldens on Metal, KosmicKrisp, MoltenVK |
 | 4  | sprites-and-fog  | done 2026-12-01: sprites upright and facing the camera about the vertical axis, one instanced draw, alpha cut-out, original art drawn in code (lamp, barrel, plant); exponential fog in the lit and sprite shaders (density in the camera uniforms, 0 is none); cell light (`,` dark cells; `Grid::with_light`); the level as `Level` (grid, start, sprites: the arrays the bridge will send); goldens on Metal, KosmicKrisp, MoltenVK |
-| 5  | basics-retro     | README section with captures, docs, retrospective; hands the X_eTaL maze to Saga 2 |
+| 5  | basics-retro     | done 2026-12-01: this retrospective; the X_eTaL maze handed to Saga 2 (demo-maze) |
+
+### Saga 2b retrospective (native steps, 2026-12-01)
+
+- Delivered on super.local in one evening: a first-person camera, the
+  walk scene, procedural textures with linear-light mipmaps and two
+  filters, a grid level from a map with wall collision, sprites in one
+  instanced draw, fog and cell light. Every scene has goldens that pass
+  unchanged on Metal, KosmicKrisp and MoltenVK: no backend needed its
+  own golden.
+- Untextured and unfogged scenes stayed byte-identical as features
+  were added (a white texture layer, fog density 0): the earlier
+  goldens guarded every step.
+- Not yet done by a person: walking with the keys and the mouse. The
+  input code is unit tested, but nobody has held W yet. The textured
+  walk scene ran in a window on Metal only.
+- Not run on the Arch machine or the live page. The live page still
+  shows the triangle and cube; the first-person scenes need input
+  there (Saga 4).
+- What Saga 2's bridge needs, now concrete: a level is three arrays
+  (cell codes and cell light, width x depth bytes each; sprites as
+  x, z, kind), and a frame is one camera (position, yaw, pitch). The
+  maze is then one grid call, one sprites call and a camera call a
+  frame, which suits a bridge whose cost is a call, not a byte.
+- Surprise: rustfmt reflowing code between an edit and the next made
+  two scripted edits miss; reading the formatted code first avoids it.
 
 Order (revised 2026-12-01, the user's request "more of Saga 2b, then
 Saga 2, in whatever order makes the most sense"): the steps that need
