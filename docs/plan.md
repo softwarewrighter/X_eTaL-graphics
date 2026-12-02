@@ -244,7 +244,63 @@ the two merge). Saga 2 does not need Linux, Windows or Android results.
 | 7  | demo-triangle    | super.local | `demos/01-triangle.xtl`: an X_eTaL program draws the triangle in a window and offscreen; offscreen output matches the golden; reg-rs runs it headless |
 | 8  | demo-transforms  | super.local | `demos/02-transformations.xtl`: the cube's angle computed in X_eTaL each frame, sent as a camera update; frame metrics read back into X_eTaL |
 | 9  | bridge-cost      | super.local | the cost of a frame's calls over the bridge measured (calls a second, Floats a second, at 1 and 10,000 instances), recorded as input to Saga 3 and to E1 |
-| 10 | bridge-retro     | either      | README section, docs, retrospective, Saga 3 step list for review |
+| 10 | bridge-retro     | either      | README section, docs, retrospective, Saga 2b step list revised for review |
+
+## The rendering roadmap  [PROPOSED 2026-12-01: for review]
+
+The goal (the user's, 2026-12-01): a library with which X_eTaL games
+get better in-game graphics, toward what first-person games have
+shown, era by era: Wolfenstein 3D and Doom, Quake, Return to Castle
+Wolfenstein and today's shooters, Red Dead Redemption's open world.
+The eras give the order. Each tier adds a few techniques and ends in
+a demo one can walk through, built with original levels, textures and
+names (the games are a measure of technique, not material to copy).
+
+The library offers these as few, large calls (meshes, materials,
+lights, arrays of instances, a camera, a frame), not as GPU calls:
+every call crosses the X_eTaL bridge, whose cost Saga 2 measures. An
+array language's strength is the array: a map, a height field, ten
+thousand transforms, sent as one call.
+
+| Tier | Like | Techniques | Saga |
+| ---- | ---- | ---------- | ---- |
+| 0 | (all) | first-person camera (mouse look, WASD; game state outside the renderer, P9), depth buffer, textures with samplers and mipmaps, glTF meshes | 2b |
+| 1 | Wolfenstein 3D, Doom | a level from an X_eTaL grid array (textured walls, floors, ceilings), billboard sprites, light fading with distance, sector brightness, nearest sampling for pixel art | 2b |
+| 2 | (scale) | instanced drawing from X_eTaL transform arrays, incremental updates, the benchmark lab | 3 |
+| 3 | Quake | full 3-D rooms from glTF, skybox, fog, many moving point lights by clustered forward shading (suits Apple's tile-based GPUs better than a fat G-buffer), optional baked lightmaps, particles | 5 |
+| 4 | Return to Castle Wolfenstein to modern shooters | PBR materials (glTF metal/roughness), normal maps, shadow maps (cascades for the sun, cube maps for point lights), HDR with tonemapping, bloom and exposure, image-based lighting, SSAO, MSAA (cheap on Apple GPUs) then TAA, skeletal animation, decals; the castle scene | 5 |
+| 5 | Red Dead Redemption | terrain from X_eTaL height fields with LOD, GPU-culled vegetation instancing (compute), atmospheric sky with day and night, volumetric fog and haze, world streaming, GPU particles at scale | 7 |
+
+Every tier runs on Metal and KosmicKrisp on super.local first, then
+on the Arch machine (Vulkan, GL) and on the live page (WebGPU).
+Windows and Android stay deferred (2026-12-01).
+
+Out of reach here: hardware ray tracing (the M1 Ultra has none; Apple
+GPUs have it from M3) and mesh shaders, as the research track says.
+Matching Red Dead Redemption is mostly art and budget; the library's
+part is the techniques, behind a small interface.
+
+Order: Saga 2 (the bridge: without it X_eTaL draws nothing), Saga 2b
+(tiers 0 and 1), Saga 3 (tier 2), Saga 5 (tiers 3 and 4), Saga 7
+(tier 5). Saga 4 (browser parity) follows each tier on the live page
+rather than waiting; Saga 6 (evolving-game) after Saga 5.
+
+## Saga 2b -- first-person basics (tiers 0 and 1)  [PROPOSED: for review]
+
+Goal: a small original Wolfenstein-style level, defined by an X_eTaL
+array, walked through in first person: demo `04-maze`. Steps (host
+super.local unless noted):
+
+| #  | Step slug        | Delivers |
+| -- | ---------------- | -------- |
+| 1  | depth-and-camera | a depth buffer for every scene; a first-person camera (position, yaw, pitch; view and projection in graphics-core, unit tested); mouse look and WASD in the native demo |
+| 2  | textures         | textures from PNG with samplers (nearest and linear) and mipmaps; a textured cube golden; texture ids through the Saga 2 registry |
+| 3  | gltf-meshes      | glTF import (positions, normals, UVs, indices, base color texture) to meshes; a test asset made in Blender, committed with its license |
+| 4  | grid-level       | a level from a 2-D grid array (wall, floor, ceiling and texture per cell) built into a few large meshes; goldens from fixed camera positions |
+| 5  | sprites-and-fog  | billboard sprites (instanced quads facing the camera, alpha tested), distance light falloff and fog, per-cell brightness |
+| 6  | xetal-maze       | `demos/04-maze.xtl`: the map, the camera's movement and the sprites' positions computed in X_eTaL, drawn through the bridge |
+| 7  | maze-elsewhere   | the maze on the Arch machine (Vulkan, GL) and on the live page (WebGPU); docs/platforms.md rows (host: either) |
+| 8  | basics-retro     | README section with captures, docs, retrospective, Saga 3 step list for review |
 
 ## Saga 3 -- array instancing and the benchmark lab
 
@@ -269,9 +325,14 @@ later sagas' demos and decides on Yew.
 
 ## Saga 5 -- realistic rendering
 
-Goal: terrain from X_eTaL height fields (`06-terrain`), glTF import of
-the Blender-generated evolving-game assets, PBR materials, textures,
-dynamic shadows, the castle scene (`09-castle`).
+Goal: tiers 3 and 4 of the rendering roadmap. First the Quake tier:
+glTF rooms, skybox, fog, clustered forward point lights, particles
+(`05-rooms`). Then the modern tier: PBR materials, normal maps,
+cascaded and point-light shadows, HDR (tonemapping, bloom, exposure),
+image-based lighting, SSAO, MSAA then TAA, skeletal animation
+(`08-animation`, moved here from Saga 7), decals; the Blender-generated
+evolving-game assets; the castle scene (`09-castle`). Terrain moves to
+Saga 7.
 
 ## Saga 6 -- evolving-game integration
 
@@ -283,9 +344,12 @@ Bridge level.
 
 ## Saga 7 -- compute and scale
 
-Goal: GPU particles (`07-particles`), compute-based culling, LOD,
-indirect drawing where supported, skeletal animation (`08-animation`);
-the massive army demo.
+Goal: tier 5 of the rendering roadmap, the open world: terrain from
+X_eTaL height fields with LOD (`06-terrain`, moved here from Saga 5),
+GPU-culled vegetation instancing (compute), indirect drawing where
+supported, atmospheric sky with day and night, volumetric fog and
+haze, world streaming, GPU particles (`07-particles`); the massive
+army demo.
 
 ## Research track (independent of the sagas above)
 
