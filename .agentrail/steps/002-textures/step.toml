@@ -1,10 +1,11 @@
 number = 2
 slug = "textures"
-status = "pending"
+status = "completed"
 description = """
 Host: super.local. Textures (Saga 2b step 2).
 - graphics-image: mipmap genera..."""
 role = "production"
 context_files = []
 created_at = "2026-12-01T23:16:23"
-commits = []
+completed_at = "2026-12-01T23:27:18"
+commits = ["ea6e487357f34855d1164e0c89c73451917dd040"]
