@@ -1,0 +1,8 @@
+number = 2
+slug = "resource-ids"
+status = "pending"
+description = "Host: either. Resource ids (Saga 2 step 2): graphics-core ids, a kind and a g..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:43:16"
+commits = []

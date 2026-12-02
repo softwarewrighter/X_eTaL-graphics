@@ -1,0 +1,1 @@
+Host: super.local. The extension (Saga 2 step 4): the graphics package: extension.toml, the ABI V1 descriptor through xetal-ext-sdk, every function's X_eTaL signature, errors as ABI errors (never panics), validated by xetal-ext-loader in a test.

@@ -1,0 +1,1 @@
+Host: either. Resource ids (Saga 2 step 2): graphics-core ids, a kind and a generation packed in an X_eTaL Int, validated on every use (stale, wrong kind, unknown are errors with messages); a registry with release; unit tests, no GPU.

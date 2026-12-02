@@ -1,0 +1,8 @@
+number = 10
+slug = "bridge-cost"
+status = "pending"
+description = "Host: super.local. The bridge's cost (Saga 2 step 10): a frame's calls over t..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:43:16"
+commits = []

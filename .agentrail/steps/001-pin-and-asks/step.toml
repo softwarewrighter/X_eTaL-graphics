@@ -1,0 +1,8 @@
+number = 1
+slug = "pin-and-asks"
+status = "in-progress"
+description = "Host: super.local. Pin and ask (Saga 2 step 1). XETAL_COMMIT and EXTENSIONS_C..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:43:16"
+commits = []

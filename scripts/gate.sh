@@ -22,6 +22,7 @@ cargo build -q -p graphics-native && export GATE_BUILT=1
 step reg scripts/reg.sh run
 step targets scripts/check-targets.sh --no-install
 step changes python3 scripts/check-changes.py
+step pins scripts/pins.sh --check
 optional sw-markdown-checker -f "docs/*.md"
 optional sw-markdown-checker -f README.md
 optional sw-markdown-checker -f CHANGES.md

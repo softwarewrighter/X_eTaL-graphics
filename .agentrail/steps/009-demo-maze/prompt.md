@@ -1,0 +1,1 @@
+Host: super.local. demos/04-maze.xtl (Saga 2 step 9, moved from Saga 2b): the grid, the camera's movement and the sprites' positions computed in X_eTaL, the level sent as arrays (one grid call, one sprites call, a camera call a frame); offscreen output matches the maze goldens.

@@ -1,0 +1,8 @@
+number = 6
+slug = "host-window"
+status = "pending"
+description = "Host: super.local. Windows from X_eTaL (Saga 2 step 6), by the route step 1 s..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:43:16"
+commits = []

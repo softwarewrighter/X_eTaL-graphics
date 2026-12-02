@@ -1,0 +1,8 @@
+number = 7
+slug = "demo-triangle"
+status = "pending"
+description = "Host: super.local. demos/01-triangle.xtl (Saga 2 step 7): an X_eTaL program d..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:43:16"
+commits = []

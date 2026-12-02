@@ -104,6 +104,19 @@ where it disagrees.
   `graphics-bench`); sw-checklist limits as in `../X_eTaL`. Shaders in
   `shaders/wgsl/`. `just` is the entry point; recipes call `scripts/`.
 
+- **P12 The window host (2026-12-02, the user's decision).** X_eTaL
+  programs open GPU windows through a host binary built in this
+  repository from X_eTaL-extensions' xetal-ext-bridge,
+  xetal-ext-loader and xetal-ext-ui at EXTENSIONS_COMMIT, with
+  `graphics` linked in statically, the way xetal-x links canvas and
+  scene (xetal-x has no hook for another repository's window-owning
+  extension; docs/xetal-asks.md question 1). It keeps xetal-ext-ui's
+  main-thread model, so canvas, scene and audio can be linked into the
+  same host. Asks G1 (is such a host supported, and what is its API)
+  and G3 (drawing at the display's rate) are drafted for the
+  extensions' owners; G2 (a hook so plain xetal-x could link
+  `graphics`) is for later.
+
 ## Saga 1 -- foundations  [DONE for macOS, 2026-12-01]
 
 Goal: a triangle and a rotating cube rendered by the same Rust code on

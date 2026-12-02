@@ -21,6 +21,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-12-02
+
+- 07:11 `docs` Saga 2 (the bridge) starts, step 1 (pin-and-asks): EXTENSIONS_COMMIT (ecf574e4) and XETAL_COMMIT (bcdd3530, the X_eTaL commit those extensions pin), `just pins` (scripts/pins.sh: clones both into work/ from the sibling checkouts or GitHub, checks they pair and are unedited, builds the extension SDK and loader) and `just pins --check` in the gate; docs/xetal-asks.md answers the six questions of the Saga 1 retrospective from the pinned sources (file and line) and drafts asks G1-G6 (not filed); P12, the user's decision: GPU windows through a host binary built here from the extensions' bridge, loader and UI crates, `graphics` linked in.
+
 ## 2026-12-01
 
 - 23:42 `chore` agentrail: the basics saga (Saga 2b) complete and archived.

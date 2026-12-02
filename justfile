@@ -21,6 +21,10 @@ build-release:
 build-windows:
     scripts/build-windows.sh
 
+# X_eTaL and X_eTaL-extensions at their pinned commits, in work/ (just pins --check: the pins only)
+pins *args="":
+    scripts/pins.sh {{args}}
+
 # Run every test
 test:
     cargo test --workspace
