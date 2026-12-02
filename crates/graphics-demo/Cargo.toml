@@ -10,6 +10,7 @@ repository.workspace = true
 [dependencies]
 graphics-core.workspace = true
 graphics-image.workspace = true
+graphics-math.workspace = true
 graphics-metrics.workspace = true
 graphics-wgpu.workspace = true
 winit.workspace = true

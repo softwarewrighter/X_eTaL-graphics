@@ -46,7 +46,7 @@ pub(crate) fn open(event_loop: &ActiveEventLoop, options: &DemoOptions) -> Resul
 pub(crate) fn banner(options: &DemoOptions, s: &State) -> String {
     let size = s.window.inner_size();
     format!(
-        "{} on {} ({}, driver {}), vsync {}, {}x{} {:?}; Escape or close the window to quit",
+        "{} on {} ({}, driver {}), vsync {}, {}x{} {:?}; {}",
         options.scene,
         s.gpu.backend(),
         s.gpu.adapter_name(),
@@ -54,8 +54,21 @@ pub(crate) fn banner(options: &DemoOptions, s: &State) -> String {
         if options.vsync { "on" } else { "off" },
         size.width,
         size.height,
-        s.surface.format()
+        s.surface.format(),
+        how_to_quit(options.scene)
     )
+}
+
+/// What the banner says about keys: the walk scene's controls, or how
+/// to quit.
+fn how_to_quit(scene: graphics_wgpu::Scene) -> &'static str {
+    match scene {
+        graphics_wgpu::Scene::Walk => {
+            "WASD or arrows move, Space and Shift rise and sink, the mouse looks; \
+             click to grab the cursor, Escape releases it, Escape again quits"
+        }
+        _ => "Escape or close the window to quit",
+    }
 }
 
 /// Write the run's report as JSON (schema 1); an error if nothing was drawn.

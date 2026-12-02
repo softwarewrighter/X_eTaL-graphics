@@ -83,6 +83,21 @@ Not verified anywhere yet: resize, minimize and Escape by hand on
 macOS (the hidden-window path was exercised by the lock screen);
 Metal vs Vulkan timings without Screen Sharing.
 
+## The walk scene
+
+The first-person walk scene (2026-12-01, super.local, Apple M1 Ultra):
+
+| Backend | Driver | Offscreen golden (walk.png) | Window |
+| ------- | ------ | --------------------------- | ------ |
+| metal | (not reported) | verified (blessed here) | verified: opens, draws, captures (3 s run) |
+| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified: opens, draws, captures |
+| vulkan | MoltenVK 1.4.2 | verified | not run |
+
+Not yet tried by hand: walking with WASD and the arrows, mouse look
+with the cursor grabbed, Escape releasing then quitting (the runs
+above had no input). Not run on the Arch machine, and not in the
+browser: the live page has not been rebuilt with the walk scene.
+
 ## The live demo in browsers
 
 The live page (https://softwarewrighter.github.io/X_eTaL-graphics/),

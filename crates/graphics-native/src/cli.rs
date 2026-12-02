@@ -49,7 +49,7 @@ pub enum Command {
     },
     /// Render a scene offscreen (no window) to a PNG file
     Render {
-        /// The scene: triangle, cube
+        /// The scene: triangle, cube, walk (from its start position)
         scene: Scene,
         /// The cube's rotation in degrees
         #[arg(long, default_value_t = 30.0)]
@@ -63,7 +63,9 @@ pub enum Command {
     },
     /// Show a scene in a window with frame timing (Escape quits)
     Demo {
-        /// The scene: triangle, cube (turning)
+        /// The scene: triangle, cube (turning), walk (WASD or arrows
+        /// move, Space and Shift rise and sink, the mouse looks; click to
+        /// grab the cursor, Escape releases it)
         scene: Scene,
         /// Wait for the display's refresh (on) or draw as fast as possible (off)
         #[arg(long, value_enum, default_value_t = Switch::On)]

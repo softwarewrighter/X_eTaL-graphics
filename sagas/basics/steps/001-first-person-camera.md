@@ -1,0 +1,6 @@
+Host: super.local. The first-person camera (Saga 2b step 1; the depth buffer the plan lists here already exists, since the cube).
+- graphics-math: a first-person camera (position, yaw, pitch): view matrix, forward and right on the ground plane, look by a mouse delta with pitch clamped short of straight up and down, walk by forward/right/up amounts scaled by speed and time. Unit tests first (no GPU).
+- A new scene `walk`: a floor and an arrangement of lit blocks (pillars, walls) built as one mesh on the CPU (graphics-math, tested), drawn with the cube's Lambert shader through a shared lit-mesh drawer, the camera from SceneParams. `xetal-gfx render walk` uses a fixed start camera; an offscreen golden `walk.png`, looked at before committing.
+- The native demo: for `walk`, WASD (and arrows) to move, the mouse to look with the cursor grabbed and hidden, Escape releases then quits; other scenes unchanged. Movement is frame-time based. Say in the help and README.
+- Check on Metal and Vulkan (KosmicKrisp) offscreen; the window by hand where possible (record what was and was not tried in docs/platforms.md).
+- reg-rs help goldens rebaselined for the new scene; the web build still compiles (`walk` reachable by #walk, static camera there for now).

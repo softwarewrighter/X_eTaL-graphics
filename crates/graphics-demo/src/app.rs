@@ -7,13 +7,15 @@ use std::sync::Arc;
 use web_time::{Duration, Instant};
 
 use graphics_core::{Backend, Error};
+use graphics_math::FirstPerson;
 use graphics_metrics::FrameClock;
 use graphics_wgpu::{Gpu, Renderer, Scene, WindowSurface};
 use winit::application::ApplicationHandler;
-use winit::event::WindowEvent;
+use winit::event::{DeviceEvent, DeviceId, ElementState, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
 use winit::window::{Window, WindowId};
 
+use crate::input::Controls;
 use crate::{frame, platform, window};
 
 /// How long to wait before trying again while the window is hidden.
@@ -48,6 +50,9 @@ pub fn run(options: DemoOptions) -> Result<(), Error> {
         error: None,
         clock: FrameClock::new(Instant::now()),
         paused_until: None,
+        controls: Controls::default(),
+        camera: FirstPerson::default(),
+        last_frame: None,
     };
     event_loop
         .run_app(&mut app)
@@ -73,6 +78,10 @@ pub(crate) struct App {
     pub(crate) clock: FrameClock,
     /// While hidden: when to try drawing again.
     pub(crate) paused_until: Option<Instant>,
+    /// The walk scene: keys and mouse, the camera, the last frame's time.
+    pub(crate) controls: Controls,
+    pub(crate) camera: FirstPerson,
+    pub(crate) last_frame: Option<Instant>,
 }
 
 pub(crate) struct State {
@@ -92,6 +101,7 @@ impl ApplicationHandler for App {
                 println!("{}", window::banner(&self.options, &state));
                 self.clock = FrameClock::new(Instant::now());
                 self.state = Some(state);
+                self.grab(true);
             }
             Err(e) => self.fail(event_loop, e),
         }
@@ -101,8 +111,14 @@ impl ApplicationHandler for App {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::KeyboardInput { event, .. } if frame::is_escape(&event) => {
-                event_loop.exit()
+                self.escape(event_loop)
             }
+            WindowEvent::KeyboardInput { event, .. } => self.walk_key(&event),
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                ..
+            } => self.grab(true),
+            WindowEvent::Focused(false) => self.grab(false),
             WindowEvent::Resized(size) => {
                 if let Some(s) = &mut self.state {
                     s.surface.resize(&s.gpu, size.width, size.height);
@@ -110,6 +126,12 @@ impl ApplicationHandler for App {
             }
             WindowEvent::RedrawRequested => self.redraw(event_loop),
             _ => {}
+        }
+    }
+
+    fn device_event(&mut self, _: &ActiveEventLoop, _: DeviceId, event: DeviceEvent) {
+        if let DeviceEvent::MouseMotion { delta: (dx, dy) } = event {
+            self.controls.mouse(dx, dy);
         }
     }
 

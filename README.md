@@ -42,6 +42,7 @@ just render triangle work/triangle.png    # render offscreen, no window, to a PN
 just demo triangle              # the triangle in a window, frame timing each second (Escape quits)
 just demo cube                  # a turning, lit cube with a depth buffer
 just demo cube metal off        # vsync off: as many frames as the GPU can draw
+just demo walk                  # walk through a small level: WASD or arrows, the mouse looks (click to grab)
 just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
@@ -124,6 +125,23 @@ $ xetal-gfx demo cube --seconds 6 --capture work/cube.png
 cube on metal (Apple M1 Ultra, driver not reported), vsync on, 960x720 Bgra8UnormSrgb; Escape or close the window to quit
 captured work/cube.png (960x720, the presented frame)
 summary: 72.9 fps | mean 13.72 ms | p50 16.53 ms | p99 19.25 ms | 1% low 41.8 fps | 267 frames | 1.0 draws/frame | 128 B/frame uploaded
+```
+
+The walk scene is a small level of blocks seen through a first-person
+camera. WASD or the arrow keys move (Space and Shift rise and sink),
+and the mouse looks around once a click grabs the cursor; Escape
+releases the cursor, and a second Escape quits. Movement is per
+second, not per frame, so it is the same speed at any frame rate.
+
+<p align="center">
+  <img src="images/demo-walk-metal.png" alt="The walk demo on Metal: a first-person view along a stone floor between two pillars, toward a low platform, more pillars and a brick wall with a gap, under a dark sky" width="480">
+</p>
+
+```
+$ xetal-gfx demo walk --seconds 3 --capture work/walk.png
+walk on metal (Apple M1 Ultra, driver not reported), vsync on, 960x720 Bgra8UnormSrgb; WASD or arrows move, Space and Shift rise and sink, the mouse looks; click to grab the cursor, Escape releases it, Escape again quits
+captured work/walk.png (960x720, the presented frame)
+summary: 58.1 fps | mean 17.22 ms | p50 16.65 ms | p99 20.96 ms | 1% low 5.2 fps | 167 frames | 1.0 draws/frame | 128 B/frame uploaded
 ```
 
 What has been verified on which platform, backend and driver:

@@ -8,7 +8,8 @@ use graphics_metrics::FrameCounters;
 
 use crate::Gpu;
 use crate::readback::{Readback, extent};
-use graphics_scenes::{Cube, Scene, SceneParams, Triangle};
+use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, walk_blocks};
+use graphics_scenes::{LitMesh, Scene, SceneParams, Triangle};
 
 /// The color format of offscreen targets (sRGB, as PNGs are).
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
@@ -42,7 +43,8 @@ pub fn depth_view(gpu: &Gpu, size: Size) -> wgpu::TextureView {
 /// and shared by offscreen and windowed targets.
 pub struct Renderer {
     triangle: Triangle,
-    cube: Cube,
+    cube: LitMesh,
+    walk: LitMesh,
     /// The color format the scenes' pipelines render to.
     format: wgpu::TextureFormat,
 }
@@ -51,7 +53,8 @@ impl Renderer {
     pub fn new(gpu: &Gpu, format: wgpu::TextureFormat) -> Self {
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
-            cube: Cube::new(&gpu.device, format),
+            cube: LitMesh::new(&gpu.device, format, "cube", cube_mesh()),
+            walk: LitMesh::new(&gpu.device, format, "walk", blocks_mesh(&walk_blocks())),
             format,
         }
     }
@@ -68,12 +71,19 @@ impl Renderer {
         let aspect = size.width as f32 / size.height as f32;
         let uploaded = match scene {
             Scene::Triangle => FrameCounters::default(),
-            Scene::Cube => self.cube.update(&gpu.queue, params.angle_deg, aspect),
+            Scene::Cube => {
+                let camera = CameraUniforms::cube(params.angle_deg, aspect);
+                self.cube.update(&gpu.queue, &camera)
+            }
+            Scene::Walk => self
+                .walk
+                .update(&gpu.queue, &params.camera.uniforms(aspect)),
         };
         let mut pass = begin(encoder, color, depth);
         let drawn = match scene {
             Scene::Triangle => self.triangle.draw(&mut pass),
             Scene::Cube => self.cube.draw(&mut pass),
+            Scene::Walk => self.walk.draw(&mut pass),
         };
         FrameCounters {
             draw_calls: drawn.draw_calls,

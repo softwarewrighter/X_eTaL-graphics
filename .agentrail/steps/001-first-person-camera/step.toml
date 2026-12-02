@@ -1,0 +1,8 @@
+number = 1
+slug = "first-person-camera"
+status = "in-progress"
+description = "Host: super.local. The first-person camera (Saga 2b step 1; the depth buffer ..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:16:23"
+commits = []

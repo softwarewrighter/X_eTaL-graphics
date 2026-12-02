@@ -17,8 +17,15 @@ impl App {
     pub(crate) fn redraw(&mut self, event_loop: &ActiveEventLoop) {
         let elapsed = self.clock.elapsed(Instant::now());
         let capture = self.options.capture.is_some() && elapsed >= CAPTURE_AFTER;
+        let now = Instant::now();
+        let step = self
+            .last_frame
+            .replace(now)
+            .map(|t| (now - t).as_secs_f32());
+        self.controls.apply(&mut self.camera, step.unwrap_or(0.0));
         let params = SceneParams {
             angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
+            camera: self.camera,
         };
         let Some(s) = &mut self.state else { return };
         let frame = s.surface.frame(&s.gpu);

@@ -4,6 +4,7 @@
 
 mod app;
 mod frame;
+mod input;
 pub mod platform;
 mod window;
 

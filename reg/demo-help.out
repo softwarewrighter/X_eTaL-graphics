@@ -3,7 +3,7 @@ Show a scene in a window with frame timing (Escape quits)
 Usage: xetal-gfx demo [OPTIONS] <SCENE>
 
 Arguments:
-  <SCENE>  The scene: triangle, cube (turning)
+  <SCENE>  The scene: triangle, cube (turning), walk (WASD or arrows move, Space and Shift rise and sink, the mouse looks; click to grab the cursor, Escape releases it)
 
 Options:
       --backend <BACKEND>            Backend: auto (the platform's primary), metal, vulkan, dx12, gl, webgpu. An unavailable backend is an error, never a fallback [env: XETAL_GFX_BACKEND=] [default: auto]

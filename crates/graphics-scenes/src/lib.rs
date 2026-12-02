@@ -2,11 +2,11 @@
 //! and shader, is built for one color format, and draws into a render
 //! pass with a depth attachment, reporting what the draw cost.
 
-mod cube;
+mod lit;
 mod scene;
 mod triangle;
 
-pub use cube::Cube;
+pub use lit::LitMesh;
 pub use scene::{Scene, SceneParams};
 pub use triangle::Triangle;
 

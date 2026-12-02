@@ -2,37 +2,11 @@
 //! Skips with a message when this host has no adapter. XETAL_GFX_BACKEND
 //! picks the backend (`just goldens-kk`, `just goldens-mvk` on macOS).
 
-use std::path::Path;
+mod common;
 
-use graphics_core::{Backend, Error};
-use graphics_image::{Golden, Rgba8, Size, Tolerance};
-use graphics_wgpu::{Gpu, Scene, SceneParams, render};
-
-/// The backend under test: XETAL_GFX_BACKEND (as for xetal-gfx), else
-/// the platform's primary.
-fn gpu() -> Option<Gpu> {
-    let backend = match std::env::var("XETAL_GFX_BACKEND") {
-        Ok(name) => name.parse().unwrap_or_else(|e| panic!("{e}")),
-        Err(_) => Backend::Auto,
-    };
-    match Gpu::new(backend) {
-        Ok(g) => Some(g),
-        Err(Error::NoAdapter(b)) => {
-            eprintln!("SKIP: no {b} adapter on this host");
-            None
-        }
-        Err(e) => panic!("cannot open the GPU: {e}"),
-    }
-}
-
-fn golden() -> Golden {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .nth(2)
-        .unwrap();
-    let bless = std::env::var("XETAL_GFX_BLESS").is_ok_and(|v| v == "1");
-    Golden::new(root.join("tests/golden"), root.join("work/golden"), bless)
-}
+use common::{golden, gpu};
+use graphics_image::{Rgba8, Size, Tolerance};
+use graphics_wgpu::{Scene, SceneParams, render};
 
 fn pixel(img: &Rgba8, x: u32, y: u32) -> [u8; 4] {
     let i = ((y * img.size.width + x) * 4) as usize;
@@ -88,9 +62,10 @@ fn the_triangle_matches_its_golden() {
 fn scene_names_parse_and_unknown_ones_are_rejected() {
     assert_eq!("triangle".parse::<Scene>(), Ok(Scene::Triangle));
     assert_eq!("cube".parse::<Scene>(), Ok(Scene::Cube));
+    assert_eq!("walk".parse::<Scene>(), Ok(Scene::Walk));
     assert_eq!(
         "teapot".parse::<Scene>().unwrap_err(),
-        "unknown scene 'teapot' (valid: triangle, cube)"
+        "unknown scene 'teapot' (valid: triangle, cube, walk)"
     );
 }
 
@@ -98,7 +73,16 @@ fn scene_names_parse_and_unknown_ones_are_rejected() {
 fn the_cube_matches_its_golden_at_30_degrees() {
     let Some(gpu) = gpu() else { return };
     let size = Size::new(320, 240);
-    let img = render(&gpu, Scene::Cube, size, SceneParams { angle_deg: 30.0 }).unwrap();
+    let img = render(
+        &gpu,
+        Scene::Cube,
+        size,
+        SceneParams {
+            angle_deg: 30.0,
+            ..Default::default()
+        },
+    )
+    .unwrap();
     let tolerance = Tolerance {
         channel: 8,
         pixels: size.pixels() / 200,
@@ -112,8 +96,26 @@ fn the_cube_matches_its_golden_at_30_degrees() {
 fn the_cube_turns_with_the_angle() {
     let Some(gpu) = gpu() else { return };
     let size = Size::new(64, 64);
-    let a = render(&gpu, Scene::Cube, size, SceneParams { angle_deg: 0.0 }).unwrap();
-    let b = render(&gpu, Scene::Cube, size, SceneParams { angle_deg: 45.0 }).unwrap();
+    let a = render(
+        &gpu,
+        Scene::Cube,
+        size,
+        SceneParams {
+            angle_deg: 0.0,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let b = render(
+        &gpu,
+        Scene::Cube,
+        size,
+        SceneParams {
+            angle_deg: 45.0,
+            ..Default::default()
+        },
+    )
+    .unwrap();
     assert_ne!(a, b);
     assert_eq!(pixel(&a, 0, 0), pixel(&b, 0, 0), "the background stays");
 }

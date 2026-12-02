@@ -79,7 +79,15 @@ fn run_render(
     size: Size,
 ) -> Result<(), Error> {
     let gpu = Gpu::new(requested)?;
-    let image = graphics_wgpu::render(&gpu, scene, size, SceneParams { angle_deg: angle })?;
+    let image = graphics_wgpu::render(
+        &gpu,
+        scene,
+        size,
+        SceneParams {
+            angle_deg: angle,
+            ..Default::default()
+        },
+    )?;
     save_png(&image, out).map_err(Error::Gpu)?;
     println!(
         "wrote {} ({scene}, {size}, {})",

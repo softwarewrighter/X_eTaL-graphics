@@ -307,7 +307,7 @@ Order: Saga 2 (the bridge: without it X_eTaL draws nothing), Saga 2b
 (tier 5). Saga 4 (browser parity) follows each tier on the live page
 rather than waiting; Saga 6 (evolving-game) after Saga 5.
 
-## Saga 2b -- first-person basics (tiers 0 and 1)  [PROPOSED: for review]
+## Saga 2b -- first-person basics (tiers 0 and 1)  [ACTIVE on super.local: steps 1-2 (sagas/basics)]
 
 Goal: a small original Wolfenstein-style level, defined by an X_eTaL
 array, walked through in first person: demo `04-maze`. Steps (host
@@ -315,7 +315,7 @@ super.local unless noted):
 
 | #  | Step slug        | Delivers |
 | -- | ---------------- | -------- |
-| 1  | depth-and-camera | a depth buffer for every scene; a first-person camera (position, yaw, pitch; view and projection in graphics-core, unit tested); mouse look and WASD in the native demo |
+| 1  | first-person-camera | done 2026-12-01: the camera (graphics-math, unit tested), the `walk` scene (a block level as one mesh, a golden), WASD and mouse look in the native demo; the depth buffer already existed (since the cube) |
 | 2  | textures         | textures from PNG with samplers (nearest and linear) and mipmaps; a textured cube golden; texture ids through the Saga 2 registry |
 | 3  | gltf-meshes      | glTF import (positions, normals, UVs, indices, base color texture) to meshes; a test asset made in Blender, committed with its license |
 | 4  | grid-level       | a level from a 2-D grid array (wall, floor, ceiling and texture per cell) built into a few large meshes; goldens from fixed camera positions |

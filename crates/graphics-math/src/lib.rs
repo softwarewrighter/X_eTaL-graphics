@@ -1,8 +1,12 @@
 //! Camera math and meshes for X_eTaL-graphics: right-handed, Y up,
 //! depth 0..1 as wgpu expects. No GPU: everything is unit-tested.
 
+mod blocks;
 mod camera;
+mod first_person;
 mod mesh;
 
+pub use blocks::{Block, blocks_mesh, walk_blocks};
 pub use camera::{CameraUniforms, cube_model, look_at, mvp, perspective};
+pub use first_person::{FirstPerson, PITCH_LIMIT_DEG, Walk};
 pub use mesh::{Vertex, cube_mesh};

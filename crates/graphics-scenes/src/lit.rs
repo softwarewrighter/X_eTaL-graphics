@@ -1,7 +1,7 @@
-//! The cube: indexed geometry, a uniform buffer with the camera, a
-//! depth test, Lambert shading.
+//! Lit meshes (the cube, the walk scene's level): indexed geometry, a
+//! uniform buffer with the camera, a depth test, Lambert shading.
 
-use graphics_math::{CameraUniforms, Vertex, cube_mesh};
+use graphics_math::{CameraUniforms, Vertex};
 use graphics_metrics::FrameCounters;
 use wgpu::util::DeviceExt;
 
@@ -9,7 +9,7 @@ use crate::depth_state;
 
 const SHADER: &str = include_str!("../../../shaders/wgsl/cube.wgsl");
 
-pub struct Cube {
+pub struct LitMesh {
     pipeline: wgpu::RenderPipeline,
     vertices: wgpu::Buffer,
     indices: wgpu::Buffer,
@@ -18,53 +18,48 @@ pub struct Cube {
     bind_group: wgpu::BindGroup,
 }
 
-impl Cube {
-    pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
-        let (mesh, index_list) = cube_mesh();
-        let buffer = |label, contents: &[u8], usage| {
+impl LitMesh {
+    /// Upload `mesh` (named `label` in GPU tools) for `format` targets.
+    pub fn new(
+        device: &wgpu::Device,
+        format: wgpu::TextureFormat,
+        label: &str,
+        (mesh, index_list): (Vec<Vertex>, Vec<u16>),
+    ) -> Self {
+        let buffer = |contents: &[u8], usage| {
             device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some(label),
                 contents,
                 usage,
             })
         };
-        let vertices = buffer(
-            "cube vertices",
-            bytemuck::cast_slice(&mesh),
-            wgpu::BufferUsages::VERTEX,
-        );
-        let indices = buffer(
-            "cube indices",
-            bytemuck::cast_slice(&index_list),
-            wgpu::BufferUsages::INDEX,
-        );
+        let vertices = buffer(bytemuck::cast_slice(&mesh), wgpu::BufferUsages::VERTEX);
+        let indices = buffer(bytemuck::cast_slice(&index_list), wgpu::BufferUsages::INDEX);
         let initial = CameraUniforms::cube(0.0, 1.0);
         let usage = wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST;
-        let uniforms = buffer("cube camera", bytemuck::bytes_of(&initial), usage);
+        let uniforms = buffer(bytemuck::bytes_of(&initial), usage);
         let pipeline = pipeline(device, format);
         let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("cube camera"),
+            label: Some(label),
             layout: &pipeline.get_bind_group_layout(0),
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
                 resource: uniforms.as_entire_binding(),
             }],
         });
-        let index_count = index_list.len() as u32;
-        Cube {
+        LitMesh {
             pipeline,
             vertices,
             indices,
-            index_count,
+            index_count: index_list.len() as u32,
             uniforms,
             bind_group,
         }
     }
 
-    /// Upload the camera for `degrees` and `aspect` (before the pass).
-    pub fn update(&self, queue: &wgpu::Queue, degrees: f32, aspect: f32) -> FrameCounters {
-        let camera = CameraUniforms::cube(degrees, aspect);
-        queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&camera));
+    /// Upload the camera (before the pass).
+    pub fn update(&self, queue: &wgpu::Queue, camera: &CameraUniforms) -> FrameCounters {
+        queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(camera));
         FrameCounters {
             draw_calls: 0,
             bytes_uploaded: size_of::<CameraUniforms>() as u64,
@@ -87,7 +82,7 @@ impl Cube {
 
 fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderPipeline {
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("cube.wgsl"),
+        label: Some("lit.wgsl"),
         source: wgpu::ShaderSource::Wgsl(SHADER.into()),
     });
     let layout = wgpu::VertexBufferLayout {
@@ -96,7 +91,7 @@ fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderP
         attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x3],
     };
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("cube"),
+        label: Some("lit mesh"),
         layout: None,
         vertex: wgpu::VertexState {
             module: &module,
