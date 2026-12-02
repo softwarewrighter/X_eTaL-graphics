@@ -313,6 +313,7 @@ verified on which machine.
 
 ```
 crates/graphics-core     backends, platforms, profiles, errors (no GPU)
+crates/graphics-ids      resource ids for X_eTaL: kind and generation in an Int (no GPU)
 crates/graphics-image    sizes, row padding, image comparison, PNG goldens (no GPU)
 crates/graphics-math     camera matrices and meshes (glam; no GPU)
 crates/graphics-metrics  frame timing, counters, JSON reports (no GPU)

@@ -271,7 +271,7 @@ Android results.
 | #  | Step slug        | Host        | Delivers |
 | -- | ---------------- | ----------- | -------- |
 | 1  | pin-and-asks     | super.local | XETAL_COMMIT and EXTENSIONS_COMMIT files and a check that builds against them; docs/xetal-asks.md with the six questions above, answered or filed upstream; the host decision (question 1) recorded as a P-decision |
-| 2  | resource-ids     | either      | graphics-core ids: kind and generation packed in an Int, validated on every use (stale, wrong kind, unknown); a registry with release; unit tests, no GPU |
+| 2  | resource-ids     | either      | done 2026-12-02: a new crate, graphics-ids (graphics-core had 7 modules): ids pack kind (bits 40-47), generation (24-39) and slot (0-23) into a positive Int below 2^48; `Registry` checks kind, shape and generation on every use; released, stale, wrong-kind, made-up and full are errors with messages, never panics; unit tests, no GPU |
 | 3  | graphics-ops     | super.local | the P8 operations as a Rust API over graphics-wgpu (open, capabilities, mesh_create, camera_update, scene_render, metrics, release) for the triangle and cube, headless tests through goldens |
 | 4  | extension-abi    | super.local | the `graphics` package: extension.toml, ABI V1 descriptor through xetal-ext-sdk, every function's X_eTaL signature, errors as ABI errors (never panics), validated by xetal-ext-loader in a test |
 | 5  | facade           | super.local | `Graphics.xtl` by `Ffi.xtlm` lines; `xetal type` of the facade pinned by reg-rs; the facade's doc comments |

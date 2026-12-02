@@ -690,6 +690,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-ids"
+version = "0.1.0"
+
+[[package]]
 name = "graphics-image"
 version = "0.1.0"
 dependencies = [

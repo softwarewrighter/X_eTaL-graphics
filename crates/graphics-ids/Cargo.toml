@@ -1,0 +1,10 @@
+[package]
+name = "graphics-ids"
+description = "Resource ids for X_eTaL-graphics: a kind and a generation in an X_eTaL Int, checked on every use (no GPU)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]

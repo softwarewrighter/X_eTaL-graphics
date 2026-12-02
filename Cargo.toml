@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web"]
+members = ["crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,6 +12,7 @@ repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
 [workspace.dependencies]
 graphics-core = { path = "crates/graphics-core" }
 graphics-image = { path = "crates/graphics-image" }
+graphics-ids = { path = "crates/graphics-ids" }
 graphics-math = { path = "crates/graphics-math" }
 graphics-metrics = { path = "crates/graphics-metrics" }
 graphics-scenes = { path = "crates/graphics-scenes" }

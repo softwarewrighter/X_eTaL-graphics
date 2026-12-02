@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 07:12 `feat` resource ids (Saga 2 step 2): a new crate, graphics-ids: a resource (window, mesh, camera, grid, sprites, texture) is a positive X_eTaL Int packing its kind, slot and the slot's generation (below 2^48, so it survives a Float); `Registry` hands ids out and checks every use; an id of another kind, a made-up id, a released or reused one, and a full registry are errors with messages, never panics (ABI V1 has no handles: docs/xetal-asks.md question 3); unit tests, no GPU.
 - 07:11 `chore` agentrail: the bridge saga (Saga 2) started; step 1 (pin-and-asks) complete.
 - 07:11 `docs` Saga 2 (the bridge) starts, step 1 (pin-and-asks): EXTENSIONS_COMMIT (ecf574e4) and XETAL_COMMIT (bcdd3530, the X_eTaL commit those extensions pin), `just pins` (scripts/pins.sh: clones both into work/ from the sibling checkouts or GitHub, checks they pair and are unedited, builds the extension SDK and loader) and `just pins --check` in the gate; docs/xetal-asks.md answers the six questions of the Saga 1 retrospective from the pinned sources (file and line) and drafts asks G1-G6 (not filed); P12, the user's decision: GPU windows through a host binary built here from the extensions' bridge, loader and UI crates, `graphics` linked in.
 
