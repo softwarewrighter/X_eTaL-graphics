@@ -1,0 +1,1 @@
+Built and verified the x86-64 Windows GNU release executable and ZIP on Arch. Added the Windows DX12/Vulkan verification checklist. No reachable Windows GPU desktop was identified, so runtime verification is pending. Workspace tests, 18 CLI baselines, and three target checks passed; macOS was skipped and the gate retains nine baseline sw-checklist failures.

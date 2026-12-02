@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 20:40 `chore` record completion of the Windows cross-build step.
 - 20:39 `platform` cross-build and package the Windows CLI on Arch and document DX12 and Vulkan verification.
 - 19:55 `platform` merge the Arch lane (PR #1): Linux verified on large12 (RTX 5060 Ti, NVIDIA 620.70.06; Vulkan and GL, X11 and Wayland, goldens on NVIDIA and lavapipe, `just goldens-lavapipe`); its stale copy of the Saga 1 archive dropped for main's completed one; the platforms saga (arch- lane) is the active saga; the Linux rows of the verified-results matrix filled in.
 - 19:54 `chore` agentrail: step 10 (foundations-retro) complete; Saga 1 archived.
