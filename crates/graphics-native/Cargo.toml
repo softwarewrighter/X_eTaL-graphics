@@ -16,15 +16,9 @@ graphics-core.workspace = true
 clap.workspace = true
 graphics-wgpu.workspace = true
 graphics-image.workspace = true
-graphics-metrics.workspace = true
-winit.workspace = true
+graphics-demo.workspace = true
 serde_json.workspace = true
 
 [lib]
 name = "graphics_native"
 path = "src/lib.rs"
-
-# winit on Android needs an activity glue; native-activity until the
-# Android app (Saga 1 step 9) chooses.
-[target.'cfg(target_os = "android")'.dependencies]
-winit = { workspace = true, features = ["android-native-activity"] }

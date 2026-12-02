@@ -237,7 +237,8 @@ crates/graphics-math     camera matrices and meshes (glam; no GPU)
 crates/graphics-metrics  frame timing, counters, JSON reports (no GPU)
 crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
-crates/graphics-native   xetal-gfx, the command line and native demos
+crates/graphics-demo     the window demos and per-platform window and driver code
+crates/graphics-native   xetal-gfx, the command line
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
 reg/                     reg-rs goldens for the command line

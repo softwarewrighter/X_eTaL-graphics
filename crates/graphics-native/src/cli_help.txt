@@ -1,0 +1,31 @@
+BACKENDS:
+  auto     the platform's primary: metal on macOS, vulkan on Linux and
+           Android, dx12 on Windows
+  metal    macOS
+  vulkan   Linux, Windows, Android; on macOS Vulkan over Metal through
+           KosmicKrisp or MoltenVK (VK_DRIVER_FILES picks one)
+  dx12     Windows
+  gl       Linux, Windows, Android (GLES)
+  webgpu   the browser
+  Asking for a backend the platform lacks is an error (exit 2) that
+  lists the ones it has; an offered backend with no adapter exits 3.
+
+EXAMPLES:
+  xetal-gfx backends
+  xetal-gfx info --json
+  xetal-gfx --backend vulkan info
+  xetal-gfx render triangle --out work/triangle.png --size 256x256
+  xetal-gfx render cube --angle 60 --out work/cube.png
+  xetal-gfx demo cube --vsync off --seconds 10 --json-metrics work/cube.json
+  xetal-gfx demo triangle --capture work/triangle.png
+
+AI CODING AGENT INSTRUCTIONS:
+  1. Never assume a backend works on a platform: run `xetal-gfx info`
+     with --backend there, and record what ran in docs/platforms.md.
+  2. Rendering is tested headless: `cargo test -p graphics-wgpu --test
+     offscreen` compares renders with tests/golden/*.png (XETAL_GFX_BACKEND
+     picks the backend); `just bless` rewrites them, so look at every
+     rewritten image before committing.
+  3. CLI output is pinned by reg-rs goldens under reg/ (scripts/reg.sh).
+  4. Run scripts/gate.sh (fmt, clippy, tests, reg-rs, other targets,
+     markdown) before claiming a change is done.

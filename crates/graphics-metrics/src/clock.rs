@@ -1,30 +1,14 @@
 //! A frame clock: turns successive frame instants and per-frame
 //! counters into a report each second and one for the whole run.
 
-use std::fmt;
 use std::time::{Duration, Instant};
 
-use crate::{FrameStats, FrameSummary};
+use crate::{FrameCounters, FrameStats, Report};
 
 /// Frames kept for the run report (minutes at high frame rates).
 const RUN_FRAMES: usize = 100_000;
 /// Frames kept for one second (enough above any refresh rate).
 const SECOND_FRAMES: usize = 10_000;
-
-/// What the renderer did in one frame.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct FrameCounters {
-    pub draw_calls: u32,
-    pub bytes_uploaded: u64,
-}
-
-/// Frame timing plus the per-frame averages of the counters.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Report {
-    pub timing: FrameSummary,
-    pub draw_calls_per_frame: f64,
-    pub bytes_uploaded_per_frame: f64,
-}
 
 /// Frame times and counter totals over a span of frames.
 struct Span {
@@ -106,15 +90,5 @@ impl FrameClock {
     /// Time since the clock was created.
     pub fn elapsed(&self, now: Instant) -> Duration {
         now.saturating_duration_since(self.start)
-    }
-}
-
-impl fmt::Display for Report {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{} | {:.1} draws/frame | {:.0} B/frame uploaded",
-            self.timing, self.draw_calls_per_frame, self.bytes_uploaded_per_frame
-        )
     }
 }

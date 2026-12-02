@@ -1,0 +1,10 @@
+//! The native window demos of X_eTaL-graphics: a scene in a window with
+//! frame timing (`xetal-gfx demo`), and what each platform needs for
+//! windows and GPU drivers (`platform`).
+
+mod app;
+mod frame;
+pub mod platform;
+mod window;
+
+pub use app::{DemoOptions, run};

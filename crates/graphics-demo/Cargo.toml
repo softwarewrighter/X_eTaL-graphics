@@ -1,0 +1,21 @@
+[package]
+name = "graphics-demo"
+description = "The native window demos of X_eTaL-graphics and their platform code"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-core.workspace = true
+graphics-image.workspace = true
+graphics-metrics.workspace = true
+graphics-wgpu.workspace = true
+winit.workspace = true
+serde_json.workspace = true
+
+# winit on Android needs an activity glue; native-activity until the
+# Android app (the platforms saga) chooses.
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { workspace = true, features = ["android-native-activity"] }

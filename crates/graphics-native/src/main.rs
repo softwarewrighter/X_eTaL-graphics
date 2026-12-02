@@ -8,10 +8,10 @@ use std::path::Path;
 
 use clap::Parser;
 use graphics_core::{Backend, Error, Platform};
+use graphics_demo::{DemoOptions, platform};
 use graphics_image::{Size, save_png};
 use graphics_native::cli::{Cli, Command, Switch};
-use graphics_native::demo::{self, DemoOptions};
-use graphics_native::{info, platform, report};
+use graphics_native::{info, report};
 use graphics_wgpu::{Gpu, Scene, SceneParams};
 
 fn main() -> ExitCode {
@@ -33,7 +33,7 @@ fn main() -> ExitCode {
             seconds,
             capture,
             json_metrics,
-        } => demo::run(DemoOptions {
+        } => graphics_demo::run(DemoOptions {
             backend: cli.backend,
             scene,
             vsync: vsync == Switch::On,

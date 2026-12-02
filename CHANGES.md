@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 20:50 `refactor` sw-checklist cleanup (the failures the Arch machine reported): the window demo and the platform code move to a new crate, graphics-demo (app, frame, window, platform), so no module has more than 7 functions (demo.rs had 14) and graphics-native has 4 modules; Scene and SceneParams move to graphics-scenes, the surface configuration helpers to their own module, and the frame Report to its own module in graphics-metrics; `xetal-gfx --help` gains a long description, backends, examples and AI coding agent instructions (`-h` stays short), help golden rebaselined. Measured here by counting (sw-checklist is not installed on super.local); behavior unchanged: gate green, demo and Vulkan loader rechecked.
 - 20:43 `docs` add manual Windows GPU testing instructions and a PowerShell results collector.
 - 19:55 `platform` merge the Arch lane (PR #1): Linux verified on large12 (RTX 5060 Ti, NVIDIA 620.70.06; Vulkan and GL, X11 and Wayland, goldens on NVIDIA and lavapipe, `just goldens-lavapipe`); its stale copy of the Saga 1 archive dropped for main's completed one; the platforms saga (arch- lane) is the active saga; the Linux rows of the verified-results matrix filled in.
 - 19:54 `chore` agentrail: step 10 (foundations-retro) complete; Saga 1 archived.

@@ -117,7 +117,7 @@ Homebrew installs the loader in /opt/homebrew/lib (the LunarG SDK in
 $VULKAN_SDK/lib). So when Vulkan is selected and the loader is in
 neither place dyld looks, xetal-gfx starts itself again, once, with
 that directory added to `DYLD_FALLBACK_LIBRARY_PATH`
-(graphics-native `platform/macos.rs`). Loading the library by its
+(graphics-demo `platform/macos.rs`). Loading the library by its
 full path first does not help: dyld does not match a bare name to an
 already loaded library. Test binaries cannot restart themselves, so
 `scripts/goldens-vulkan.sh` sets the path for them.

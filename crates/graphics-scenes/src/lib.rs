@@ -3,9 +3,11 @@
 //! pass with a depth attachment, reporting what the draw cost.
 
 mod cube;
+mod scene;
 mod triangle;
 
 pub use cube::Cube;
+pub use scene::{Scene, SceneParams};
 pub use triangle::Triangle;
 
 /// The depth format of every target scenes draw into.

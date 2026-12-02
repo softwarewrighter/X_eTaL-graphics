@@ -675,6 +675,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-demo"
+version = "0.1.0"
+dependencies = [
+ "graphics-core",
+ "graphics-image",
+ "graphics-metrics",
+ "graphics-wgpu",
+ "serde_json",
+ "winit",
+]
+
+[[package]]
 name = "graphics-image"
 version = "0.1.0"
 dependencies = [
@@ -703,11 +715,10 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "graphics-core",
+ "graphics-demo",
  "graphics-image",
- "graphics-metrics",
  "graphics-wgpu",
  "serde_json",
- "winit",
 ]
 
 [[package]]
