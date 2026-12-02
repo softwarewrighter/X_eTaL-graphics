@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 23:15 `docs` the platforms saga (1b) closes on super.local (the user's choice): the Android step reserved as deferred, Windows runs deferred; the verified-results matrix marks them so; the goldens table records Linux (NVIDIA, lavapipe) passing against the Metal goldens; README notes the Windows cross-build; docs/plan.md has the Saga 1b retrospective and the new ordering.
 - 23:12 `docs` the rendering roadmap proposed in docs/plan.md, for review: tiers after first-person games (Wolfenstein 3D and Doom, Quake, Return to Castle Wolfenstein to modern shooters, Red Dead Redemption open world) mapped to sagas; a new Saga 2b, first-person basics (camera, depth, textures, glTF, a grid-array level, sprites and fog, an X_eTaL maze demo); Saga 5 regrouped around the Quake and modern tiers (animation moved in), Saga 7 around the open world (terrain moved in); hardware ray tracing out of reach on the M1 Ultra.
 - 22:59 `chore` integrate the Windows packaging branch with current main.
 - 21:04 `docs` the live demo is up (https://softwarewrighter.github.io/X_eTaL-graphics/): checked in Chrome 158 on macOS (cube and triangle, colors as the native captures, about 120 fps, no console errors); README "Try it live" link and images/live-demo.png at the top, a live demo section and the layout; docs/platforms.md browser results; docs/plan.md notes Saga 4 started early.

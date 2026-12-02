@@ -1,6 +1,6 @@
 number = 4
 slug = "arch-platforms-retro"
-status = "pending"
+status = "in-progress"
 description = "Host: the Arch Linux machine. Close the platforms saga: the verified-results ..."
 role = "meta"
 context_files = []

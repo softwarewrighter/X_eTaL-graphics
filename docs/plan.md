@@ -204,7 +204,7 @@ to settle in `docs/xetal-asks.md` before building:
    a scene outgrows the CPU"). Should `graphics` be that wgpu path
    for scene, a separate package, or eventually replace it?
 
-## Saga 1b -- platforms  [ACTIVE on the Arch machine, arch- lane]
+## Saga 1b -- platforms  [DONE for Linux, 2026-12-01; Windows runs and Android deferred]
 
 Saga 1's steps 7-9 need the Arch Linux machine (and a Windows machine
 and an Android device), so they moved into a saga of their own, kept
@@ -216,9 +216,31 @@ platforms` loads it. In Saga 1 the three steps stay reserved for it.
 | #  | Step slug         | Host        | Delivers |
 | -- | ----------------- | ----------- | -------- |
 | 1  | linux-vulkan      | Arch        | done 2026-12-01 (large12, RTX 5060 Ti): Saga 1 step 7: Vulkan and GL on Linux, Wayland and X11, goldens, lavapipe recipe, packages documented |
-| 2  | windows           | Arch + Windows | Saga 1 step 8: cross build, DX12 and Vulkan runs, how-to |
-| 3  | android           | Arch + device | Saga 1 step 9: NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
-| 4  | platforms-retro   | Arch        | the verified-results matrix for Linux, Windows and Android; README platform notes; gate on Arch; retrospective |
+| 2  | windows           | Arch + Windows | done in part 2026-12-01: the CLI cross-built and packaged on Arch (`just build-windows`, MinGW, a ZIP) with a Windows checklist (docs/windows.md); DX12 and Vulkan runs deferred (no Windows GPU desktop) |
+| 3  | android           | Arch + device | deferred 2026-12-01 (reserved in the archived saga as deferred-android) |
+| 4  | platforms-retro   | super.local (the user's choice; the Arch agent had finished its steps) | the matrix with Windows and Android marked deferred, goldens on Linux, README build notes, this retrospective |
+
+### Saga 1b retrospective
+
+- Linux was the easy platform: Vulkan and GL on NVIDIA, X11 and
+  Wayland, and the CPU rasterizer (lavapipe) all passed against the
+  goldens blessed on Metal, with no backend-specific golden. One
+  shared golden per scene with a small tolerance has held across
+  Metal, Vulkan over Metal (two drivers), NVIDIA and lavapipe.
+- The surprise was the gate, not the GPU: sw-checklist (installed on
+  Arch only) flagged module sizes and the CLI help, cleaned up on
+  super.local (graphics-demo split out). Install it on super.local
+  so both hosts run the same gate.
+- Windows builds from Arch with the GNU target and no MSVC SDK; it
+  has not run on Windows. Android was not attempted.
+- Running two machines' agents on one repository worked through lane
+  prefixes and PRs; the friction was the single active saga, which
+  is why this retro was written on super.local.
+- For later sagas: every new tier should be checked on the Arch
+  machine (Vulkan, GL, lavapipe) as the macOS work lands, since it is
+  cheap there; Windows and Android come back as their own saga when
+  hardware is at hand, starting from docs/windows.md and step 3's
+  prompt (in the archive).
 
 ## Saga 2 -- X_eTaL bridge  [PROPOSED: for review]
 
@@ -228,10 +250,10 @@ facade written with `Ffi.xtlm`) with the P8 operations; resource id
 validation; demos `01-triangle` and `02-transformations` written in
 X_eTaL; `docs/xetal-asks.md`.
 
-Ordering: agentrail keeps one active saga. The deferred platforms
-saga (Saga 1b) runs on the Arch machine first; Saga 2 starts when it
-is archived (or on super.local in a lane of its own, archived before
-the two merge). Saga 2 does not need Linux, Windows or Android results.
+Ordering: Saga 1b is archived (2026-12-01). Saga 2b's camera and
+textures steps were started first, on the user's request (they need
+no X_eTaL); Saga 2 follows. Saga 2 does not need Linux, Windows or
+Android results.
 
 | #  | Step slug        | Host        | Delivers |
 | -- | ---------------- | ----------- | -------- |

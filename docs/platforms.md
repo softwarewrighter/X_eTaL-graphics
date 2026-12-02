@@ -59,9 +59,11 @@ adapter details recorded here.
 Each cell: verified (with the date), failed, or not run. "Offscreen"
 is the scene rendered without a window and compared with its golden;
 "window" is the demo in a window, vsync on and off. Details and
-numbers are in the tables above and in Linux on Arch below. Linux,
-Windows and Android are the deferred platforms saga (sagas/platforms),
-run on the Arch machine.
+numbers are in the tables above and in Linux on Arch below. Windows
+is cross-built and packaged on Arch (Windows cross-build on Arch,
+below) but not yet run on a Windows GPU; Android is not built. Both
+were deferred on 2026-12-01; [windows.md](windows.md) is the
+checklist for when a Windows machine is available.
 
 | Platform | Backend | Driver | Host | GPU | info | Offscreen triangle | Offscreen cube | Window triangle | Window cube |
 | -------- | ------- | ------ | ---- | --- | ---- | ------------------ | -------------- | --------------- | ----------- |
@@ -72,9 +74,9 @@ run on the Arch machine.
 | linux | vulkan | NVIDIA 620.70.06 | large12 | RTX 5060 Ti | verified 2026-12-01 | verified 2026-12-01 | verified 2026-12-01 | verified 2026-12-01 (X11, Wayland) | verified 2026-12-01 (X11, Wayland) |
 | linux | vulkan | lavapipe (Mesa 26.3.1) | large12 | CPU | not run | verified 2026-12-01 | verified 2026-12-01 | not run | not run |
 | linux | gl | NVIDIA 620.70.06 (X11), llvmpipe (Weston) | large12 | RTX 5060 Ti | verified 2026-12-01 | not run | not run | verified 2026-12-01 (X11, Wayland) | verified 2026-12-01 (X11, Wayland) |
-| windows | dx12 | | Windows machine | | not run | not run | not run | not run | not run |
-| windows | vulkan | | Windows machine | | not run | not run | not run | not run | not run |
-| android | vulkan | | Android device | | not run | not run | not run | not run | not run |
+| windows | dx12 | | Windows machine | | not run (deferred) | not run (deferred) | not run (deferred) | not run (deferred) | not run (deferred) |
+| windows | vulkan | | Windows machine | | not run (deferred) | not run (deferred) | not run (deferred) | not run (deferred) | not run (deferred) |
+| android | vulkan | | Android device | | not run (deferred) | not run (deferred) | not run (deferred) | not run (deferred) | not run (deferred) |
 | web | webgpu | Chrome 158 on macOS | GitHub Pages | (not reported by the browser) | not run | not run | not run | verified 2026-12-01 (live page) | verified 2026-12-01 (live page) |
 
 Not verified anywhere yet: resize, minimize and Escape by hand on
@@ -102,8 +104,8 @@ Each override is listed here with the reason.
 
 | Golden | Blessed on | Backend-specific overrides |
 | ------ | ---------- | -------------------------- |
-| cube-30.png | super.local, metal | none (same list as the triangle) |
-| triangle.png | super.local, metal | none; vulkan on KosmicKrisp and on MoltenVK match it exactly (2026-11-29). To check: vulkan and gl on Linux, dx12 on Windows, vulkan on Android |
+| cube-30.png | super.local, metal | none (same results as the triangle) |
+| triangle.png | super.local, metal | none; vulkan on KosmicKrisp and on MoltenVK match it exactly (2026-11-29); vulkan on NVIDIA and on lavapipe (large12) pass within the tolerance (2026-12-01). Not checked: gl offscreen, dx12 on Windows, vulkan on Android |
 
 ## Tools installed
 

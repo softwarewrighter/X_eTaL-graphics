@@ -248,6 +248,10 @@ message.
 - **Linux**: install the Vulkan loader and your GPU's Vulkan driver
   (on Arch: `vulkan-icd-loader` and `nvidia-utils`, `vulkan-radeon` or
   `vulkan-intel`), then `cargo build --workspace`.
+- **Windows (from Arch Linux)**: `just build-windows` cross-builds
+  `xetal-gfx.exe` with MinGW and packages it as a ZIP; it has not yet
+  been run on a Windows GPU ([docs/windows.md](docs/windows.md) is the
+  checklist). Android is not built yet.
 - **Every target from one host**: `just check-targets` runs
   `cargo check` for macOS, Linux, Windows and Android, installing the
   Rust targets with rustup as needed.
