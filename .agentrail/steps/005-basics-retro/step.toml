@@ -1,0 +1,10 @@
+number = 5
+slug = "basics-retro"
+status = "pending"
+description = """
+Host: super.local. Close the basics saga (Saga 2b retro).
+- README section wi..."""
+role = "meta"
+context_files = []
+created_at = "2026-12-01T23:31:43"
+commits = []

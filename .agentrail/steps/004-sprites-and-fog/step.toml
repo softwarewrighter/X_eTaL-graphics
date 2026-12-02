@@ -1,0 +1,10 @@
+number = 4
+slug = "sprites-and-fog"
+status = "pending"
+description = """
+Host: super.local. Sprites and fog (Saga 2b step 4).
+- Billboard sprites: ins..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:31:43"
+commits = []

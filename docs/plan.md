@@ -265,6 +265,7 @@ Android results.
 | 6  | host-window      | super.local | windows from X_eTaL, by the route question 1 settled (host-linked in xetal-x, or this repository's own host on xetal-ext-ui); the event loop and redraw pacing (question 2) |
 | 7  | demo-triangle    | super.local | `demos/01-triangle.xtl`: an X_eTaL program draws the triangle in a window and offscreen; offscreen output matches the golden; reg-rs runs it headless |
 | 8  | demo-transforms  | super.local | `demos/02-transformations.xtl`: the cube's angle computed in X_eTaL each frame, sent as a camera update; frame metrics read back into X_eTaL |
+| 8b | demo-maze        | super.local | `demos/04-maze.xtl` (moved from Saga 2b): the grid, the camera's movement and the sprites' positions computed in X_eTaL, the level drawn through the bridge; the grid sent as one array |
 | 9  | bridge-cost      | super.local | the cost of a frame's calls over the bridge measured (calls a second, Floats a second, at 1 and 10,000 instances), recorded as input to Saga 3 and to E1 |
 | 10 | bridge-retro     | either      | README section, docs, retrospective, Saga 2b step list revised for review |
 
@@ -297,17 +298,19 @@ Every tier runs on Metal and KosmicKrisp on super.local first, then
 on the Arch machine (Vulkan, GL) and on the live page (WebGPU).
 Windows and Android stay deferred (2026-12-01).
 
-Out of reach here: hardware ray tracing (the M1 Ultra has none; Apple
-GPUs have it from M3) and mesh shaders, as the research track says.
+Ray tracing: the M1 Ultra has no ray tracing hardware (Apple GPUs
+have it from M3), but Metal runs ray queries on it in shader code;
+optional ray-traced shadows and ambient occlusion are planned in Saga
+5, measured on the M1 Ultra and an M3 Pro. Mesh shaders: not planned.
 Matching Red Dead Redemption is mostly art and budget; the library's
 part is the techniques, behind a small interface.
 
-Order: Saga 2 (the bridge: without it X_eTaL draws nothing), Saga 2b
-(tiers 0 and 1), Saga 3 (tier 2), Saga 5 (tiers 3 and 4), Saga 7
+Order: Saga 2b's native steps (tiers 0 and 1, no X_eTaL needed),
+then Saga 2 (the bridge, ending with the X_eTaL maze), Saga 3 (tier 2), Saga 5 (tiers 3 and 4), Saga 7
 (tier 5). Saga 4 (browser parity) follows each tier on the live page
 rather than waiting; Saga 6 (evolving-game) after Saga 5.
 
-## Saga 2b -- first-person basics (tiers 0 and 1)  [steps 1-2 DONE 2026-12-01 on super.local (sagas/basics); the rest waits]
+## Saga 2b -- first-person basics (tiers 0 and 1)  [ACTIVE on super.local (sagas/basics): steps 1-2 done 2026-12-01]
 
 Goal: a small original Wolfenstein-style level, defined by an X_eTaL
 array, walked through in first person: demo `04-maze`. Steps (host
@@ -317,12 +320,18 @@ super.local unless noted):
 | -- | ---------------- | -------- |
 | 1  | first-person-camera | done 2026-12-01: the camera (graphics-math, unit tested), the `walk` scene (a block level as one mesh, a golden), WASD and mouse look in the native demo; the depth buffer already existed (since the cube) |
 | 2  | textures         | done 2026-12-01: procedural original textures (brick, stone, planks, tiles) with linear-light mipmaps, one array texture, nearest and linear samplers (`--filter`), world-space UVs, the walk level textured, goldens; PNG loading and texture ids through the Saga 2 registry wait for later steps |
-| 3  | gltf-meshes      | glTF import (positions, normals, UVs, indices, base color texture) to meshes; a test asset made in Blender, committed with its license |
-| 4  | grid-level       | a level from a 2-D grid array (wall, floor, ceiling and texture per cell) built into a few large meshes; goldens from fixed camera positions |
-| 5  | sprites-and-fog  | billboard sprites (instanced quads facing the camera, alpha tested), distance light falloff and fog, per-cell brightness |
-| 6  | xetal-maze       | `demos/04-maze.xtl`: the map, the camera's movement and the sprites' positions computed in X_eTaL, drawn through the bridge |
-| 7  | maze-elsewhere   | the maze on the Arch machine (Vulkan, GL) and on the live page (WebGPU); docs/platforms.md rows (host: either) |
-| 8  | basics-retro     | README section with captures, docs, retrospective, Saga 3 step list for review |
+| 3  | grid-level       | a level from a 2-D grid of cell codes (wall material, floor, ceiling, open) given as an array (the shape the bridge will pass from X_eTaL), built into a few large meshes; a map text format for the native demo; goldens from fixed camera positions; the walk demo stops at walls (collision in the demo's game state, P9) |
+| 4  | sprites-and-fog  | billboard sprites (instanced quads facing the camera, alpha tested, original procedural art), distance light falloff and fog, per-cell brightness |
+| 5  | basics-retro     | README section with captures, docs, retrospective; hands the X_eTaL maze to Saga 2 |
+
+Order (revised 2026-12-01, the user's request "more of Saga 2b, then
+Saga 2, in whatever order makes the most sense"): the steps that need
+no X_eTaL run first (1-5 above), then Saga 2 builds the bridge and
+ends with the X_eTaL maze (`demos/04-maze.xtl`, formerly step 6 here)
+as its payoff demo. glTF import moves to Saga 5, where the rooms and
+the Blender assets need it. Checking on the Arch machine and the live
+page (formerly step 7) happens per step where cheap, and in the
+retros.
 
 ## Saga 3 -- array instancing and the benchmark lab
 
@@ -352,9 +361,53 @@ glTF rooms, skybox, fog, clustered forward point lights, particles
 (`05-rooms`). Then the modern tier: PBR materials, normal maps,
 cascaded and point-light shadows, HDR (tonemapping, bloom, exposure),
 image-based lighting, SSAO, MSAA then TAA, skeletal animation
-(`08-animation`, moved here from Saga 7), decals; the Blender-generated
-evolving-game assets; the castle scene (`09-castle`). Terrain moves to
-Saga 7.
+(`08-animation`, moved here from Saga 7), decals; glTF import (moved
+here from Saga 2b); the Blender-generated evolving-game assets; the
+castle scene (`09-castle`). Terrain moves to Saga 7. Optional ray
+tracing (below) follows shadow maps and SSAO, as their alternative.
+
+### Ray tracing, where the GPU offers it  [PROPOSED 2026-12-01]
+
+The user asked for ray tracing acceleration where it is detected (an
+M3 Pro is available for testing). What was found on super.local
+(wgpu 30.0.2, read in wgpu-hal's Metal adapter):
+
+- wgpu offers inline ray queries (`EXPERIMENTAL_RAY_QUERY`: build
+  acceleration structures, cast rays from any shader; experimental,
+  its API may change) on Vulkan and, despite its docs, on Metal: the
+  Metal adapter reports it when the device supports ray tracing from
+  render pipelines (macOS 15 or later).
+- The M1 Ultra reports `ray-query` (`xetal-gfx info`). Metal runs
+  ray tracing on M1 and M2 in shader code; M3 and later have
+  hardware for it. The feature bit is the same on both, so "present"
+  and "fast" are different questions.
+- KosmicKrisp reports no ray query: on macOS ray tracing goes through
+  Metal only. The Arch machine's NVIDIA RTX GPUs offer it through
+  Vulkan (to check there). Browsers: no.
+
+The decisions this suggests (to confirm when the step starts):
+
+- Detection stays by capability (P10): ray tracing is used only when
+  the adapter offers `EXPERIMENTAL_RAY_QUERY`, never by GPU name. A
+  new profile flag beside G0-G3 (`+rt`), reported by `xetal-gfx info`.
+- Speed is measured, not assumed: a short calibration (cast a fixed
+  number of shadow rays into a fixed scene) on first use, cached per
+  adapter and driver, decides "on" by default only when rays are
+  cheap enough for the frame budget; `--rt on|off|auto` overrides.
+  M1 Ultra (shader-core ray tracing) and M3 Pro (hardware) give the
+  two data points; NVIDIA on Arch a third.
+- Uses, each with the raster technique it replaces as the fallback
+  and the comparison: ray-traced hard shadows (vs shadow maps), ray-
+  traced ambient occlusion (vs SSAO), then reflections. Goldens per
+  path; the ray-traced and rasterized images compared under a
+  tolerance where they should agree.
+- Steps (in Saga 5, after shadows): `rt-probe` (the profile flag,
+  `info`, the calibration, on super.local and the M3 Pro), `rt-shadows`,
+  `rt-ao`, `rt-bench` (M1 Ultra vs M3 Pro vs RTX, recorded in
+  docs/platforms.md). Hosts: super.local, then the M3 Pro (a clone of
+  this repository, the same gate), then the Arch machine.
+- Risk: the wgpu ray-query API is experimental; the ray tracing code
+  stays behind one module so an API change touches one place.
 
 ## Saga 6 -- evolving-game integration
 
@@ -380,5 +433,8 @@ army demo.
 - `experiments/vulkan-direct` (ash), `experiments/metal-direct`,
   `experiments/kosmickrisp`: only when a measured need appears.
 - Slang as a portable shader target, complementary to Mojo.
-- Not planned: ray tracing, mesh shaders, OpenXR, Vulkan SC, embedded
-  Adreno (UNO Q) until the main track is done.
+- Ray tracing: planned in Saga 5 (see "Ray tracing, where the GPU
+  offers it"). Mesh shaders: wgpu 30 reports `mesh-shader` on the M1
+  Ultra too; not planned until a measured need appears.
+- Not planned: OpenXR, Vulkan SC, embedded Adreno (UNO Q) until the
+  main track is done.

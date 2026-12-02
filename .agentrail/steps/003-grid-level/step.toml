@@ -1,0 +1,10 @@
+number = 3
+slug = "grid-level"
+status = "pending"
+description = """
+Host: super.local. The grid level (Saga 2b step 3).
+- graphics-math: a level ..."""
+role = "production"
+context_files = []
+created_at = "2026-12-01T23:31:43"
+commits = []
