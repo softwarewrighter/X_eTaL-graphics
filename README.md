@@ -149,6 +149,9 @@ platform's primary), `metal`, `vulkan`, `dx12`, `gl` or `webgpu`.
 Asking for one the platform does not offer is an error that lists the
 ones it does. iPhone and iPad are not targets.
 
+From Arch Linux, `just build-windows` packages the x86-64 Windows CLI.
+See the [Windows build and verification guide](docs/windows.md).
+
 On Apple Silicon, `--backend vulkan` runs Vulkan through KosmicKrisp,
 a conformant Vulkan 1.4 driver layered over Metal, so the same scene
 can be compared on native Metal and on Vulkan over Metal on the same

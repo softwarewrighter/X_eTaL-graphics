@@ -1,6 +1,6 @@
 number = 2
 slug = "arch-windows"
-status = "pending"
+status = "in-progress"
 description = "Host: the Arch Linux machine, then a Windows machine. Windows: cross-build fr..."
 role = "production"
 context_files = []

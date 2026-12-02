@@ -204,3 +204,20 @@ and Android. macOS was skipped because its Rust target was absent.
 The installed sw-checklist reported the same nine failures on the
 starting revision and on this change, covering existing Rust module
 limits and CLI help checks.
+
+## Windows cross-build on Arch
+
+On 2026-12-01, large12 used the x86_64-pc-windows-gnu Rust target
+with MinGW-w64 GCC 16.2.0-2 (CRT 14.0.0-1) and ZIP 3.0-14. The host
+owner installed the MinGW toolchain with pacman. The GNU target was
+already installed and uses Arch's packaged Windows linker and runtime
+import libraries. This keeps the Linux build independent of a
+separate MSVC SDK installation.
+
+`just build-windows` writes `work/xetal-gfx-x86_64-pc-windows-gnu.zip`.
+On large12 the release link produced an x86-64 PE32+ executable,
+and `unzip -t` passed for the archive. Its executable imports Windows
+system libraries and did not import a MinGW runtime DLL.
+The Windows DX12 and Vulkan rows above remain unverified pending
+access to a Windows GPU desktop. The [Windows checklist](windows.md)
+covers adapter probes, offscreen goldens, and windowed frame timing.

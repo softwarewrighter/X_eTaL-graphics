@@ -17,6 +17,10 @@ build:
 build-release:
     cargo build --workspace --release
 
+# Cross-build and package the x86-64 Windows CLI (Arch Linux)
+build-windows:
+    scripts/build-windows.sh
+
 # Run every test
 test:
     cargo test --workspace

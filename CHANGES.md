@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 20:39 `platform` cross-build and package the Windows CLI on Arch and document DX12 and Vulkan verification.
 - 19:55 `platform` merge the Arch lane (PR #1): Linux verified on large12 (RTX 5060 Ti, NVIDIA 620.70.06; Vulkan and GL, X11 and Wayland, goldens on NVIDIA and lavapipe, `just goldens-lavapipe`); its stale copy of the Saga 1 archive dropped for main's completed one; the platforms saga (arch- lane) is the active saga; the Linux rows of the verified-results matrix filled in.
 - 19:54 `chore` agentrail: step 10 (foundations-retro) complete; Saga 1 archived.
 - 19:54 `docs` Saga 1 (foundations) closes for macOS (step 10, foundations-retro): the verified-results matrix in docs/platforms.md (platform, backend, driver, host, GPU; info, offscreen and window per scene); a README tour with real output (backends, info, Vulkan drivers, an unavailable backend, render, the cube demo); the retrospective in docs/plan.md (Metal vs KosmicKrisp, surprises, six questions for X_eTaL-extensions: host-linked windows, the event loop, resource ids, bridge bandwidth, pinning, scene vs graphics); the proposed Saga 2 steps, for review, and how it follows the deferred platforms saga.
