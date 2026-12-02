@@ -4,30 +4,8 @@
 use graphics_core::Error;
 use graphics_image::Size;
 
+use crate::surface_config::{pick_format, present_mode, render_format, surface_size};
 use crate::{Gpu, depth_view};
-
-/// The surface size for a window's inner size; None when minimized.
-pub fn surface_size(width: u32, height: u32) -> Option<Size> {
-    (width > 0 && height > 0).then_some(Size::new(width, height))
-}
-
-/// The present mode for vsync on or off (falling back as wgpu allows).
-pub fn present_mode(vsync: bool) -> wgpu::PresentMode {
-    if vsync {
-        wgpu::PresentMode::AutoVsync
-    } else {
-        wgpu::PresentMode::AutoNoVsync
-    }
-}
-
-/// The first sRGB format offered, else the first format.
-pub fn pick_format(formats: &[wgpu::TextureFormat]) -> Option<wgpu::TextureFormat> {
-    formats
-        .iter()
-        .find(|f| f.is_srgb())
-        .or(formats.first())
-        .copied()
-}
 
 /// What the next frame should do.
 pub enum Frame {
@@ -77,7 +55,7 @@ impl WindowSurface {
                 .first()
                 .copied()
                 .unwrap_or(wgpu::CompositeAlphaMode::Auto),
-            view_formats: vec![],
+            view_formats: vec![render_format(format)],
         };
         let depth = depth_view(gpu, size);
         let mut s = WindowSurface {
@@ -93,7 +71,7 @@ impl WindowSurface {
     /// Whether presented frames can be copied out (`--capture`).
     pub fn can_capture(&self) -> bool {
         let rgba8 = matches!(
-            self.config.format,
+            self.format(),
             wgpu::TextureFormat::Rgba8Unorm
                 | wgpu::TextureFormat::Rgba8UnormSrgb
                 | wgpu::TextureFormat::Bgra8Unorm
@@ -107,9 +85,10 @@ impl WindowSurface {
         &self.depth
     }
 
-    /// The surface's color format.
+    /// The format scenes render with: the surface's own, or its sRGB
+    /// view (a browser's canvas).
     pub fn format(&self) -> wgpu::TextureFormat {
-        self.config.format
+        render_format(self.config.format)
     }
 
     /// Follow the window's size; a zero size pauses drawing.

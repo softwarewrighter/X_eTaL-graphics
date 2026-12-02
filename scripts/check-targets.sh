@@ -17,6 +17,7 @@ targets=("$@")
     x86_64-unknown-linux-gnu
     x86_64-pc-windows-gnu
     aarch64-linux-android
+    wasm32-unknown-unknown
 )
 command -v rustup >/dev/null || { echo "check-targets: rustup not found" >&2; exit 127; }
 installed="$(rustup target list --installed)"

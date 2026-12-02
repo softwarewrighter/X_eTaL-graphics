@@ -3,8 +3,6 @@
 //! reg-rs goldens under `reg/`).
 
 pub mod cli;
-pub mod demo;
 pub mod info;
-pub mod platform;
 pub mod report;
 pub mod version;

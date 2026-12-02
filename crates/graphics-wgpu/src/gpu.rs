@@ -24,18 +24,19 @@ impl Gpu {
         let backend = Platform::current().resolve(requested)?;
         let instance = instance(backend, None);
         let options = wgpu::RequestAdapterOptions::default();
-        open(instance, backend, &options)
+        pollster::block_on(open(instance, backend, &options))
     }
 
-    /// Open an adapter that can present to `target` (a window), and
-    /// the surface for it.
-    pub fn with_surface(
+    /// Open an adapter that can present to `target` (a window, or a
+    /// canvas in a browser), and the surface for it. Async because a
+    /// browser cannot block; native callers block on it (pollster).
+    pub async fn with_surface(
         requested: Backend,
-        display: Display,
+        display: Option<Display>,
         target: impl Into<wgpu::SurfaceTarget<'static>>,
     ) -> Result<(Gpu, wgpu::Surface<'static>), Error> {
         let backend = Platform::current().resolve(requested)?;
-        let instance = instance(backend, Some(display));
+        let instance = instance(backend, display);
         let surface = instance
             .create_surface(target)
             .map_err(|e| Error::Gpu(format!("cannot create a {backend} surface: {e}")))?;
@@ -43,7 +44,7 @@ impl Gpu {
             compatible_surface: Some(&surface),
             ..Default::default()
         };
-        Ok((open(instance, backend, &options)?, surface))
+        Ok((open(instance, backend, &options).await?, surface))
     }
 
     /// The backend this GPU runs on.
@@ -72,16 +73,19 @@ fn instance(backend: Backend, display: Option<Display>) -> wgpu::Instance {
     wgpu::Instance::new(desc)
 }
 
-fn open(
+async fn open(
     instance: wgpu::Instance,
     backend: Backend,
     options: &wgpu::RequestAdapterOptions<'_, '_>,
 ) -> Result<Gpu, Error> {
-    let adapter = pollster::block_on(instance.request_adapter(options))
+    let adapter = instance
+        .request_adapter(options)
+        .await
         .map_err(|_| Error::NoAdapter(backend))?;
-    let (device, queue) =
-        pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))
-            .map_err(|e| Error::Gpu(format!("cannot open a {backend} device: {e}")))?;
+    let (device, queue) = adapter
+        .request_device(&wgpu::DeviceDescriptor::default())
+        .await
+        .map_err(|e| Error::Gpu(format!("cannot open a {backend} device: {e}")))?;
     Ok(Gpu {
         instance,
         adapter,

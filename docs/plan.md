@@ -52,7 +52,7 @@ where it disagrees.
 - **P6 Hosts and portability.** macOS work is done on super.local;
   Linux, Windows and Android work on the Arch machine. Every step
   prompt names its host. All code compiles for every target:
-  platform code is `cfg`-gated under `crates/graphics-native/src/platform/`,
+  platform code is `cfg`-gated under `crates/graphics-demo/src/platform/`,
   and `scripts/check-targets.sh` runs `cargo check` for the other
   targets (`aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`,
   `x86_64-pc-windows-gnu`, `aarch64-linux-android`) where the host
@@ -97,8 +97,9 @@ where it disagrees.
   `graphics-image` (images, comparison, goldens; no GPU),
   `graphics-math` (camera matrices, meshes; no GPU), `graphics-metrics`
   (frame timing, counters, JSON reports; no GPU), `graphics-scenes`
-  (each scene's pipeline, buffers, shader),
-  `graphics-native` with the `xetal-gfx` binary, later
+  (each scene's pipeline, buffers, shader), `graphics-demo` (window
+  demos and per-platform code), `graphics-native` with the
+  `xetal-gfx` binary, later
   `graphics-extension`, `graphics-assets`, `graphics-web`,
   `graphics-bench`); sw-checklist limits as in `../X_eTaL`. Shaders in
   `shaders/wgsl/`. `just` is the entry point; recipes call `scripts/`.
@@ -259,6 +260,12 @@ DX12 on Windows and Vulkan on Android.
 
 Goal: the Saga 1-3 demos in the browser: Rust to WASM, WebGPU, Yew and
 Trunk, published to GitHub Pages from a local build.
+
+Started early, outside the sagas (2026-12-01, the user's request): a
+first live page with the Saga 1 triangle and cube (graphics-web,
+WebGPU only, trunk, the committed pages/ published by the Pages
+workflow, the sibling repositories' footer). Saga 4 grows it to the
+later sagas' demos and decides on Yew.
 
 ## Saga 5 -- realistic rendering
 

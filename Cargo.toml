@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-native"]
+members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,6 +15,7 @@ graphics-image = { path = "crates/graphics-image" }
 graphics-math = { path = "crates/graphics-math" }
 graphics-metrics = { path = "crates/graphics-metrics" }
 graphics-scenes = { path = "crates/graphics-scenes" }
+graphics-demo = { path = "crates/graphics-demo" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 wgpu = "30.0.2"
 serde = { version = "1.0.229", features = ["derive"] }
@@ -25,6 +26,7 @@ naga = "30.0.2"
 graphics-wgpu = { path = "crates/graphics-wgpu" }
 winit = "0.30.13"
 glam = { version = "0.34.3", features = ["bytemuck"] }
+web-time = "1.1.0"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 # winit stays on 0.30 until 0.31 leaves beta.
 

@@ -1,0 +1,22 @@
+[package]
+name = "graphics-web"
+description = "The live demo of X_eTaL-graphics: the triangle and the cube in a browser through WebGPU"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+graphics-core.workspace = true
+graphics-metrics.workspace = true
+graphics-wgpu.workspace = true
+web-time.workspace = true
+wgpu.workspace = true
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
+web-sys = { version = "0.3.107", features = ["Window", "Document", "Element", "HtmlCanvasElement", "Navigator", "Location"] }
+js-sys = "0.3.107"

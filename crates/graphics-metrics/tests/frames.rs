@@ -1,6 +1,6 @@
 //! Frame-time statistics over a ring buffer of recent frames.
 
-use std::time::Duration;
+use web_time::Duration;
 
 use graphics_metrics::FrameStats;
 

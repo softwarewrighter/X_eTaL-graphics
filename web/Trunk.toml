@@ -1,0 +1,4 @@
+# The live demo page (scripts/build-pages.sh builds it into pages/).
+[build]
+target = "index.html"
+dist = "../target/web-dist"

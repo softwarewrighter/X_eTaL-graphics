@@ -75,11 +75,21 @@ run on the Arch machine.
 | windows | dx12 | | Windows machine | | not run | not run | not run | not run | not run |
 | windows | vulkan | | Windows machine | | not run | not run | not run | not run | not run |
 | android | vulkan | | Android device | | not run | not run | not run | not run | not run |
-| web | webgpu | | | | not run (Saga 4) | not run | not run | not run | not run |
+| web | webgpu | Chrome 158 on macOS | GitHub Pages | (not reported by the browser) | not run | not run | not run | verified 2026-12-01 (live page) | verified 2026-12-01 (live page) |
 
 Not verified anywhere yet: resize, minimize and Escape by hand on
 macOS (the hidden-window path was exercised by the lock screen);
 Metal vs Vulkan timings without Screen Sharing.
+
+## The live demo in browsers
+
+The live page (https://softwarewrighter.github.io/X_eTaL-graphics/),
+built on super.local and published from pages/ by the Pages workflow.
+
+| Date | Browser | OS | What | Result |
+| ---- | ------- | -- | ---- | ------ |
+| 2026-12-01 | Chrome 158 | macOS | the cube (`#cube`) and the triangle by the buttons, on a 2x display (canvas 3384x1574 device pixels), Bgra8UnormSrgb through an sRGB view of the canvas: colors as the native captures; about 115 to 120 fps (the browser paces to the display); no console errors | ok |
+| -- | Safari 26, Firefox, Edge; Chrome on Linux, Windows or Android | -- | -- | not run |
 
 ## Golden images by backend family
 
@@ -117,7 +127,7 @@ Homebrew installs the loader in /opt/homebrew/lib (the LunarG SDK in
 $VULKAN_SDK/lib). So when Vulkan is selected and the loader is in
 neither place dyld looks, xetal-gfx starts itself again, once, with
 that directory added to `DYLD_FALLBACK_LIBRARY_PATH`
-(graphics-native `platform/macos.rs`). Loading the library by its
+(graphics-demo `platform/macos.rs`). Loading the library by its
 full path first does not help: dyld does not match a bare name to an
 already loaded library. Test binaries cannot restart themselves, so
 `scripts/goldens-vulkan.sh` sets the path for them.

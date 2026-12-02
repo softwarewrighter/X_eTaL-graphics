@@ -2,16 +2,13 @@
 //! into a target (color and depth) that is either an offscreen texture
 //! or a window's frame.
 
-use std::fmt;
-use std::str::FromStr;
-
 use graphics_core::Error;
 use graphics_image::{Rgba8, Size};
 use graphics_metrics::FrameCounters;
 
 use crate::Gpu;
 use crate::readback::{Readback, extent};
-use graphics_scenes::{Cube, Triangle};
+use graphics_scenes::{Cube, Scene, SceneParams, Triangle};
 
 /// The color format of offscreen targets (sRGB, as PNGs are).
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
@@ -25,51 +22,6 @@ pub const CLEAR: wgpu::Color = wgpu::Color {
     b: 0.03,
     a: 1.0,
 };
-
-/// A scene the renderer can draw.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Scene {
-    Triangle,
-    Cube,
-}
-
-/// What changes a scene from frame to frame.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct SceneParams {
-    /// The cube's rotation in degrees.
-    pub angle_deg: f32,
-}
-
-impl Scene {
-    pub const ALL: [Scene; 2] = [Scene::Triangle, Scene::Cube];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Scene::Triangle => "triangle",
-            Scene::Cube => "cube",
-        }
-    }
-}
-
-impl fmt::Display for Scene {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.name())
-    }
-}
-
-impl FromStr for Scene {
-    type Err = String;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Scene::ALL
-            .into_iter()
-            .find(|sc| sc.name() == s)
-            .ok_or_else(|| {
-                let names: Vec<&str> = Scene::ALL.iter().map(|sc| sc.name()).collect();
-                format!("unknown scene '{s}' (valid: {})", names.join(", "))
-            })
-    }
-}
 
 /// A depth texture's view for targets of `size`.
 pub fn depth_view(gpu: &Gpu, size: Size) -> wgpu::TextureView {
@@ -91,6 +43,8 @@ pub fn depth_view(gpu: &Gpu, size: Size) -> wgpu::TextureView {
 pub struct Renderer {
     triangle: Triangle,
     cube: Cube,
+    /// The color format the scenes' pipelines render to.
+    format: wgpu::TextureFormat,
 }
 
 impl Renderer {
@@ -98,6 +52,7 @@ impl Renderer {
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
             cube: Cube::new(&gpu.device, format),
+            format,
         }
     }
 
@@ -137,7 +92,11 @@ impl Renderer {
     ) -> Result<(FrameCounters, Option<Rgba8>), Error> {
         let texture = &frame.texture;
         let size = Size::new(texture.width(), texture.height());
-        let view = texture.create_view(&Default::default());
+        // the pipelines' format: the texture's own, or its sRGB view
+        let view = texture.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(self.format),
+            ..Default::default()
+        });
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         let counters = self.encode(gpu, scene, (&view, depth, size), &mut encoder);
         let readback = capture.then(|| Readback::record(gpu, texture, &mut encoder));

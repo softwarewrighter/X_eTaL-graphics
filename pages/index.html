@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X_eTaL graphics, live</title>
+
+<script type="module">
+import init, * as bindings from './graphics-web.js';
+
+const wasm = await init({ module_or_path: './graphics-web_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+<link rel="icon" href="./xetal-logo-violet.png" integrity="sha384-2ambdtu8In8heJqOLiVD3RD9VKNEhVm252VvpRfBRxJkc87MHghxoToNXLwghwjU"/>
+
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #e8eaf0; font: 15px/1.45 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 18px; flex-wrap: wrap; }
+  header img { height: 34px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header .what { color: #a0a4ab; }
+  nav button { font: inherit; margin-right: 6px; padding: 5px 14px; border-radius: 6px; border: 1px solid #56607a; background: #1a1f2e; color: #e8eaf0; cursor: pointer; }
+  nav button.on { background: #e8eaf0; color: #10131c; }
+  main { flex: 1; display: flex; flex-direction: column; padding: 0 18px; min-height: 0; }
+  #view { flex: 1; width: 100%; min-height: 240px; border-radius: 10px; background: #050507; display: block; }
+  #banner, #stat { color: #c3c8d4; font-variant-numeric: tabular-nums; margin: 6px 0; min-height: 1.4em; }
+  #stat { font-family: "JuliaMono", "DejaVu Sans Mono", Menlo, ui-monospace, monospace; font-size: 13px; }
+  #err { color: #ff9a9a; white-space: pre-wrap; margin: 6px 0; }
+  #err:empty { display: none; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 0; padding: 10px 18px 14px; color: #a0a4ab; font-size: 14px; border-top: 1px solid #30333a; margin-top: 8px; }
+  footer a { color: #8fb0ff; }
+  footer .sep { margin: 0 8px; }
+</style>
+<link rel="modulepreload" href="./graphics-web.js" crossorigin="anonymous" integrity="sha384-wA3Lk95ijWrxNDbYDMMPVD0rEna+iIqEAvBKgU6HXEdKyHbdVaDdl1XArv4l2CYT"><link rel="preload" href="./graphics-web_bg.wasm" crossorigin="anonymous" integrity="sha384-McsidNhhx3Qw1TQQL8kA+dTQrqHz/KzmZVDjttSn9zWgbbfMa7hsm1138zR/garc" as="fetch" type="application/wasm"></head>
+<body>
+<header>
+  <img src="xetal-logo-violet.png" alt="X_eTaL: X underlined, a raised e, T, a raised a, L">
+  <h1>X_eTaL graphics, live</h1>
+  <span class="what">the native demos' renderer (Rust, wgpu, WGSL) in your browser through WebGPU</span>
+  <nav>
+    <button id="triangle">Triangle</button><button id="cube">Cube</button>
+  </nav>
+</header>
+<main>
+  <div id="banner"></div>
+  <div id="err"></div>
+  <canvas id="view"></canvas>
+  <div id="stat">starting WebGPU...</div>
+</main>
+<footer>
+  <span>Copyright (c) 2026 Michael A Wright</span><span class="sep">&middot;</span>
+  <span>MIT License</span><span class="sep">&middot;</span>
+  <a href="https://github.com/softwarewrighter/X_eTaL-graphics" target="_blank">Repository</a><span class="sep">&middot;</span>
+  <a href="https://softwarewrighter.github.io/X_eTaL/" target="_blank">X_eTaL live</a><span class="sep">&middot;</span>
+  <a href="https://softwarewrighter.github.io/X_eTaL-extensions/" target="_blank">X_eTaL extensions demos</a><span class="sep">&middot;</span>
+  <span id="build" title="Built on this host, from this commit, at this time"></span>
+</footer>
+<script type="module">
+// the wasm module starts itself (trunk loads it); the buttons pick the
+// scene and keep it in the address (#cube) so a link shows that scene
+const pick = (name) => {
+  for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.id === name);
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  window.wasmBindings && window.wasmBindings.set_scene(name);
+};
+const ready = () => {
+  pick(location.hash === '#cube' ? 'cube' : 'triangle');
+  for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => pick(b.id));
+};
+if (window.wasmBindings) ready(); else window.addEventListener('TrunkApplicationStarted', ready, { once: true });
+</script>
+</body>
+</html>

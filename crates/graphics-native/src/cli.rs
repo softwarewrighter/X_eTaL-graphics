@@ -11,7 +11,17 @@ use crate::version::VERSION;
 
 /// Portable GPU graphics for X_eTaL: Metal, Vulkan, DX12, WebGPU via wgpu.
 #[derive(Debug, Parser)]
-#[command(name = "xetal-gfx", version = VERSION, long_version = VERSION)]
+#[command(
+    name = "xetal-gfx",
+    version = VERSION,
+    long_version = VERSION,
+    long_about = "Portable GPU graphics for X_eTaL: one Rust renderer on wgpu with WGSL \
+                  shaders, drawing on Metal, Vulkan, Direct3D 12, OpenGL or WebGPU. It \
+                  lists the backends a platform offers, describes adapters and their \
+                  capability profiles (G0-G3), renders scenes offscreen to PNG files, \
+                  and shows them in a window with frame timing.",
+    after_long_help = include_str!("cli_help.txt")
+)]
 pub struct Cli {
     /// Backend: auto (the platform's primary), metal, vulkan, dx12, gl,
     /// webgpu. An unavailable backend is an error, never a fallback.

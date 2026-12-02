@@ -3,7 +3,7 @@
 
 use std::collections::VecDeque;
 use std::fmt;
-use std::time::Duration;
+use web_time::Duration;
 
 /// The most recent frame times, oldest dropped past capacity.
 #[derive(Clone, Debug)]

@@ -1,6 +1,6 @@
 //! The run report as JSON (`demo --json-metrics`, schema 1).
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use graphics_metrics::{FrameClock, FrameCounters, RunContext, RunReportJson};
 
