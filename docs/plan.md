@@ -117,10 +117,10 @@ offscreen golden tests and frame timing. No X_eTaL yet.
 | 3  | offscreen-triangle | super.local | done: headless render, readback, PNG golden compare harness |
 | 4  | window-triangle   | super.local | done: winit window, surface, resize, vsync, frame timing |
 | 5  | cube-metrics      | super.local | done (the windowed run moved to step 6): depth, uniforms, rotating cube, frame metrics (p50/p99, draw calls) |
-| 6  | kosmickrisp       | super.local | Vulkan SDK install, wgpu Vulkan on KosmicKrisp, driver identification, Metal vs Vulkan-over-Metal timing, MoltenVK comparison |
-| 7  | linux-vulkan      | Arch        | Vulkan and GL on Linux, Wayland and X11, goldens, packages documented |
-| 8  | windows           | Arch + Windows | cross build, DX12 and Vulkan runs, how-to |
-| 9  | android           | Arch + device | NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
+| 6  | kosmickrisp       | super.local | done (timings with Screen Sharing connected, about 120 fps for all): brew install, wgpu Vulkan on KosmicKrisp, driver identification, Metal vs Vulkan-over-Metal timing, MoltenVK comparison |
+| 7  | linux-vulkan      | Arch        | reserved for the Arch machine (`agentrail unreserve 7` there): Vulkan and GL on Linux, Wayland and X11, goldens, packages documented |
+| 8  | windows           | Arch + Windows | reserved for the Arch machine (`agentrail unreserve 8` there): cross build, DX12 and Vulkan runs, how-to |
+| 9  | android           | Arch + device | reserved for the Arch machine (`agentrail unreserve 9` there): NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
 | 10 | foundations-retro | either      | docs/platforms.md matrix of verified results, README tour, retrospective |
 
 ## Saga 2 -- X_eTaL bridge
