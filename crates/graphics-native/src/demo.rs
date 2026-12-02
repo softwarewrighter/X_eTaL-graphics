@@ -223,7 +223,7 @@ fn banner(options: &DemoOptions, s: &State) -> String {
         options.scene,
         s.gpu.backend(),
         s.gpu.adapter_name(),
-        s.gpu.driver(),
+        driver_or_unreported(s.gpu.driver()),
         if options.vsync { "on" } else { "off" },
         size.width,
         size.height,
@@ -282,6 +282,15 @@ fn with_capture_path<T>(image: Option<T>, path: &mut Option<PathBuf>) -> Option<
     Some((image, path.take()?))
 }
 
+/// Metal's wgpu backend does not name its driver.
+fn driver_or_unreported(driver: String) -> String {
+    if driver.is_empty() {
+        "not reported".into()
+    } else {
+        driver
+    }
+}
+
 fn is_escape(event: &KeyEvent) -> bool {
     event.state == ElementState::Pressed && event.logical_key == Key::Named(NamedKey::Escape)
 }
@@ -289,6 +298,12 @@ fn is_escape(event: &KeyEvent) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unnamed_driver_says_so() {
+        assert_eq!(driver_or_unreported(String::new()), "not reported");
+        assert_eq!(driver_or_unreported("MoltenVK".into()), "MoltenVK");
+    }
 
     #[test]
     fn frames_without_an_image_keep_the_capture_path() {

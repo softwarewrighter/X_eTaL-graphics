@@ -72,3 +72,7 @@ goldens-kk:
 # The offscreen goldens on Vulkan via MoltenVK (macOS; Homebrew's loader)
 goldens-mvk:
     scripts/goldens-vulkan.sh {{mvk_icd}}
+
+# Metal vs Vulkan over Metal timings (macOS, at the machine, no Screen Sharing), e.g. just compare-macos 10
+compare-macos seconds="10":
+    scripts/compare-macos.sh {{seconds}}

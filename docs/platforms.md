@@ -51,6 +51,8 @@ adapter details recorded here.
 | 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp, MoltenVK | offscreen triangle and cube-30 (`just goldens-kk`, `just goldens-mvk`): pass the shared goldens; the renders are byte-identical to Metal's | ok |
 | 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp, MoltenVK | `demo cube` window with the screen locked: the window, the Vulkan surface (960x720 Bgra8UnormSrgb) and `--capture` work, the captured frames look right; but unlike Metal, the Vulkan surface never reports occluded on a locked screen and does not wait for vsync there (about 1700 fps with vsync on), so locked-screen timings are not comparable | ok (window path); timings not recorded |
 | 2026-11-29 | super.local | macos    | metal, vulkan | -- | `demo --capture` had stopped saving since step 5 (the first frame took the path before any image existed); fixed, with a unit test | fixed |
+| 2026-12-01 | super.local | macos    | metal   | --     | `demo cube` (release), unlocked, 960x720 Bgra8UnormSrgb, vsync on, 6 s, `--json-metrics`, `--capture images/demo-cube-metal.png`: 62.8 fps, mean 15.92 ms, p50 16.66 ms, p99 17.62 ms, 1% low 51.7 fps; 1 draw and 128 bytes uploaded per frame; the capture looks right | ok |
+| 2026-12-01 | super.local | macos    | metal, vulkan | KosmicKrisp, MoltenVK | triangle and cube windowed, vsync off, 10 s each, with a Screen Sharing session connected: every run about 120 fps (mean 7.97 to 8.38 ms, p99 17.2 to 17.5 ms), twice the 60 Hz refresh, where Metal alone drew about 440 fps unshared (step 4). The shared session, not the renderer, sets the pace | ok (runs); not a comparison |
 
 ## Golden images by backend family
 

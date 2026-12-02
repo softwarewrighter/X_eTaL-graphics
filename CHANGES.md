@@ -21,6 +21,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-12-01
+
+- 19:17 `platform` windowed runs on super.local, unlocked (Saga 1 step 6, in progress): the Metal cube with vsync on (62.8 fps, p99 17.62 ms) and images/demo-cube-metal.png; `just compare-macos` (scripts/compare-macos.sh) runs triangle and cube with vsync off on Metal, KosmicKrisp and MoltenVK and prints a table from the JSON reports; the demo banner says "not reported" for Metal's unnamed driver (tested). With a Screen Sharing session connected every backend sits at about 120 fps, so the comparison waits for a run without one.
+
 ## 2026-11-29
 
 - 12:19 `platform` Vulkan on Apple Silicon (Saga 1 step 6, kosmickrisp, in progress): Homebrew's vulkan-loader, vulkan-tools, molten-vk and mesa (KosmicKrisp) installed on super.local; wgpu's vulkan-portability feature on macOS; xetal-gfx finds Homebrew's or the SDK's Vulkan loader by itself (restarting once with DYLD_FALLBACK_LIBRARY_PATH, platform/macos.rs, tested); graphics-core `Driver` identifies KosmicKrisp, MoltenVK and llvmpipe from the driver strings (`identified driver:` in `info`, unit-tested over sample strings); the demo's banner and JSON report name the driver; offscreen tests honor XETAL_GFX_BACKEND; `just demo-kk`, `demo-mvk`, `goldens-kk`, `goldens-mvk` select a driver with VK_DRIVER_FILES; triangle and cube on both drivers byte-identical to Metal, so the goldens stay one family; `fix` `demo --capture` had saved nothing since step 5 (the path was taken on the first frame), now with a test. Windowed timings wait for super.local's screen to be unlocked.
