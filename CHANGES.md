@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 19:54 `docs` Saga 1 (foundations) closes for macOS (step 10, foundations-retro): the verified-results matrix in docs/platforms.md (platform, backend, driver, host, GPU; info, offscreen and window per scene); a README tour with real output (backends, info, Vulkan drivers, an unavailable backend, render, the cube demo); the retrospective in docs/plan.md (Metal vs KosmicKrisp, surprises, six questions for X_eTaL-extensions: host-linked windows, the event loop, resource ids, bridge bandwidth, pinning, scene vs graphics); the proposed Saga 2 steps, for review, and how it follows the deferred platforms saga.
 - 19:21 `plan` the deferred platforms saga (Saga 1b): Saga 1 steps 7-9 (Linux, Windows, Android) plus a retro step kept under sagas/platforms/ until it is started on the Arch machine with `just start-saga platforms` (scripts/start-saga.sh: agentrail init plus one add per step file, tried in a scratch repository); in Saga 1 the three steps stay reserved for it, and step 10 now closes Saga 1 for macOS.
 - 19:19 `plan` steps 7-9 (linux-vulkan, windows, android) reserved for the Arch machine, so step 10 runs next on super.local; `agentrail unreserve N` there takes each back.
 - 19:19 `chore` agentrail: step 6 (kosmickrisp) complete.

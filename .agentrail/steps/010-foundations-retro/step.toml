@@ -1,6 +1,6 @@
 number = 10
 slug = "foundations-retro"
-status = "pending"
+status = "in-progress"
 description = "Host: either (super.local). Close the foundations saga as far as super.local ..."
 role = "meta"
 context_files = []

@@ -103,7 +103,7 @@ where it disagrees.
   `graphics-bench`); sw-checklist limits as in `../X_eTaL`. Shaders in
   `shaders/wgsl/`. `just` is the entry point; recipes call `scripts/`.
 
-## Saga 1 -- foundations  [ACTIVE]
+## Saga 1 -- foundations  [DONE for macOS, 2026-12-01]
 
 Goal: a triangle and a rotating cube rendered by the same Rust code on
 macOS (Metal, and Vulkan on KosmicKrisp), Linux (Vulkan), Windows
@@ -121,7 +121,87 @@ offscreen golden tests and frame timing. No X_eTaL yet.
 | 7  | linux-vulkan      | Arch        | moved to the deferred platforms saga (reserved here): Vulkan and GL on Linux, Wayland and X11, goldens, packages documented |
 | 8  | windows           | Arch + Windows | moved to the deferred platforms saga (reserved here): cross build, DX12 and Vulkan runs, how-to |
 | 9  | android           | Arch + device | moved to the deferred platforms saga (reserved here): NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
-| 10 | foundations-retro | either      | docs/platforms.md matrix of verified results, README tour, retrospective; closes Saga 1 for macOS |
+| 10 | foundations-retro | either      | done: docs/platforms.md verified-results matrix, README tour with real output, this retrospective, the Saga 2 steps below |
+
+### Saga 1 retrospective
+
+What worked:
+
+- One wgpu code base drew the same pixels on three drivers: the
+  triangle and the cube rendered offscreen on Metal, on Vulkan through
+  KosmicKrisp and on Vulkan through MoltenVK are byte-identical, so one
+  golden per scene serves the whole macOS family (P7 held without
+  overrides).
+- Errors as values and no fallback (P5): asking for a backend the
+  platform lacks, or one with no adapter, says so with an exit code;
+  reg-rs pins those messages.
+- Profiles from features and limits (P10) separated the drivers
+  without naming them: Metal earns G3 (wgpu exposes ray queries and
+  mesh shaders there), KosmicKrisp and MoltenVK G2, llvmpipe G1.
+- `--capture` (the presented frame saved as a PNG) made windows
+  checkable from another room, and the README's pictures come from it.
+
+Metal vs KosmicKrisp:
+
+- Homebrew's `mesa` ships KosmicKrisp (macOS 26 and later); no LunarG
+  SDK was needed. wgpu needs its `vulkan-portability` feature to see
+  either Vulkan-over-Metal driver, and xetal-gfx has to find the
+  Vulkan loader itself (dyld does not search /opt/homebrew/lib for a
+  bare library name; xetal-gfx restarts once with the path set).
+- Both Vulkan drivers report the adapter as "Apple M1 Ultra": only the
+  driver strings tell them apart (graphics-core `Driver`).
+- Timings: with a Screen Sharing session connected every backend sat at
+  about 120 fps, so the first comparison says that all three keep up,
+  not which is faster. A renderer comparison needs an unshared run
+  (`just compare-macos`) or GPU timestamp queries.
+
+Surprises:
+
+- A locked screen: Metal's surface reports occluded on every frame
+  (the demo pauses and says so), while the Vulkan drivers keep drawing
+  and stop honoring vsync (about 1,700 fps with vsync on).
+- `demo --capture` silently saved nothing for a step after a refactor
+  (the path was taken on the first frame); found only by running it on
+  a new backend. Now unit-tested.
+- Screen Sharing cannot be turned on over ssh on macOS 27 (it needs the
+  System Settings switch at the machine), and `screencapture` needs a
+  Screen Recording grant; in-app capture avoided both.
+- agentrail keeps one saga active, so platform steps that need another
+  machine moved to their own saga (Saga 1b) with a lane prefix.
+
+What Saga 2 needs from X_eTaL-extensions (read at ecf574e: abi-v1.md,
+bridge.md, ffi-macro.md, xetal-x's ext.rs, xetal-ext-ui), as questions
+to settle in `docs/xetal-asks.md` before building:
+
+1. Windows: xetal-x opens windows only for extensions compiled into it
+   (`HOST_LINKED`: canvas and scene), because a window must live on the
+   main thread. A wgpu `graphics` package built in this repository
+   cannot be host-linked without changing xetal-x. Will
+   X_eTaL-extensions accept a host-linked extension from another
+   repository (a crate dependency behind a feature, or a registration
+   hook), or should this repository build its own host binary from
+   `xetal-ext-bridge` and `xetal-ext-ui`, as xetal-x does?
+2. The event loop: xetal-ext-ui owns the one winit event loop
+   (`serve` on the main thread, `on_main` for jobs). Can a wgpu
+   surface be created inside an `on_main` job and driven at the
+   display's rate (continuous redraw, vsync), or does the UI host
+   assume event-paced drawing (canvas waits at most a frame)?
+3. Resource ids: ABI V1 has no handles (tag 7 is reserved and
+   rejected); audio uses Int ids by convention. P8's ids checked for
+   kind and generation would be Ints encoding both. Is that the
+   intended pattern, or is a handle tag planned?
+4. Bandwidth: the `ext:` text channel moves about 2.6 million Floats a
+   second (bridge.md), so 10,000 instances of 4 Floats each would cost
+   about 15 ms a frame in transfer alone. The typed path
+   (`xetal-ext-values`, about 80 times faster) needs E1 (a native hook
+   in X_eTaL, plan Saga 23) or a host that runs the evaluator itself.
+   Which does Saga 3 (instancing) plan on, and when is E1 expected?
+5. Pinning: what EXTENSIONS_COMMIT should pair with which
+   XETAL_COMMIT (extensions pins X_eTaL bcdd353 today), and does
+   E14's notice of evaluator type changes apply to a graphics host?
+6. scene and canvas draw on the CPU (softbuffer, M7: wgpu "waits until
+   a scene outgrows the CPU"). Should `graphics` be that wgpu path
+   for scene, a separate package, or eventually replace it?
 
 ## Saga 1b -- platforms  [DEFERRED]
 
@@ -139,13 +219,31 @@ platforms` loads it. In Saga 1 the three steps stay reserved for it.
 | 3  | android           | Arch + device | Saga 1 step 9: NDK build, android-activity, Vulkan triangle and cube, surface lifecycle |
 | 4  | platforms-retro   | Arch        | the verified-results matrix for Linux, Windows and Android; README platform notes; gate on Arch; retrospective |
 
-## Saga 2 -- X_eTaL bridge
+## Saga 2 -- X_eTaL bridge  [PROPOSED: for review]
 
 Goal: an X_eTaL program draws the triangle and the cube. Pin X_eTaL
-and X_eTaL-extensions; the `graphics` extension (ABI V1 cdylib +
-`Graphics.xtl` facade) with the P8 operations; resource id validation;
-demos `01-triangle` and `02-transformations` written in X_eTaL;
-`docs/xetal-asks.md`.
+and X_eTaL-extensions; the `graphics` extension (ABI V1 + `Graphics.xtl`
+facade written with `Ffi.xtlm`) with the P8 operations; resource id
+validation; demos `01-triangle` and `02-transformations` written in
+X_eTaL; `docs/xetal-asks.md`.
+
+Ordering: agentrail keeps one active saga. The deferred platforms
+saga (Saga 1b) runs on the Arch machine first; Saga 2 starts when it
+is archived (or on super.local in a lane of its own, archived before
+the two merge). Saga 2 does not need Linux, Windows or Android results.
+
+| #  | Step slug        | Host        | Delivers |
+| -- | ---------------- | ----------- | -------- |
+| 1  | pin-and-asks     | super.local | XETAL_COMMIT and EXTENSIONS_COMMIT files and a check that builds against them; docs/xetal-asks.md with the six questions above, answered or filed upstream; the host decision (question 1) recorded as a P-decision |
+| 2  | resource-ids     | either      | graphics-core ids: kind and generation packed in an Int, validated on every use (stale, wrong kind, unknown); a registry with release; unit tests, no GPU |
+| 3  | graphics-ops     | super.local | the P8 operations as a Rust API over graphics-wgpu (open, capabilities, mesh_create, camera_update, scene_render, metrics, release) for the triangle and cube, headless tests through goldens |
+| 4  | extension-abi    | super.local | the `graphics` package: extension.toml, ABI V1 descriptor through xetal-ext-sdk, every function's X_eTaL signature, errors as ABI errors (never panics), validated by xetal-ext-loader in a test |
+| 5  | facade           | super.local | `Graphics.xtl` by `Ffi.xtlm` lines; `xetal type` of the facade pinned by reg-rs; the facade's doc comments |
+| 6  | host-window      | super.local | windows from X_eTaL, by the route question 1 settled (host-linked in xetal-x, or this repository's own host on xetal-ext-ui); the event loop and redraw pacing (question 2) |
+| 7  | demo-triangle    | super.local | `demos/01-triangle.xtl`: an X_eTaL program draws the triangle in a window and offscreen; offscreen output matches the golden; reg-rs runs it headless |
+| 8  | demo-transforms  | super.local | `demos/02-transformations.xtl`: the cube's angle computed in X_eTaL each frame, sent as a camera update; frame metrics read back into X_eTaL |
+| 9  | bridge-cost      | super.local | the cost of a frame's calls over the bridge measured (calls a second, Floats a second, at 1 and 10,000 instances), recorded as input to Saga 3 and to E1 |
+| 10 | bridge-retro     | either      | README section, docs, retrospective, Saga 3 step list for review |
 
 ## Saga 3 -- array instancing and the benchmark lab
 

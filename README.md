@@ -42,6 +42,83 @@ just gate                       # everything: fmt, clippy, tests, goldens, other
 alone lists them.) What has been run where, platform by platform:
 [docs/platforms.md](docs/platforms.md).
 
+## A tour
+
+Real output on an M1 Ultra Mac Studio (macOS 27.2.1), debug build
+unless the command says release.
+
+The backends this platform offers, and the one `auto` selects:
+
+```
+$ xetal-gfx backends
+macos: metal (primary, selected), vulkan
+```
+
+The selected backend's adapter, its driver, and the profile its
+features and limits earn:
+
+```
+$ xetal-gfx info
+platform: macos
+backend: metal (requested auto)
+adapter 0: Apple M1 Ultra
+  backend: metal
+  device type: integrated
+  driver: (not reported)
+  ...
+  profile: G3 (backend-specific experiments)
+```
+
+On macOS, Vulkan runs over Metal; `info` says which driver each
+adapter runs on (Homebrew's `mesa` and `molten-vk` installed):
+
+```
+$ xetal-gfx --backend vulkan info | grep -E '^adapter|identified|profile'
+adapter 0: Apple M1 Ultra
+  identified driver: KosmicKrisp (Mesa's Vulkan over Metal)
+  profile: G2 (advanced desktop)
+adapter 1: llvmpipe (LLVM 23.1.6, 128 bits)
+  identified driver: llvmpipe (Mesa's CPU rasterizer, no GPU)
+  profile: G1 (portable modern)
+adapter 2: Apple M1 Ultra
+  identified driver: MoltenVK (Khronos' Vulkan portability layer over Metal)
+  profile: G2 (advanced desktop)
+```
+
+A backend the platform does not offer is an error, never a fallback
+(exit code 2):
+
+```
+$ xetal-gfx --backend dx12 info
+xetal-gfx: backend 'dx12' is not available on macos (available: metal, vulkan)
+```
+
+A scene rendered without a window:
+
+```
+$ xetal-gfx render cube --angle 60 --out work/cube.png
+wrote work/cube.png (cube, 512x512, metal)
+```
+
+The cube in a window, one line of timing a second and a summary
+(release build, 960x720, vsync on, 60 Hz display; this run had a
+Screen Sharing session connected, which paces frames irregularly, so
+the mean is not the display's 16.7 ms):
+
+<p align="center">
+  <img src="images/demo-cube-metal.png" alt="The cube demo on Metal: a cube lit from above, its top face green, its left face teal and its right face blue, on a dark background" width="480">
+</p>
+
+```
+$ xetal-gfx demo cube --seconds 6 --capture work/cube.png
+cube on metal (Apple M1 Ultra, driver not reported), vsync on, 960x720 Bgra8UnormSrgb; Escape or close the window to quit
+captured work/cube.png (960x720, the presented frame)
+summary: 72.9 fps | mean 13.72 ms | p50 16.53 ms | p99 19.25 ms | 1% low 41.8 fps | 267 frames | 1.0 draws/frame | 128 B/frame uploaded
+```
+
+What has been verified on which platform, backend and driver:
+[docs/platforms.md](docs/platforms.md#verified-results-matrix).
+
 ## What this is
 
 **X_eTaL computes the scene; Rust and the GPU draw it.** An army of

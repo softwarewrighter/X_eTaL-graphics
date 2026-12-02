@@ -54,6 +54,31 @@ adapter details recorded here.
 | 2026-12-01 | super.local | macos    | metal   | --     | `demo cube` (release), unlocked, 960x720 Bgra8UnormSrgb, vsync on, 6 s, `--json-metrics`, `--capture images/demo-cube-metal.png`: 62.8 fps, mean 15.92 ms, p50 16.66 ms, p99 17.62 ms, 1% low 51.7 fps; 1 draw and 128 bytes uploaded per frame; the capture looks right | ok |
 | 2026-12-01 | super.local | macos    | metal, vulkan | KosmicKrisp, MoltenVK | triangle and cube windowed, vsync off, 10 s each, with a Screen Sharing session connected: every run about 120 fps (mean 7.97 to 8.38 ms, p99 17.2 to 17.5 ms), twice the 60 Hz refresh, where Metal alone drew about 440 fps unshared (step 4). The shared session, not the renderer, sets the pace; accepted as the step 6 record (see Metal vs Vulkan over Metal below) | ok (runs) |
 
+## Verified results matrix
+
+Each cell: verified (with the date), failed, or not run. "Offscreen"
+is the scene rendered without a window and compared with its golden;
+"window" is the demo in a window, vsync on and off. Details and
+numbers are in the table above. Linux, Windows and Android are the
+deferred platforms saga (sagas/platforms), run on the Arch machine.
+
+| Platform | Backend | Driver | Host | GPU | info | Offscreen triangle | Offscreen cube | Window triangle | Window cube |
+| -------- | ------- | ------ | ---- | --- | ---- | ------------------ | -------------- | --------------- | ----------- |
+| macos | metal | (not reported) | super.local | Apple M1 Ultra | verified 2026-11-28 | verified 2026-11-28 | verified 2026-11-28 | verified 2026-11-28 | verified 2026-12-01 |
+| macos | vulkan | KosmicKrisp (Mesa 26.3.1) | super.local | Apple M1 Ultra | verified 2026-11-29 | verified 2026-11-29 | verified 2026-11-29 | verified 2026-12-01 | verified 2026-12-01 |
+| macos | vulkan | MoltenVK 1.4.2 | super.local | Apple M1 Ultra | verified 2026-11-29 | verified 2026-11-29 | verified 2026-11-29 | verified 2026-12-01 | verified 2026-12-01 |
+| macos | vulkan | llvmpipe (Mesa 26.3.1) | super.local | CPU | verified 2026-11-29 (listed) | not run | not run | not run | not run |
+| linux | vulkan | | Arch machine | | not run | not run | not run | not run | not run |
+| linux | gl | | Arch machine | | not run | not run | not run | not run | not run |
+| windows | dx12 | | Windows machine | | not run | not run | not run | not run | not run |
+| windows | vulkan | | Windows machine | | not run | not run | not run | not run | not run |
+| android | vulkan | | Android device | | not run | not run | not run | not run | not run |
+| web | webgpu | | | | not run (Saga 4) | not run | not run | not run | not run |
+
+Not verified anywhere yet: resize, minimize and Escape by hand on
+macOS (the hidden-window path was exercised by the lock screen);
+Metal vs Vulkan timings without Screen Sharing.
+
 ## Golden images by backend family
 
 One shared golden per scene (`tests/golden/NAME.png`), blessed on
