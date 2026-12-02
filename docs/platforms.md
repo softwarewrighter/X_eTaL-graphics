@@ -52,7 +52,7 @@ adapter details recorded here.
 | 2026-11-29 | super.local | macos    | vulkan  | KosmicKrisp, MoltenVK | `demo cube` window with the screen locked: the window, the Vulkan surface (960x720 Bgra8UnormSrgb) and `--capture` work, the captured frames look right; but unlike Metal, the Vulkan surface never reports occluded on a locked screen and does not wait for vsync there (about 1700 fps with vsync on), so locked-screen timings are not comparable | ok (window path); timings not recorded |
 | 2026-11-29 | super.local | macos    | metal, vulkan | -- | `demo --capture` had stopped saving since step 5 (the first frame took the path before any image existed); fixed, with a unit test | fixed |
 | 2026-12-01 | super.local | macos    | metal   | --     | `demo cube` (release), unlocked, 960x720 Bgra8UnormSrgb, vsync on, 6 s, `--json-metrics`, `--capture images/demo-cube-metal.png`: 62.8 fps, mean 15.92 ms, p50 16.66 ms, p99 17.62 ms, 1% low 51.7 fps; 1 draw and 128 bytes uploaded per frame; the capture looks right | ok |
-| 2026-12-01 | super.local | macos    | metal, vulkan | KosmicKrisp, MoltenVK | triangle and cube windowed, vsync off, 10 s each, with a Screen Sharing session connected: every run about 120 fps (mean 7.97 to 8.38 ms, p99 17.2 to 17.5 ms), twice the 60 Hz refresh, where Metal alone drew about 440 fps unshared (step 4). The shared session, not the renderer, sets the pace | ok (runs); not a comparison |
+| 2026-12-01 | super.local | macos    | metal, vulkan | KosmicKrisp, MoltenVK | triangle and cube windowed, vsync off, 10 s each, with a Screen Sharing session connected: every run about 120 fps (mean 7.97 to 8.38 ms, p99 17.2 to 17.5 ms), twice the 60 Hz refresh, where Metal alone drew about 440 fps unshared (step 4). The shared session, not the renderer, sets the pace; accepted as the step 6 record (see Metal vs Vulkan over Metal below) | ok (runs) |
 
 ## Golden images by backend family
 
@@ -103,3 +103,26 @@ load: `just demo-kk NAME` and `just goldens-kk` use KosmicKrisp's
 (/opt/homebrew/etc/vulkan/icd.d/MoltenVK_icd.json). `xetal-gfx info`
 and the demo's banner and JSON report name the driver: both report
 the same adapter name, Apple M1 Ultra.
+
+## Metal vs Vulkan over Metal
+
+A first comparison on super.local (M1 Ultra, macOS 27.2.1), 2026-12-01:
+release build, windows of 960x720 Bgra8UnormSrgb, vsync off, 10 s per
+run, one run each, with a Screen Sharing session connected.
+
+| Scene | Backend | Driver | fps | mean ms | p50 ms | p99 ms | 1% low fps | Frames |
+| ----- | ------- | ------ | --- | ------- | ------ | ------ | ---------- | ------ |
+| triangle | metal  | (not reported) | 125.5 | 7.97 | 0.30 | 17.25 | 57.6 | 1241 |
+| triangle | vulkan | KosmicKrisp    | 119.4 | 8.37 | 3.79 | 17.46 | 42.8 | 1193 |
+| triangle | vulkan | MoltenVK       | 119.5 | 8.37 | 8.87 | 17.22 | 47.4 | 1193 |
+| cube     | metal  | (not reported) | 119.9 | 8.34 | 7.15 | 17.29 | 50.3 | 1185 |
+| cube     | vulkan | KosmicKrisp    | 119.4 | 8.38 | 10.24 | 17.41 | 47.5 | 1192 |
+| cube     | vulkan | MoltenVK       | 119.6 | 8.36 | 6.18 | 17.39 | 47.8 | 1195 |
+
+Caveats: the shared screen paces presentation at about twice the 60
+Hz refresh for every backend, so these numbers say that all three
+keep up with it, not which renderer is faster (unshared, Metal alone
+drew about 440 fps in step 4). One run each; the medians vary with
+how frames line up against that pacing. The renderers' own cost
+needs a run without Screen Sharing (`just compare-macos`, at the
+machine) or GPU timestamp queries, both left for later.

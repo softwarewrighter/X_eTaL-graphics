@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 19:18 `docs` step 6 closes: the first Metal vs Vulkan over Metal table (KosmicKrisp, MoltenVK) in docs/platforms.md, taken with Screen Sharing connected (about 120 fps for every backend), with its caveats.
 - 19:17 `platform` windowed runs on super.local, unlocked (Saga 1 step 6, in progress): the Metal cube with vsync on (62.8 fps, p99 17.62 ms) and images/demo-cube-metal.png; `just compare-macos` (scripts/compare-macos.sh) runs triangle and cube with vsync off on Metal, KosmicKrisp and MoltenVK and prints a table from the JSON reports; the demo banner says "not reported" for Metal's unnamed driver (tested). With a Screen Sharing session connected every backend sits at about 120 fps, so the comparison waits for a run without one.
 
 ## 2026-11-29
