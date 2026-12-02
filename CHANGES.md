@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 23:21 `chore` agentrail: Saga 2b step 1 (first-person-camera) complete.
 - 23:21 `build` Cargo.lock: graphics-math is now a dependency of graphics-wgpu and graphics-demo (left out of the walk commit).
 - 23:21 `feat` walk through a level in first person (Saga 2b step 1): a first-person camera in graphics-math (yaw, pitch clamped at 89 degrees, walking on the ground plane, diagonals no faster; unit tested); a new `walk` scene, a level of blocks (floor, a ring of pillars, a brick wall with a gap, crates) built as one mesh and drawn by the cube's shader through a shared lit-mesh drawer; `xetal-gfx demo walk`: WASD or arrows, Space and Shift, mouse look with the cursor grabbed (click), Escape releases then quits, movement per second (tested); golden walk.png, checked on Metal, KosmicKrisp and MoltenVK (goldens-kk and goldens-mvk now include it); help, CLI goldens, README and docs/platforms.md; the Saga 2b saga (sagas/basics) started, the Arch platforms saga archived before it.
 - 23:15 `docs` the platforms saga (1b) closes on super.local (the user's choice): the Android step reserved as deferred, Windows runs deferred; the verified-results matrix marks them so; the goldens table records Linux (NVIDIA, lavapipe) passing against the Metal goldens; README notes the Windows cross-build; docs/plan.md has the Saga 1b retrospective and the new ordering.
