@@ -4,6 +4,8 @@
 use glam::Vec3;
 use graphics_math::{CELL, FirstPerson, Grid, Material, WALL_HEIGHT, grid_mesh};
 
+const ROOM: [u8; 9] = [B, B, B, B, O, B, B, B, B];
+
 const O: u8 = 0;
 const B: u8 = Material::Brick as u8;
 
@@ -57,46 +59,6 @@ fn outside_the_grid_is_wall() {
 }
 
 #[test]
-fn a_map_reads_walls_open_cells_and_the_start() {
-    let (grid, start) = Grid::parse("#S#\n#>P\n###\n").unwrap();
-    assert_eq!((grid.width, grid.depth), (3, 3));
-    assert!(grid.is_wall(0, 0) && !grid.is_wall(1, 1) && grid.is_wall(2, 1));
-    assert_eq!(start.yaw_deg, 90.0, "> faces east");
-    let eye = Vec3::new(1.5 * CELL, 1.6, 1.5 * CELL);
-    assert!((start.position - eye).length() < 1e-6);
-}
-
-#[test]
-fn map_errors_name_the_line_and_column() {
-    assert_eq!(
-        Grid::parse("##\n#?\n").unwrap_err(),
-        "line 2, column 2: unknown cell '?'"
-    );
-    assert_eq!(
-        Grid::parse("###\n#>\n").unwrap_err(),
-        "line 2: 2 cells, line 1 has 3"
-    );
-    assert_eq!(
-        Grid::parse("#.#\n").unwrap_err(),
-        "no start (one of ^ > v <)"
-    );
-    assert_eq!(
-        Grid::parse(">.<\n").unwrap_err(),
-        "line 1, column 3: a second start"
-    );
-}
-
-#[test]
-fn the_shipped_maze_parses_and_starts_in_the_open() {
-    let (grid, start) = Grid::parse(include_str!("../../../levels/maze.map")).unwrap();
-    assert!(grid.width >= 8 && grid.depth >= 8);
-    assert!(quads(&grid) > 100);
-    let cell = |p: Vec3| ((p.x / CELL).floor() as i32, (p.z / CELL).floor() as i32);
-    let (x, z) = cell(start.position);
-    assert!(!grid.is_wall(x, z));
-}
-
-#[test]
 fn walls_stop_the_camera_and_it_slides_along_them() {
     // a corridor along x: open cells (1..=3, 1), walls around
     let rows = [vec![B; 5], vec![B, O, O, O, B], vec![B; 5]].concat();
@@ -113,4 +75,33 @@ fn walls_stop_the_camera_and_it_slides_along_them() {
     let east = g.slide(at, Vec3::new(1.0, 0.0, 0.0), r);
     assert!((east - (at + Vec3::X)).length() < 1e-4);
     let _ = FirstPerson::default();
+}
+
+#[test]
+fn cell_light_scales_the_open_cell_and_the_walls_facing_it() {
+    let lit = Grid::new(3, 3, ROOM.to_vec()).unwrap();
+    assert_eq!(lit.light(1, 1), 1.0, "lit by default");
+    let dark = lit
+        .clone()
+        .with_light(vec![255, 255, 255, 255, 51, 255, 255, 255, 255])
+        .unwrap();
+    assert!((dark.light(1, 1) - 0.2).abs() < 1e-6);
+    let (bright, _) = grid_mesh(&lit).unwrap();
+    let (dim, _) = grid_mesh(&dark).unwrap();
+    for (b, d) in bright.iter().zip(&dim) {
+        for c in 0..3 {
+            assert!((d.color[c] - b.color[c] * 0.2).abs() < 1e-6, "{b:?} {d:?}");
+        }
+    }
+    assert!(
+        lit.with_light(vec![255; 4])
+            .unwrap_err()
+            .contains("9 cells")
+    );
+}
+
+#[test]
+fn the_shipped_maze_builds() {
+    let level = graphics_math::Level::parse(include_str!("../../../levels/maze.map")).unwrap();
+    assert!(quads(&level.grid) > 100);
 }

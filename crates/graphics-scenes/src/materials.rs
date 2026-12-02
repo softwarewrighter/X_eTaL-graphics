@@ -1,8 +1,8 @@
-//! The surfaces' textures: one 2D array texture, a layer per pattern
-//! (graphics-image's `Pattern::ALL`, in `Material` order), every mip
-//! level uploaded, and a sampler for each `Filter`.
+//! Texture arrays with their samplers: the surfaces' materials (a layer
+//! per graphics-image `Pattern`, in `Material` order) or the sprites'
+//! art; every mip level uploaded, and a sampler for each `Filter`.
 
-use graphics_image::{Pattern, mip_chain};
+use graphics_image::{Pattern, Rgba8, mip_chain};
 
 use crate::Filter;
 
@@ -18,22 +18,32 @@ pub struct Materials {
 impl Materials {
     /// Make every pattern and upload it with its mipmaps.
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Self {
-        let levels = mip_chain(&Pattern::Plain.image(TEXTURE_SIDE)).len() as u32;
+        let layers = Pattern::ALL.map(|p| p.image(TEXTURE_SIDE));
+        Materials::from_layers((device, queue), "materials", &layers)
+    }
+
+    /// An array of `layers` (square, the same size), with mipmaps.
+    pub fn from_layers(
+        (device, queue): (&wgpu::Device, &wgpu::Queue),
+        label: &str,
+        layers: &[Rgba8],
+    ) -> Self {
+        let side = layers.first().map_or(1, |l| l.size.width);
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("materials"),
+            label: Some(label),
             size: wgpu::Extent3d {
-                width: TEXTURE_SIDE,
-                height: TEXTURE_SIDE,
-                depth_or_array_layers: Pattern::ALL.len() as u32,
+                width: side,
+                height: side,
+                depth_or_array_layers: layers.len().max(1) as u32,
             },
-            mip_level_count: levels,
+            mip_level_count: side.ilog2() + 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::Rgba8UnormSrgb,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
         });
-        upload(queue, &texture);
+        upload(queue, &texture, layers);
         let view = texture.create_view(&wgpu::TextureViewDescriptor {
             dimension: Some(wgpu::TextureViewDimension::D2Array),
             ..Default::default()
@@ -79,10 +89,10 @@ impl Materials {
     }
 }
 
-/// Every pattern, every mip level, into its layer of `texture`.
-fn upload(queue: &wgpu::Queue, texture: &wgpu::Texture) {
-    for (layer, pattern) in Pattern::ALL.into_iter().enumerate() {
-        for (level, image) in mip_chain(&pattern.image(TEXTURE_SIDE)).iter().enumerate() {
+/// Every layer, every mip level, into `texture`.
+fn upload(queue: &wgpu::Queue, texture: &wgpu::Texture, layers: &[Rgba8]) {
+    for (layer, base) in layers.iter().enumerate() {
+        for (level, image) in mip_chain(base).iter().enumerate() {
             let (width, height) = (image.size.width, image.size.height);
             queue.write_texture(
                 wgpu::TexelCopyTextureInfo {

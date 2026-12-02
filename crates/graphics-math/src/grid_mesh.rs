@@ -30,14 +30,12 @@ pub fn grid_mesh(grid: &Grid) -> Result<(Vec<Vertex>, Vec<u16>), String> {
                 ));
             }
             let code = grid.code(x, z);
+            let lit = |c: [f32; 3], light: f32| c.map(|v| v * light);
             if code == 0 {
-                push_face(
-                    &mut mesh,
-                    (at(0.0), flat),
-                    Vec3::Y,
-                    (FLOOR, Material::Tiles as u32, uv),
-                );
-                let ceiling = (CEILING, Material::Stone as u32, uv);
+                let light = grid.light(x, z);
+                let floor = (lit(FLOOR, light), Material::Tiles as u32, uv);
+                push_face(&mut mesh, (at(0.0), flat), Vec3::Y, floor);
+                let ceiling = (lit(CEILING, light), Material::Stone as u32, uv);
                 push_face(&mut mesh, (at(WALL_HEIGHT), flat), Vec3::NEG_Y, ceiling);
                 continue;
             }
@@ -50,7 +48,8 @@ pub fn grid_mesh(grid: &Grid) -> Result<(Vec<Vertex>, Vec<u16>), String> {
                 let inside = (0..grid.width as i32).contains(&(x + dx))
                     && (0..grid.depth as i32).contains(&(z + dz));
                 if inside && !grid.is_wall(x + dx, z + dz) {
-                    let surface = (WALL, u32::from(code), uv);
+                    let light = grid.light(x + dx, z + dz);
+                    let surface = (lit(WALL, light), u32::from(code), uv);
                     push_face(&mut mesh, (at(WALL_HEIGHT / 2.0), block), normal, surface);
                 }
             }

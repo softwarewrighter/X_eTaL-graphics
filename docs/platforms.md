@@ -100,12 +100,14 @@ The cube and triangle goldens did not change with textures: untextured
 surfaces sample the plain white layer, which leaves their color as it
 was.
 
-The maze scene (step 3): goldens `maze-start.png` and `maze-room.png`.
+The maze scene (steps 3 and 4): goldens `maze-start.png`,
+`maze-room.png` (the dark stone room) and `maze-sprites.png` (a lamp
+in the fog), reblessed for fog and sprites on 2026-12-01.
 
-| Backend | Driver | Offscreen goldens (maze-start, maze-room) | Window |
-| ------- | ------ | ----------------------------------------- | ------ |
-| metal | (not reported) | verified (blessed here) | verified (3 s run, captured) |
-| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified (3 s run, captured) |
+| Backend | Driver | Offscreen goldens (maze-start, maze-room, maze-sprites) | Window |
+| ------- | ------ | ------------------------------------------------------- | ------ |
+| metal | (not reported) | verified (blessed here) | verified with sprites and fog (3 s run, captured, 2 draws a frame) |
+| vulkan | KosmicKrisp (Mesa 26.3.1) | verified | verified with sprites and fog (3 s run) |
 | vulkan | MoltenVK 1.4.2 | verified | not run |
 
 Wall collision is unit tested (graphics-math), not tried by hand.

@@ -156,20 +156,24 @@ $ xetal-gfx render walk --filter nearest --out work/walk.png
 
 The maze scene is a level built from a grid, as the early first-person
 games built theirs: a map text (`levels/maze.map`, an original maze)
-with one character a cell (`.` open, `#` brick, `S` stone, `P`
-planks, `T` tiles) and one start facing north, east, south or west
-(`^ > v <`). Each cell is 2 meters, walls 2.5 meters high; only the
-wall faces that face an open cell are built, into one mesh. Walls stop
-you and let you slide along them.
+with one character a cell: `.` open, `,` open and dark, `#` brick, `S`
+stone, `P` planks, `T` tiles, `l` a lamp, `b` a barrel, `p` a plant,
+and one start facing north, east, south or west (`^ > v <`). Each cell
+is 2 meters, walls 2.5 meters high; only the wall faces that face an
+open cell are built, into one mesh. Walls stop you and let you slide
+along them. Fog fades distant walls into the dark, and the sprites
+(original pictures drawn in code) stand upright and turn to face you,
+as in the early games, all of them in one instanced draw.
 
 <p align="center">
-  <img src="images/demo-maze-metal.png" alt="The maze demo on Metal: a brick corridor with a tiled floor and a dark stone ceiling, ending in a brick wall" width="480">
+  <img src="images/demo-maze-metal.png" alt="The maze demo on Metal: a brick corridor with a tiled floor and a dark stone ceiling fading into fog, a lamp standing in the distance" width="480">
 </p>
 
 ```
 $ xetal-gfx demo maze --seconds 3 --capture work/maze.png
 maze on metal (Apple M1 Ultra, driver not reported), vsync on, 960x720 Bgra8UnormSrgb; WASD or arrows move, Space and Shift rise and sink, the mouse looks; click to grab the cursor, Escape releases it, Escape again quits
 captured work/maze.png (960x720, the presented frame)
+summary: 58.9 fps | mean 16.99 ms | p50 16.61 ms | p99 20.83 ms | 1% low 2.8 fps | 170 frames | 2.0 draws/frame | 384 B/frame uploaded
 ```
 
 What has been verified on which platform, backend and driver:

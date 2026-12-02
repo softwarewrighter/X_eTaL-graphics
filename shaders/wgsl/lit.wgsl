@@ -2,11 +2,16 @@
 // uniform model-view-projection, textured from a layer of the materials
 // array (layer 0 is white: the color alone), shaded by Lambert's law
 // (diffuse light proportional to the cosine between the surface normal
-// and the light direction) plus a little ambient light.
+// and the light direction) plus a little ambient light, then faded
+// into fog with distance from the eye (fog.w is the density; 0 is none).
 
 struct Camera {
     mvp: mat4x4<f32>,
     model: mat4x4<f32>,
+    eye: vec4<f32>,
+    fog: vec4<f32>,
+    right: vec4<f32>,
+    up: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -27,6 +32,7 @@ struct VertexOut {
     @location(1) color: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(3) @interpolate(flat) layer: u32,
+    @location(4) world: vec3<f32>,
 };
 
 @vertex
@@ -37,6 +43,7 @@ fn vs_main(v: VertexIn) -> VertexOut {
     out.color = v.color;
     out.uv = v.uv;
     out.layer = v.layer;
+    out.world = (camera.model * vec4<f32>(v.position, 1.0)).xyz;
     return out;
 }
 
@@ -47,5 +54,7 @@ const AMBIENT: f32 = 0.15;
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     let texel = textureSample(materials, materials_sampler, v.uv, v.layer).rgb;
     let diffuse = max(dot(normalize(v.normal), normalize(LIGHT)), 0.0);
-    return vec4<f32>(v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse), 1.0);
+    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse);
+    let clear = exp(-camera.fog.w * distance(v.world, camera.eye.xyz));
+    return vec4<f32>(mix(camera.fog.rgb, lit, clear), 1.0);
 }

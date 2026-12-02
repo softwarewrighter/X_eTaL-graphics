@@ -35,13 +35,19 @@ pub fn mvp(degrees: f32, aspect: f32) -> Mat4 {
     perspective(FOV_Y, aspect, NEAR, FAR) * view * cube_model(degrees)
 }
 
-/// What the cube shader reads: the full transform, and the model
-/// rotation for turning normals into world space.
+/// What the lit-mesh and sprite shaders read: the full transform, the
+/// model rotation (for normals), the eye (w 1), fog (color, density in
+/// w; 0 is none), and the camera's right and up (sprites face along
+/// them).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
 pub struct CameraUniforms {
     pub mvp: [[f32; 4]; 4],
     pub model: [[f32; 4]; 4],
+    pub eye: [f32; 4],
+    pub fog: [f32; 4],
+    pub right: [f32; 4],
+    pub up: [f32; 4],
 }
 
 impl CameraUniforms {
@@ -49,6 +55,19 @@ impl CameraUniforms {
         CameraUniforms {
             mvp: mvp(degrees, aspect).to_cols_array_2d(),
             model: cube_model(degrees).to_cols_array_2d(),
+            eye: EYE.extend(1.0).to_array(),
+            fog: [0.0; 4],
+            right: [1.0, 0.0, 0.0, 0.0],
+            up: [0.0, 1.0, 0.0, 0.0],
+        }
+    }
+
+    /// The same, with fog of `color` (linear) thickening by `density`
+    /// a meter (light reaching the eye falls as exp(-density x distance)).
+    pub fn with_fog(self, color: [f32; 3], density: f32) -> Self {
+        CameraUniforms {
+            fog: [color[0], color[1], color[2], density],
+            ..self
         }
     }
 }

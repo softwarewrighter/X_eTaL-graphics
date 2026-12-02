@@ -53,7 +53,7 @@ pub fn run(options: DemoOptions) -> Result<(), Error> {
         paused_until: None,
         controls: Controls::default(),
         camera: options.scene.start().unwrap_or_default(),
-        level: options.scene.level(),
+        level: options.scene.level().map(|level| level.grid),
         last_frame: None,
         options,
     };

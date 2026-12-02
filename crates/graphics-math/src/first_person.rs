@@ -86,12 +86,16 @@ impl FirstPerson {
         glam::camera::rh::view::look_to_mat4(self.position, self.forward(), Vec3::Y)
     }
 
-    /// What the lit-mesh shader reads for a world-space mesh.
+    /// What the shaders read for world-space meshes and sprites (no fog).
     pub fn uniforms(&self, aspect: f32) -> CameraUniforms {
         let projection = perspective(FOV_Y, aspect, NEAR, FAR);
         CameraUniforms {
             mvp: (projection * self.view()).to_cols_array_2d(),
             model: Mat4::IDENTITY.to_cols_array_2d(),
+            eye: self.position.extend(1.0).to_array(),
+            fog: [0.0; 4],
+            right: self.right().extend(0.0).to_array(),
+            up: [0.0, 1.0, 0.0, 0.0],
         }
     }
 }

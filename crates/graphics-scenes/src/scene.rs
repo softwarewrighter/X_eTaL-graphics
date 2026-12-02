@@ -4,7 +4,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use graphics_math::{FirstPerson, Grid};
+use graphics_math::{FirstPerson, Level};
 
 /// The maze scene's map (an original level).
 const MAZE: &str = include_str!("../../../levels/maze.map");
@@ -76,15 +76,15 @@ impl Scene {
     pub fn start(self) -> Option<FirstPerson> {
         match self {
             Scene::Walk => Some(FirstPerson::default()),
-            Scene::Maze => Grid::parse(MAZE).ok().map(|(_, start)| start),
+            Scene::Maze => Scene::Maze.level().map(|level| level.start),
             Scene::Triangle | Scene::Cube => None,
         }
     }
 
-    /// The grid a scene is built from (its walls stop the camera).
-    pub fn level(self) -> Option<Grid> {
+    /// The level a scene is built from (its walls stop the camera).
+    pub fn level(self) -> Option<Level> {
         match self {
-            Scene::Maze => Grid::parse(MAZE).ok().map(|(grid, _)| grid),
+            Scene::Maze => Level::parse(MAZE).ok(),
             _ => None,
         }
     }

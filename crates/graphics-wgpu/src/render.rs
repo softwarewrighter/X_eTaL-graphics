@@ -9,7 +9,7 @@ use graphics_metrics::FrameCounters;
 use crate::Gpu;
 use crate::readback::{Readback, extent};
 use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, grid_mesh, walk_blocks};
-use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Triangle};
+use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Sprites, Triangle};
 
 /// The color format of offscreen targets (sRGB, as PNGs are).
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
@@ -23,6 +23,11 @@ pub const CLEAR: wgpu::Color = wgpu::Color {
     b: 0.03,
     a: 1.0,
 };
+
+/// The fog's color: the background's, so far walls fade into it.
+const FOG: [f32; 3] = [CLEAR.r as f32, CLEAR.g as f32, CLEAR.b as f32];
+/// How thick the maze's fog is: light falls to a third by 9 meters.
+const MAZE_FOG: f32 = 0.12;
 
 /// A depth texture's view for targets of `size`.
 pub fn depth_view(gpu: &Gpu, size: Size) -> wgpu::TextureView {
@@ -46,6 +51,7 @@ pub struct Renderer {
     cube: LitMesh,
     walk: LitMesh,
     maze: LitMesh,
+    maze_sprites: Sprites,
     /// The color format the scenes' pipelines render to.
     format: wgpu::TextureFormat,
 }
@@ -56,14 +62,17 @@ impl Renderer {
         let target = (&gpu.device, format);
         let walk = blocks_mesh(&walk_blocks());
         // the shipped map is tested to parse and to fit 16-bit indices
-        let maze = Scene::Maze
-            .level()
-            .map(|g| grid_mesh(&g).unwrap_or_default());
+        let level = Scene::Maze.level();
+        let maze = level
+            .as_ref()
+            .map(|l| grid_mesh(&l.grid).unwrap_or_default());
+        let sprites = level.map(|l| l.sprites).unwrap_or_default();
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
             cube: LitMesh::new(target, "cube", cube_mesh(), &materials),
             walk: LitMesh::new(target, "walk", walk, &materials),
             maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
+            maze_sprites: Sprites::new((&gpu.device, &gpu.queue, format), &sprites),
             format,
         }
     }
@@ -78,24 +87,32 @@ impl Renderer {
         encoder: &mut wgpu::CommandEncoder,
     ) -> FrameCounters {
         let aspect = size.width as f32 / size.height as f32;
+        let first_person = params.camera.uniforms(aspect);
         let lit = match scene {
             Scene::Triangle => None,
             Scene::Cube => Some((&self.cube, CameraUniforms::cube(params.angle_deg, aspect))),
-            Scene::Walk => Some((&self.walk, params.camera.uniforms(aspect))),
-            Scene::Maze => Some((&self.maze, params.camera.uniforms(aspect))),
+            Scene::Walk => Some((&self.walk, first_person)),
+            Scene::Maze => Some((&self.maze, first_person.with_fog(FOG, MAZE_FOG))),
         };
-        let uploaded = match &lit {
-            Some((mesh, camera)) => mesh.update(&gpu.queue, camera),
-            None => FrameCounters::default(),
-        };
+        let sprites = (scene == Scene::Maze).then_some(&self.maze_sprites);
+        let mut uploaded = 0;
+        if let Some((mesh, camera)) = &lit {
+            uploaded += mesh.update(&gpu.queue, camera).bytes_uploaded;
+            if let Some(sprites) = sprites {
+                uploaded += sprites.update(&gpu.queue, camera).bytes_uploaded;
+            }
+        }
         let mut pass = begin(encoder, color, depth);
-        let drawn = match &lit {
-            Some((mesh, _)) => mesh.draw(&mut pass, params.filter),
-            None => self.triangle.draw(&mut pass),
+        let mut draw_calls = match &lit {
+            Some((mesh, _)) => mesh.draw(&mut pass, params.filter).draw_calls,
+            None => self.triangle.draw(&mut pass).draw_calls,
         };
+        if let Some(sprites) = sprites {
+            draw_calls += sprites.draw(&mut pass, params.filter).draw_calls;
+        }
         FrameCounters {
-            draw_calls: drawn.draw_calls,
-            bytes_uploaded: uploaded.bytes_uploaded,
+            draw_calls,
+            bytes_uploaded: uploaded,
         }
     }
 

@@ -39,3 +39,10 @@ fn the_view_into_the_stone_room_matches_its_golden() {
     let at = Vec3::new(8.5 * CELL, 1.6, 10.5 * CELL);
     check("maze-room", FirstPerson::new(at, 0.0, 0.0));
 }
+
+#[test]
+fn the_sprites_and_the_fog_match_their_golden() {
+    // the bottom corridor (column 9, row 10), looking west at the lamp
+    let at = Vec3::new(9.5 * CELL, 1.6, 10.5 * CELL);
+    check("maze-sprites", FirstPerson::new(at, 270.0, -5.0));
+}

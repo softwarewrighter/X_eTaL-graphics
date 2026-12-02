@@ -1,0 +1,136 @@
+//! Sprites drawn in one instanced call: a quad an instance, facing the
+//! camera about the vertical axis, cut out by alpha (sprite.wgsl).
+
+use bytemuck::{Pod, Zeroable};
+use graphics_math::{CameraUniforms, Sprite};
+use graphics_metrics::FrameCounters;
+use wgpu::util::DeviceExt;
+
+use crate::{Filter, Materials, SPRITE_KINDS, depth_state, sprite_image, sprite_size};
+
+const SHADER: &str = include_str!("../../../shaders/wgsl/sprite.wgsl");
+const ART_SIDE: u32 = 64;
+
+/// One sprite as the shader reads it.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Pod, Zeroable)]
+struct Instance {
+    position: [f32; 3],
+    size: [f32; 2],
+    layer: u32,
+}
+
+pub struct Sprites {
+    pipeline: wgpu::RenderPipeline,
+    instances: wgpu::Buffer,
+    count: u32,
+    uniforms: wgpu::Buffer,
+    /// One bind group a filter: nearest, linear.
+    bind_groups: [wgpu::BindGroup; 2],
+}
+
+impl Sprites {
+    /// Upload `sprites` and the sprite art for `format` targets.
+    pub fn new(
+        (device, queue, format): (&wgpu::Device, &wgpu::Queue, wgpu::TextureFormat),
+        sprites: &[Sprite],
+    ) -> Self {
+        let instances: Vec<Instance> = sprites
+            .iter()
+            .map(|s| Instance {
+                position: s.position.to_array(),
+                size: sprite_size(s.kind).into(),
+                layer: s.kind as u32,
+            })
+            .collect();
+        // a buffer may not be empty: one unused instance when there are none
+        let contents = match instances.is_empty() {
+            true => vec![Instance::zeroed()],
+            false => instances.clone(),
+        };
+        let buffer = |contents: &[u8], usage| {
+            device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("sprites"),
+                contents,
+                usage,
+            })
+        };
+        let instance_buffer = buffer(bytemuck::cast_slice(&contents), wgpu::BufferUsages::VERTEX);
+        let usage = wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST;
+        let uniforms = buffer(bytemuck::bytes_of(&CameraUniforms::cube(0.0, 1.0)), usage);
+        let art = SPRITE_KINDS.map(|k| sprite_image(k, ART_SIDE));
+        let art = Materials::from_layers((device, queue), "sprite art", &art);
+        let pipeline = pipeline(device, format);
+        let layout = pipeline.get_bind_group_layout(0);
+        let bind_groups =
+            [Filter::Nearest, Filter::Linear].map(|f| art.bind(device, &layout, &uniforms, f));
+        Sprites {
+            pipeline,
+            instances: instance_buffer,
+            count: instances.len() as u32,
+            uniforms,
+            bind_groups,
+        }
+    }
+
+    /// Upload the camera (before the pass).
+    pub fn update(&self, queue: &wgpu::Queue, camera: &CameraUniforms) -> FrameCounters {
+        queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(camera));
+        FrameCounters {
+            draw_calls: 0,
+            bytes_uploaded: size_of::<CameraUniforms>() as u64,
+        }
+    }
+
+    /// Record every sprite, one instanced draw, into an open pass.
+    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>, filter: Filter) -> FrameCounters {
+        if self.count == 0 {
+            return FrameCounters::default();
+        }
+        pass.set_pipeline(&self.pipeline);
+        pass.set_bind_group(
+            0,
+            &self.bind_groups[(filter == Filter::Linear) as usize],
+            &[],
+        );
+        pass.set_vertex_buffer(0, self.instances.slice(..));
+        pass.draw(0..6, 0..self.count);
+        FrameCounters {
+            draw_calls: 1,
+            bytes_uploaded: 0,
+        }
+    }
+}
+
+fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderPipeline {
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("sprite.wgsl"),
+        source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+    });
+    let layout = wgpu::VertexBufferLayout {
+        array_stride: size_of::<Instance>() as wgpu::BufferAddress,
+        step_mode: wgpu::VertexStepMode::Instance,
+        attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2, 2 => Uint32],
+    };
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("sprites"),
+        layout: None,
+        vertex: wgpu::VertexState {
+            module: &module,
+            entry_point: Some("vs_main"),
+            compilation_options: Default::default(),
+            buffers: &[Some(layout)],
+        },
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: Some(depth_state(true)),
+        multisample: wgpu::MultisampleState::default(),
+        fragment: Some(wgpu::FragmentState {
+            module: &module,
+            entry_point: Some("fs_main"),
+            compilation_options: Default::default(),
+            targets: &[Some(format.into())],
+        }),
+        multiview_mask: None,
+        cache: None,
+    })
+}

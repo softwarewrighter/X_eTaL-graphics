@@ -69,3 +69,18 @@ fn mvp_keeps_the_cube_in_front_of_the_camera_and_inside_the_view() {
         }
     }
 }
+
+#[test]
+fn first_person_uniforms_carry_the_eye_and_the_billboard_axes_and_fog_is_opt_in() {
+    use graphics_math::FirstPerson;
+    let c = FirstPerson::new(Vec3::new(1.0, 1.6, 2.0), 90.0, 20.0);
+    let u = c.uniforms(1.5);
+    assert_eq!(u.eye, [1.0, 1.6, 2.0, 1.0]);
+    let right = c.right();
+    assert_eq!(u.right, [right.x, right.y, right.z, 0.0]);
+    assert_eq!(u.up, [0.0, 1.0, 0.0, 0.0], "sprites stand upright");
+    assert_eq!(u.fog[3], 0.0, "no fog unless asked");
+    let fogged = u.with_fog([0.1, 0.2, 0.3], 0.15);
+    assert_eq!(fogged.fog, [0.1, 0.2, 0.3, 0.15]);
+    assert_eq!(graphics_math::CameraUniforms::cube(10.0, 1.0).fog[3], 0.0);
+}
