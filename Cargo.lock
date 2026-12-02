@@ -735,6 +735,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-web"
+version = "0.1.0"
+dependencies = [
+ "graphics-core",
+ "graphics-metrics",
+ "graphics-wgpu",
+ "js-sys",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+ "wgpu",
+]
+
+[[package]]
 name = "graphics-wgpu"
 version = "0.1.0"
 dependencies = [

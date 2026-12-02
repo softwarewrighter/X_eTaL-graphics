@@ -43,6 +43,8 @@ pub fn depth_view(gpu: &Gpu, size: Size) -> wgpu::TextureView {
 pub struct Renderer {
     triangle: Triangle,
     cube: Cube,
+    /// The color format the scenes' pipelines render to.
+    format: wgpu::TextureFormat,
 }
 
 impl Renderer {
@@ -50,6 +52,7 @@ impl Renderer {
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
             cube: Cube::new(&gpu.device, format),
+            format,
         }
     }
 
@@ -89,7 +92,11 @@ impl Renderer {
     ) -> Result<(FrameCounters, Option<Rgba8>), Error> {
         let texture = &frame.texture;
         let size = Size::new(texture.width(), texture.height());
-        let view = texture.create_view(&Default::default());
+        // the pipelines' format: the texture's own, or its sRGB view
+        let view = texture.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(self.format),
+            ..Default::default()
+        });
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         let counters = self.encode(gpu, scene, (&view, depth, size), &mut encoder);
         let readback = capture.then(|| Readback::record(gpu, texture, &mut encoder));

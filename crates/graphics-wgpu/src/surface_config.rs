@@ -17,11 +17,20 @@ pub fn present_mode(vsync: bool) -> wgpu::PresentMode {
     }
 }
 
-/// The first sRGB format offered, else the first format.
+/// The first sRGB format offered; else the first one with an sRGB view
+/// (a browser's canvas offers no sRGB format, only views of one); else
+/// the first format.
 pub fn pick_format(formats: &[wgpu::TextureFormat]) -> Option<wgpu::TextureFormat> {
     formats
         .iter()
         .find(|f| f.is_srgb())
+        .or_else(|| formats.iter().find(|f| render_format(**f).is_srgb()))
         .or(formats.first())
         .copied()
+}
+
+/// The format scenes render with on a surface of `format`: its sRGB
+/// view where it has one, so colors match the offscreen goldens.
+pub fn render_format(format: wgpu::TextureFormat) -> wgpu::TextureFormat {
+    format.add_srgb_suffix()
 }

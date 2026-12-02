@@ -25,8 +25,8 @@
 /tmp/
 work/
 
-# browser build output (trunk); published to gh-pages, not tracked on main
-/pages/
+# pages/ is tracked: the live demo, built by `just pages` and published
+# by the Pages workflow (as in X_eTaL-extensions)
 crates/graphics-web/dist/
 
 # Android build output

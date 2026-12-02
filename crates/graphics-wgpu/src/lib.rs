@@ -17,4 +17,4 @@ pub use graphics_scenes::{Scene, SceneParams};
 pub use probe::{probe, probe_backends, wgpu_backends};
 pub use render::{CLEAR, DEPTH_FORMAT, FORMAT, Renderer, depth_view, render};
 pub use surface::{Frame, WindowSurface};
-pub use surface_config::{pick_format, present_mode, surface_size};
+pub use surface_config::{pick_format, present_mode, render_format, surface_size};

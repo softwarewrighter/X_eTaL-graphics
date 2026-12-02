@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native"]
+members = ["crates/graphics-core", "crates/graphics-image", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-scenes", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web"]
 
 [workspace.package]
 version = "0.1.0"

@@ -4,7 +4,7 @@
 use graphics_core::Error;
 use graphics_image::Size;
 
-use crate::surface_config::{pick_format, present_mode, surface_size};
+use crate::surface_config::{pick_format, present_mode, render_format, surface_size};
 use crate::{Gpu, depth_view};
 
 /// What the next frame should do.
@@ -55,7 +55,7 @@ impl WindowSurface {
                 .first()
                 .copied()
                 .unwrap_or(wgpu::CompositeAlphaMode::Auto),
-            view_formats: vec![],
+            view_formats: vec![render_format(format)],
         };
         let depth = depth_view(gpu, size);
         let mut s = WindowSurface {
@@ -71,7 +71,7 @@ impl WindowSurface {
     /// Whether presented frames can be copied out (`--capture`).
     pub fn can_capture(&self) -> bool {
         let rgba8 = matches!(
-            self.config.format,
+            self.format(),
             wgpu::TextureFormat::Rgba8Unorm
                 | wgpu::TextureFormat::Rgba8UnormSrgb
                 | wgpu::TextureFormat::Bgra8Unorm
@@ -85,9 +85,10 @@ impl WindowSurface {
         &self.depth
     }
 
-    /// The surface's color format.
+    /// The format scenes render with: the surface's own, or its sRGB
+    /// view (a browser's canvas).
     pub fn format(&self) -> wgpu::TextureFormat {
-        self.config.format
+        render_format(self.config.format)
     }
 
     /// Follow the window's size; a zero size pauses drawing.

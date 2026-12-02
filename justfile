@@ -84,3 +84,12 @@ compare-macos seconds="10":
 # Start a saga kept under sagas/NAME/ as the active agentrail saga, e.g. just start-saga platforms
 start-saga name:
     scripts/start-saga.sh {{name}}
+
+# Build the live demo (WebGPU) into pages/; commit it, and a push publishes it
+pages:
+    scripts/build-pages.sh
+
+# Preview pages/ as GitHub Pages serves it, at http://127.0.0.1:8470/X_eTaL-graphics/ (WebGPU needs localhost or https)
+serve-pages:
+    @rm -rf target/serve && mkdir -p target/serve && ln -s "$PWD/pages" target/serve/X_eTaL-graphics
+    python3 -m http.server 8470 --bind 127.0.0.1 --directory target/serve
