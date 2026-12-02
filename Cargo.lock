@@ -680,6 +680,7 @@ version = "0.1.0"
 dependencies = [
  "graphics-core",
  "graphics-image",
+ "graphics-math",
  "graphics-metrics",
  "graphics-wgpu",
  "pollster",
@@ -756,6 +757,7 @@ dependencies = [
  "bytemuck",
  "graphics-core",
  "graphics-image",
+ "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
  "naga",
