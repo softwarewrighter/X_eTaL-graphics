@@ -1,8 +1,9 @@
 number = 4
 slug = "arch-platforms-retro"
-status = "in-progress"
+status = "completed"
 description = "Host: the Arch Linux machine. Close the platforms saga: the verified-results ..."
 role = "meta"
 context_files = []
 created_at = "2026-12-01T19:23:57"
-commits = []
+completed_at = "2026-12-01T23:15:29"
+commits = ["ad7471c94de9fc1e77921c4aff46062b8b3aee50"]

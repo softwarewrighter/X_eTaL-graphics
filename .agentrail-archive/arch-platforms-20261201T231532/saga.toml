@@ -1,5 +1,5 @@
 name = "arch-platforms"
-status = "active"
+status = "completed"
 current_step = 4
 created_at = "2026-12-01T19:23:57"
 plan_file = ".agentrail/plan.md"

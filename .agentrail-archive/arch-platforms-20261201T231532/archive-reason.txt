@@ -1,0 +1,1 @@
+platforms saga closed: Linux done, Windows runs and Android deferred
