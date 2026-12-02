@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-01
 
+- 23:42 `chore` agentrail: the basics saga (Saga 2b) complete and archived.
 - 23:42 `docs` Saga 2b (first-person basics, native steps) closes: the retrospective in docs/plan.md (goldens unchanged across Metal, KosmicKrisp and MoltenVK; keys and mouse not yet tried by a person; not yet on Arch or the live page; a level is three arrays and a frame one camera, which is what Saga 2's bridge will carry).
 - 23:42 `chore` agentrail: Saga 2b step 4 (sprites-and-fog) complete.
 - 23:42 `feat` sprites and fog (Saga 2b step 4): sprites (sprite.wgsl) stand upright and turn to face the camera about the vertical axis, all of them one instanced draw, cut out by alpha (no sorting), with original art drawn in code in meters (a lamp, a barrel, a potted plant; tested); exponential fog in the lit and sprite shaders (the camera uniforms gain the eye, fog, and the billboard axes; density 0 leaves the cube, triangle and walk goldens unchanged); cell light (`Grid::with_light`, `,` in a map is a dark cell); maps parse to a `Level` (grid, start, sprites: `l` `b` `p`), the arrays X_eTaL will send; texture arrays from any layers (`Materials::from_layers`); the maze gains a lamp, a barrel, a plant and a dark stone room; goldens maze-start, maze-room (reblessed) and maze-sprites on Metal, KosmicKrisp and MoltenVK; windows on Metal and KosmicKrisp (2 draws a frame); README and docs.

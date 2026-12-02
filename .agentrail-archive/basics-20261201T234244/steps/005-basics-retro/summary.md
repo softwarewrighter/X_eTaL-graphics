@@ -1,0 +1,1 @@
+Saga 2b native steps closed: retrospective in docs/plan.md; X_eTaL maze handed to Saga 2 (demo-maze). Gate green on super.local.

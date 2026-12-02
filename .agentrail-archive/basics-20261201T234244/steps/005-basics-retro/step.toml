@@ -1,10 +1,11 @@
 number = 5
 slug = "basics-retro"
-status = "in-progress"
+status = "completed"
 description = """
 Host: super.local. Close the basics saga (Saga 2b retro).
 - README section wi..."""
 role = "meta"
 context_files = []
 created_at = "2026-12-01T23:31:43"
-commits = []
+completed_at = "2026-12-01T23:42:44"
+commits = ["73bf7d56f9a8e781a0e7ac5729a96a0543fa6831"]
