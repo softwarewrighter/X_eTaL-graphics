@@ -1,8 +1,9 @@
 number = 9
 slug = "demo-maze"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. demos/04-maze.xtl (Saga 2 step 9, moved from Saga 2b): the..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T23:43:16"
-commits = []
+completed_at = "2026-12-03T15:16:44"
+commits = ["1efdef19f35993bd14b3164a2e22bb77a268c1bf"]

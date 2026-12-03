@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 15:21 `chore` agentrail: Saga 2 step 9 (demo-maze) complete.
 - 15:18 `feat` demos/04-maze.xtl (Saga 2 step 9): a first-person walk through levels/maze.map, the level read and worked out in X_eTaL (cell codes, light, sprites, start) and sent as arrays in one grid and one sprites call; each frame the drag turns the view and the keys walk, stopping at walls, computed in X_eTaL and sent as one camera call. Offscreen views match maze-start and maze-sprites (host/tests/demos.rs, with a short walk); reg-rs demo-04-maze walks into two walls. 60 Hz on screen at 960x540.
 - 15:12 `chore` agentrail: Saga 2 step 8 (demo-transforms) complete.
 - 15:08 `feat` demos/02-transformations.xtl (Saga 2 step 8): the cube built in X_eTaL from each face's normal, up and side (outer products), sent once as a mesh, then turned in an `xetal-xg` window 1.5 degrees a frame, the angle computed in X_eTaL and sent as a camera update, each frame's draw calls and bytes uploaded read back with gx:m_etrics and averaged (1 and 192). Saved at 30 degrees offscreen; host/tests/demos.rs compares it and the first window frame with cube-30 and checks the second turned; reg-rs demo-02-transformations.
