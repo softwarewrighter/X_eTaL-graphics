@@ -1,0 +1,3 @@
+command = 't=$(mktemp -d) && XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,frame" XETAL_FRAMES=$t ./host/target/release/xetal-xg host/tests/window-events.xtl >/dev/null && ls $t && rm -r $t'
+exit_code = 0
+desc = "a headless window saves each frame it draws with XETAL_FRAMES (graphics-WINDOW-N.png)"

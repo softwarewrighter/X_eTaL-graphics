@@ -355,6 +355,38 @@ just extension build  # the shared library only
 just xetal-x          # xetal-x, the host, from the pins (prints its path)
 ```
 
+### Windows: xetal-xg
+
+A program draws into a native window with `gx:w_indow!`, which needs
+`xetal-xg` (`host/`): X_eTaL-extensions' host `xetal-x` with the
+graphics package linked in, so its windows are served on the main
+thread. It runs programs exactly as `xetal-x` does (`--ext DIR` for
+other packages, `--ext-list`) and always loads graphics.
+
+```
+"gx:" u_se< "Graphics"
+b := gx:o_pen! "auto"
+w := "Hello" gx:w_indow! 640 480       ## a window showing a target
+t := gx:f_lat! 3 5 r_eshape 0 0.7 1 0 0  -0.7 -0.6 0 1 0  0.7 -0.6 0 0 1
+v := gx:n_ext! w                       ## "frame", "key q", "close", ...
+d := (w c_at 0) gx:r_ender! t          ## draw, shown in the window
+```
+
+`gx:n_ext!` returns the next event, or `frame` once a display refresh
+after the last; drawing on every `frame` runs at the display's rate.
+`gx:c_ontrols!` gives the mouse dragged and the keys held (w a s d,
+space, shift, the arrows). Releasing the window's id closes it.
+
+```
+just xg FILE                              # run a program with xetal-xg
+just host                                 # check and test it
+XETAL_HEADLESS=1 XETAL_EVENTS="frame,key q" just xg FILE
+                                          # no window: scripted events
+XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.png
+```
+
+`host/tests/window-events.xtl` prints each event it receives.
+
 ## Related repositories
 
 - [X_eTaL](https://github.com/softwarewrighter/X_eTaL) -- the language

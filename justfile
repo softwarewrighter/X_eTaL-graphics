@@ -33,6 +33,14 @@ extension *args="":
 xetal-x:
     scripts/xetal-x.sh
 
+# xetal-xg, the host with graphics linked in (host/): fmt, clippy, tests (just host build: the release binary)
+host *args="":
+    scripts/host.sh {{args}}
+
+# Run an X_eTaL program with xetal-xg, whose graphics windows open on this screen (just xg FILE)
+xg *args:
+    scripts/host.sh run {{args}}
+
 # Run every test
 test:
     cargo test --workspace

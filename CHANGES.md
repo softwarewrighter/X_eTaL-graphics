@@ -23,7 +23,8 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
-- 10:17 `fix` `just warnings` ran on no workspace with macOS's bash 3.2: an empty skip list is unbound under `set -u`; it is now expanded only when set. It finds the three workspaces (the root, extension/rust and, from Saga 2 step 6, host) and reports no warnings.
+- 10:21 `feat` windows from X_eTaL (Saga 2 step 6): `xetal-xg` (host/, `just xg FILE`, `just host`), xetal-x's main with the graphics package linked in (P12), serving its windows on the main thread. New functions `window`, `next`, `controls` (gx:w_indow!, gx:n_ext!, gx:c_ontrols!): a target shown in a native window, its surface made on the main thread and presented from the program's (a Blit pass onto the surface's format, shaders/wgsl/blit.wgsl, tested against the triangle golden); `frame` events at the monitor's refresh rate on a steady cadence (about 62 fps at the display's 60 Hz, 240 frames timed); keys, clicks, resize, close and the drag and held keys as scene reports them; XETAL_HEADLESS, XETAL_EVENTS and XETAL_FRAMES as in scene. Releasing a window closes it. reg-rs host-window-events, host-window-frames, host-ext-list; graphics-types rebased for the three new facade lines. The facade's docs called gx:c_amera!, gx:m_etrics and gx:c_apabilities with 0; Unit is written @ (found running a program that calls gx:m_etrics).
+- 10:16 `fix` `just warnings` ran on no workspace with macOS's bash 3.2: an empty skip list is unbound under `set -u`; it is now expanded only when set. It finds the three workspaces (the root, extension/rust and, from Saga 2 step 6, host) and reports no warnings.
 
 ## 2026-12-02
 

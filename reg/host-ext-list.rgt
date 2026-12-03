@@ -1,0 +1,3 @@
+command = "./host/target/release/xetal-xg --ext-list"
+exit_code = 0
+desc = "xetal-xg loads the graphics package linked in: every function with its type"

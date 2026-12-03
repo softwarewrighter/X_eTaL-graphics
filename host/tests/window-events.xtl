@@ -1,0 +1,23 @@
+## A graphics window's events, as a program reads them: each one
+## printed, a frame drawn on every "frame", until "close"; then the
+## controls (drag x y, keys held) and the window released.
+## Run: XETAL_HEADLESS=1 XETAL_EVENTS="frame,key q" xetal-xg host/tests/window-events.xtl
+
+"gx:" u_se< "Graphics"
+
+b := gx:o_pen! "auto"
+w := "events" gx:w_indow! 64 48
+t := gx:f_lat! 3 5 r_eshape 0 0.7 1 0 0  -0.7 -0.6 0 1 0  0.7 -0.6 0 0 1
+
+u:s_tep := { n ->
+  n = 0 ? 0
+  v := gx:n_ext! w
+  _ := p_rint! v
+  (v m_atch "close") > 0 ? 0
+  d := (w c_at 0) gx:r_ender! t
+  n + 1
+}
+last := 1000 'u:s_tep p_ower 1
+_ := p_rint! gx:c_ontrols! w
+_ := gx:r_elease! w
+"done"

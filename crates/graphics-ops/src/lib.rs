@@ -3,13 +3,16 @@
 //! as Ints, Floats and arrays of them: resources are Int ids from
 //! graphics-ids, checked for kind and generation on every use; meshes,
 //! grids and sprites arrive as flat arrays; every misuse is an error
-//! message, never a panic. No windows here: targets are offscreen
-//! (windows come with the host, docs/plan.md P12).
+//! message, never a panic. Targets are offscreen; one may be shown in
+//! a window whose surface the host makes (docs/plan.md P12).
 
 pub mod arrays;
 mod camera;
+mod controls;
 mod create;
 mod graphics;
+mod present;
 mod render;
 
+pub use controls::{CONTROL_KEYS, Controls};
 pub use graphics::{Graphics, Metrics};

@@ -2,16 +2,21 @@
 //! operation of graphics-ops; resources are Int ids, data arrives as
 //! numeric arrays, and every failure is an ABI error with a message
 //! (InvalidArgument for what the program passed, ExtensionFailure for
-//! the GPU), never a panic. One graphics is open at a time.
+//! the GPU), never a panic. One graphics is open at a time. A target
+//! may be shown in a window, which needs a host that serves the main
+//! thread with this package linked in (xetal-xg, host/).
 
+mod input;
 mod make;
 mod setup;
 mod state;
 mod view;
+mod window;
 
 use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
+use window::{controls, next, window};
 
 xetal_ext_sdk::xetal_extension! {
     name: "graphics",
@@ -20,7 +25,7 @@ xetal_ext_sdk::xetal_extension! {
         open: 1, "Char -> Char", "open backend (auto, metal, vulkan, dx12, gl): the GPU, replacing any open one; the backend opened.";
         capabilities: 0, "Unit -> Char", "The GPU's optional features, by name, a space between.";
         metrics: 0, "Unit -> Int", "frames rendered, the last frame's draw calls and bytes uploaded, resources live.";
-        release: 1, "Num a => a -> Int", "release id: free the resource; the id is refused from now on.";
+        release: 1, "Num a => a -> Int", "release id: free the resource (a window closes); the id is refused from now on.";
         target: 1, "Num a => a -> Int", "target width height: an offscreen target; its id.";
         flat: 1, "Num a => a -> Int", "flat vertices (3n by 5: x y in clip space, red green blue): flat triangles; their id.";
         mesh: 2, "(Num a, Num b) => a -> b -> Int", "vertices (n by 12: x y z, normal, red green blue, u v, layer) mesh indices (3m): a lit mesh; its id.";
@@ -33,5 +38,8 @@ xetal_ext_sdk::xetal_extension! {
         fog: 2, "(Num a, Num b) => a -> b -> Int", "camera fog density: fog toward the background (0 none).";
         render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites) in order; the draw calls made.";
         save: 2, "Num a => a -> Char -> Int", "target save path: the target's last frame as a PNG.";
+        window: 2, "Num a => Char -> a -> Int", "title window width height: a target shown in a window that size (points); its id. Release it to close.";
+        next: 1, "Num a => a -> Char", "window next: the next event (frame, key NAME, click left|right X Y, resize W H, close), waiting at most until the next frame.";
+        controls: 1, "Num a => a -> Float", "window controls: the mouse dragged since last asked (x y), then 1 or 0 for each key held: w a s d space shift left right up down.";
     }
 }

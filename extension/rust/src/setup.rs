@@ -28,5 +28,6 @@ pub(crate) fn metrics(_: &[Value]) -> Result<Value, OwnedError> {
 pub(crate) fn release(args: &[Value]) -> Result<Value, OwnedError> {
     let id = id(&args[0])?;
     with(|g| g.release(id))?;
+    crate::window::close(id)?;
     Ok(Value::Int(1))
 }

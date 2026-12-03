@@ -75,6 +75,15 @@ the main thread, which also serves every other window's events.
   tick? A per-frame callback on `Surface` would let a GPU surface
   draw at the display's rate without the program's tick.
 
+What xetal-xg does (Saga 2 step 6): the window and its wgpu surface
+are made on the main thread (`on_main`), then the surface is drawn
+and presented from the program's thread, so a vsync wait blocks the
+program, not the main thread; `gx:n_ext!` returns `frame` on a steady
+cadence at the monitor's refresh rate. On macOS (Metal) this keeps
+about 62 fps at the display's 60 Hz. G3 stays open: whether presenting off the main
+thread is a pattern xetal-ext-ui means to support (on every platform)
+is the owners' answer.
+
 ### 3. Resource ids
 
 Answered: ABI V1 has no handles: tags 0, 5, 7 and 8 are reserved and

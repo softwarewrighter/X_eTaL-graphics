@@ -13,6 +13,6 @@ if [ "${1:-}" = build ]; then
     exec cargo build
 fi
 cargo fmt -- --check
-cargo clippy -q --all-targets -- -D warnings
+cargo clippy -q --all-targets --all-features -- -D warnings
 cargo test -q
 echo "extension: ok (graphics package loads both ways; its tests pass)"

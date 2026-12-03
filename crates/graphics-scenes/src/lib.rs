@@ -2,6 +2,7 @@
 //! and shader, is built for one color format, and draws into a render
 //! pass with a depth attachment, reporting what the draw cost.
 
+mod blit;
 mod lit;
 mod materials;
 mod scene;
@@ -9,6 +10,7 @@ mod sprite_art;
 mod sprites;
 mod triangle;
 
+pub use blit::Blit;
 pub use lit::LitMesh;
 pub use materials::{Materials, TEXTURE_SIDE};
 pub use scene::{Filter, Scene, SceneParams};

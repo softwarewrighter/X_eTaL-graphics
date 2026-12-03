@@ -20,6 +20,9 @@ crate-type = ["cdylib", "rlib"]
 graphics-ops = { path = "../../crates/graphics-ops" }
 graphics-image = { path = "../../crates/graphics-image" }
 xetal-ext-sdk = { path = "../../work/extensions/crates/xetal-ext-sdk" }
+xetal-ext-ui = { path = "../../work/extensions/crates/xetal-ext-ui" }
+# the version the root workspace uses (Cargo.toml), for the window's surface
+wgpu = "30.0.2"
 
 [dev-dependencies]
 xetal-ext-loader = { path = "../../work/extensions/crates/xetal-ext-loader" }

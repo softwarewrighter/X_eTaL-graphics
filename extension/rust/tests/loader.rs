@@ -104,7 +104,10 @@ fn the_package_declares_every_function_with_its_signature() {
                 "eye",
                 "fog",
                 "render",
-                "save"
+                "save",
+                "window",
+                "next",
+                "controls"
             ]
         );
         assert_eq!(

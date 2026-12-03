@@ -1,0 +1,10 @@
+frame
+keydown w
+drag 3 -2
+key q
+click left 5 6
+keyup w
+frame
+close
+3.0 -2.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+done

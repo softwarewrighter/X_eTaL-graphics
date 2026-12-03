@@ -24,6 +24,7 @@ step targets scripts/check-targets.sh --no-install
 step changes python3 scripts/check-changes.py
 step pins scripts/pins.sh --check
 step extension scripts/extension.sh
+step host scripts/host.sh
 optional sw-markdown-checker -f "docs/*.md"
 optional sw-markdown-checker -f README.md
 optional sw-markdown-checker -f CHANGES.md

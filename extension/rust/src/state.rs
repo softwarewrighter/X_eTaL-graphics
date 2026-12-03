@@ -22,7 +22,7 @@ pub(crate) fn with<R>(f: impl FnOnce(&mut Graphics) -> Result<R, String>) -> Res
 }
 
 /// A whole number as an Int (an id, a size, an index).
-fn whole(x: f64, what: &str) -> Result<i64, OwnedError> {
+pub(crate) fn whole(x: f64, what: &str) -> Result<i64, OwnedError> {
     match x.fract() == 0.0 && x.abs() < 2f64.powi(53) {
         true => Ok(x as i64),
         false => Err(OwnedError::invalid_argument(format!("{x} is not {what}"))),

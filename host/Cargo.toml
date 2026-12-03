@@ -1,0 +1,42 @@
+[package]
+name = "xetal-xg"
+version = "0.1.0"
+description = "xetal-x with graphics linked in: the X_eTaL CLI with native extensions, serving graphics windows on the main thread"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
+
+# Its own workspace, like extension/: it builds on the pinned
+# X_eTaL-extensions and X_eTaL in work/ (scripts/pins.sh), whose crates
+# keep their own workspaces (docs/plan.md P12).
+[workspace]
+
+[[bin]]
+name = "xetal-xg"
+path = "src/main.rs"
+
+[dependencies]
+# X_eTaL's command line as a library, and what its binary's main uses,
+# from X_eTaL at XETAL_COMMIT (work/extensions/work/xetal), as xetal-x
+# takes them
+xetal-command = { path = "../work/extensions/work/xetal/components/cli/crates/xetal-command" }
+xetal-shell = { path = "../work/extensions/work/xetal/components/cli/crates/xetal-shell" }
+xetal-repl = { path = "../work/extensions/work/xetal/components/cli/crates/xetal-repl" }
+xetal-base = { path = "../work/extensions/work/xetal/components/base/crates/xetal-base" }
+xetal-store = { path = "../work/extensions/work/xetal/components/base/crates/xetal-store" }
+xetal-edit = { path = "../work/extensions/work/xetal/components/tui/crates/xetal-edit" }
+xetal-keys = { path = "../work/extensions/work/xetal/components/tui/crates/xetal-keys" }
+xetal-grid = { path = "../work/extensions/work/xetal/components/view/crates/xetal-grid" }
+xetal-line = { path = "../work/extensions/work/xetal/components/line/crates/xetal-line" }
+xetal-tty = { path = "../work/extensions/work/xetal/components/console/crates/xetal-tty" }
+xetal-system = { path = "../work/extensions/work/xetal/components/system/crates/xetal-system" }
+# X_eTaL-extensions at EXTENSIONS_COMMIT: the loader, the ext: store,
+# the main thread's UI
+xetal-ext-loader = { path = "../work/extensions/crates/xetal-ext-loader" }
+xetal-ext-bridge = { path = "../work/extensions/crates/xetal-ext-bridge" }
+xetal-ext-ui = { path = "../work/extensions/crates/xetal-ext-ui" }
+# graphics, linked in (its windows need this host's main thread)
+xetal-ext-graphics = { path = "../extension/rust", features = ["static"] }
+clap = { version = "4", features = ["derive"] }
+sigpipe = "0.1.3"

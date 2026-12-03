@@ -47,6 +47,12 @@ impl Gpu {
         Ok((open(instance, backend, &options).await?, surface))
     }
 
+    /// The instance, to make a window's surface (on the thread that
+    /// owns the window).
+    pub fn instance(&self) -> &wgpu::Instance {
+        &self.instance
+    }
+
     /// The backend this GPU runs on.
     pub fn backend(&self) -> Backend {
         self.backend

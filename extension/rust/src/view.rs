@@ -4,8 +4,10 @@ use std::path::Path;
 
 use graphics_image::save_png;
 use xetal_ext_sdk::{OwnedError, Value, number, text};
+use xetal_ext_ui::{frame_wanted, frames_dir};
 
 use crate::state::{floats, id, ints, with};
+use crate::window::before_frame;
 
 pub(crate) fn camera(_: &[Value]) -> Result<Value, OwnedError> {
     with(|g| g.camera_create()).map(Value::Int)
@@ -37,10 +39,29 @@ pub(crate) fn render(args: &[Value]) -> Result<Value, OwnedError> {
         ));
     };
     let (_, items) = ints(&args[1], "a graphics id")?;
-    with(|g| {
+    let frame = before_frame(target)?;
+    let calls = with(|g| {
         g.scene_render(target, camera, &items)?;
-        Ok(Value::Int(g.metrics().draw_calls as i64))
-    })
+        Ok(g.metrics().draw_calls as i64)
+    })?;
+    if let Some((window, n)) = frame {
+        saved(target, window, n)?;
+    }
+    Ok(Value::Int(calls))
+}
+
+/// With XETAL_FRAMES=DIR, a window's frame n saved as
+/// DIR/graphics-WINDOW-N.png (only those in XETAL_FRAMES_ONLY, if set).
+fn saved(target: i64, window: usize, n: u64) -> Result<(), OwnedError> {
+    let Some(dir) = frames_dir().filter(|_| frame_wanted(n)) else {
+        return Ok(());
+    };
+    let img = with(|g| g.target_read(target))?;
+    let path = dir.join(format!("graphics-{window}-{n}.png"));
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| OwnedError::failure(e.to_string()))?;
+    }
+    save_png(&img, &path).map_err(OwnedError::failure)
 }
 
 pub(crate) fn save(args: &[Value]) -> Result<Value, OwnedError> {

@@ -1,6 +1,7 @@
 # cargo
 /target/
 /extension/rust/target/
+/host/target/
 **/*.rs.bk
 
 # reg-rs: .rgt + .out baselines are committed; .tdb* files are caches

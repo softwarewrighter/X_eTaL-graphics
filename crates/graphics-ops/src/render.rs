@@ -10,12 +10,15 @@ use graphics_wgpu::{CLEAR, FORMAT, Gpu, Readback, depth_view, extent};
 
 use crate::Graphics;
 use crate::graphics::Mesh;
+use crate::present::Window;
 
 pub(crate) struct Target {
     texture: wgpu::Texture,
-    view: wgpu::TextureView,
+    pub(crate) view: wgpu::TextureView,
     depth: wgpu::TextureView,
-    size: Size,
+    pub(crate) size: Size,
+    /// The window each frame is shown in, if any.
+    pub(crate) window: Option<Window>,
 }
 
 /// One thing a frame draws.
@@ -41,7 +44,9 @@ impl Target {
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: FORMAT,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT
+                | wgpu::TextureUsages::COPY_SRC
+                | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
         let view = texture.create_view(&Default::default());
@@ -51,6 +56,7 @@ impl Target {
             view,
             depth,
             size,
+            window: None,
         })
     }
 }
@@ -90,7 +96,7 @@ impl Graphics {
         self.gpu.queue.submit([encoder.finish()]);
         self.frames += 1;
         self.last = cost;
-        Ok(())
+        self.show(target)
     }
 
     /// The pixels of `target`'s last frame.

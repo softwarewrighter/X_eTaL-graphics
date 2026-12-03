@@ -4,7 +4,9 @@
 ## data goes in as numeric arrays; every mistake is an error with a
 ## message.
 ## Import: "gx:" u_se< "Graphics"
-## Run with xetal-x (xetal-x --ext DIR puts this directory on XETAL_PATH).
+## Run with xetal-xg (host/: graphics linked in, windows served), or
+## for offscreen targets only with xetal-x --ext DIR (which puts this
+## directory on XETAL_PATH). Functions of no argument take @ (Unit).
 ## Each signature line is written out by the binding macro (Ffi.xtlm).
 ## Ids go as `int` (sent whole: an id is up to 2^48, more digits than a
 ## printed Float keeps).
@@ -16,13 +18,14 @@
 ## and every id it gave; the backend opened. An unavailable backend is
 ## an error naming those there are (no silent fallback).
 "o_pen! : text -> text"                ffi:b_ind< "graphics/open"
-## gx:c_apabilities 0: the GPU's optional features by name, a space
+## gx:c_apabilities @: the GPU's optional features by name, a space
 ## between ("ray-query timestamp-query ...").
 "c_apabilities : unit -> text"          ffi:b_ind< "graphics/capabilities"
-## gx:m_etrics 0: frames rendered, the last frame's draw calls and bytes
+## gx:m_etrics @: frames rendered, the last frame's draw calls and bytes
 ## uploaded, and the resources live now (four Ints).
 "m_etrics : unit -> ints"               ffi:b_ind< "graphics/metrics"
-## gx:r_elease! id: free the resource; its id is refused from now on; 1.
+## gx:r_elease! id: free the resource (a window closes); its id is refused
+## from now on; 1.
 "r_elease! : int -> int"                ffi:b_ind< "graphics/release"
 
 ## gx:t_arget! width height: an offscreen target that size (pixels),
@@ -51,7 +54,7 @@
 ## (places as for gx:s_prites!), keeping their id.
 "p_lace! : int float -> int"            ffi:b_ind< "graphics/sprites_set"
 
-## gx:c_amera! 0: a camera, at first the cube's view with no fog; its id.
+## gx:c_amera! @: a camera, at first the cube's view with no fog; its id.
 "c_amera! : unit -> int"                ffi:b_ind< "graphics/camera"
 ## camera gx:o_rbit! degrees: the turning cube's view -- an object at the
 ## origin seen from about 2.8 meters, a little above, turned that far
@@ -72,6 +75,23 @@
 "r_ender! : int int -> int"             ffi:b_ind< "graphics/render"
 ## target gx:s_ave! path: the target's last frame as a PNG file; 1.
 "s_ave! : int text -> int"              ffi:b_ind< "graphics/save"
+
+## "title" gx:w_indow! width height: a native window that size (points)
+## showing a target; the target's id, drawn with gx:r_ender! like any
+## other (its size follows the window's, in pixels). Needs xetal-xg, the
+## host that serves windows with graphics linked in; with
+## XETAL_HEADLESS=1 no window opens and events come from XETAL_EVENTS.
+## Release the id to close the window.
+"w_indow! : text int -> int"            ffi:b_ind< "graphics/window"
+## gx:n_ext! window: the next event -- "frame" (time to draw: once a
+## display refresh), "key NAME" (q, Escape, ArrowLeft, Space, ...),
+## "click left X Y" or "click right X Y" (logical pixels), "resize W H"
+## (pixels) or "close" -- waiting at most until the next frame.
+"n_ext! : int -> text"                  ffi:b_ind< "graphics/next"
+## gx:c_ontrols! window: the mouse dragged since last asked (x y,
+## pixels, left button held), then 1 or 0 for each key held: w a s d
+## space shift and the arrows left right up down.
+"c_ontrols! : int -> floats"            ffi:b_ind< "graphics/controls"
 
 ## The native package behind these functions.
 l:package := "graphics"
