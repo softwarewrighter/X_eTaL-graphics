@@ -1,0 +1,125 @@
+## 04 maze: a first-person walk through levels/maze.map. The level is
+## read and worked out here -- which cells are walls of what, how lit
+## each cell is, where the sprites stand, where the walk starts -- and
+## sent once as arrays (one grid call, one sprites call). Two views are
+## drawn offscreen and saved as work/demos/04-maze-start.png and
+## work/demos/04-maze-sprites.png; then, in a window, each frame the
+## mouse turns the view (drag) and the keys walk (w a s d or the
+## arrows), stopping at walls, all computed here and sent as one camera
+## call. Stop with q, Escape or closing the window.
+## Run from the repository's root: just xg demos/04-maze.xtl
+## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,keydown w,frame,frame,key q" xetal-xg demos/04-maze.xtl
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+### The level, a character a cell (levels/maze.map says what each
+## means): `.` open, `,` open and dark, `# S P T` walls of brick,
+## stone, planks and tiles, `^ > v <` the start facing north, east,
+## south or west, `l b p` a lamp, a barrel or a plant.
+
+text := []N_GET "levels/maze.map"
+cells := m_ix (text != f_irst "\n") p_artition text
+width := 2 s_elect s_hape cells
+
+## Cell codes: 0 open, 1 to 4 the wall's material.
+materials := "#SPT" i_ndexOf cells
+codes := materials * materials <= 4
+
+## How lit each cell is: a dark cell 89/255 (as the renderer stores
+## 0.35), any other fully.
+light := 1.0 - (1.0 - 89.0 / 255.0) * f_loat cells = f_irst ","
+
+## Cells are 2 meters square; cell k (from 0, row by row) has its
+## middle at these x and z.
+size := 2.0
+u:m_iddle := { k -> size * 0.5 + f_loat (k m_od width) c_at f_loor (f_loat k) / f_loat width }
+
+## Sprites: x z and the kind (0 lamp, 1 barrel, 2 plant), row by row.
+placed := (w_here r_avel cells m_ember? "lbp") - 1
+kinds := ("lbp" i_ndexOf (r_avel cells)) - 1
+u:s_prite := { k -> (u:m_iddle k) c_at f_loat (k + 1) s_elect kinds }
+places := m_ix '{ k -> u:s_prite k } m_ap placed
+
+## The start: its cell's middle, at eye height (1.6 m), facing its arrow.
+first := (f_irst w_here r_avel cells m_ember? "^>v<") - 1
+start := u:m_iddle first
+facing := 90.0 * f_loat ("^>v<" i_ndexOf (first + 1) s_elect r_avel cells) - 1
+
+grid := light gx:g_rid! codes
+sprites := gx:s_prites! places
+camera := (gx:c_amera! @) gx:f_og! 0.12
+items := grid c_at sprites
+
+### Offscreen: from the start, and among the sprites.
+
+picture := gx:t_arget! 320 180
+u:v_iew := { eye ->
+  _ := camera gx:e_ye! eye
+  (picture c_at camera) gx:r_ender! items
+}
+_ := u:v_iew (1 s_elect start) c_at 1.6 c_at (2 s_elect start) c_at facing c_at 0.0
+_ := picture gx:s_ave! "work/demos/04-maze-start.png"
+_ := u:v_iew 19.0 1.6 21.0 270.0 -5.0
+_ := picture gx:s_ave! "work/demos/04-maze-sprites.png"
+
+### Walking: a body 0.3 m from its middle to each side, 4 m a second at
+## 60 frames a second, turning 0.12 degrees a pixel dragged.
+
+## Whether a body at x z overlaps a wall: the cells under its corners.
+u:w_all := { p ->
+  xs := f_loor ((1 s_elect p) + -0.3 0.3) / size
+  zs := f_loor ((2 s_elect p) + -0.3 0.3) / size
+  at := 1 + r_avel (width * zs) '+ t_able xs
+  ('+ r_/ at s_elect r_avel codes) > 0
+}
+
+## The pose x z yaw pitch moved by the controls (drag x y, then w a s
+## d space shift and the arrows left right up down held): turned, then
+## walked along the ground, x then z, each stopping at a wall.
+u:w_alk := { v ->
+  k := 4 d_rop v
+  yaw := (3 s_elect v) + 0.12 * 1 s_elect k
+  pitch := -89.0 m_ax 89.0 m_in (4 s_elect v) - 0.12 * 2 s_elect k
+  ahead := (1.0 m_in (3 s_elect k) + 11 s_elect k) - 1.0 m_in (5 s_elect k) + 12 s_elect k
+  right := (1.0 m_in (6 s_elect k) + 10 s_elect k) - 1.0 m_in (4 s_elect k) + 9 s_elect k
+  step := (4.0 / 60.0) / 1.0 m_ax s_qrt (ahead * ahead) + right * right
+  turn := yaw * 3.141592653589793 / 180.0
+  dx := step * (ahead * s_in turn) + right * c_os turn
+  dz := step * (right * s_in turn) - ahead * c_os turn
+  x := 1 s_elect v
+  z := 2 s_elect v
+  x1 := x + dx * f_loat 1 - u:w_all (x + dx) c_at z
+  z1 := z + dz * f_loat 1 - u:w_all x1 c_at z + dz
+  x1 c_at z1 c_at yaw c_at pitch
+}
+
+### In a window: walk and draw on every "frame"; stop on close, q or
+## Escape.
+
+window := "04 maze" gx:w_indow! 960 540
+
+u:s_top := { event ->
+  ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
+}
+
+## The state: stopped (0 or 1), frames drawn, then the pose x z yaw
+## pitch.
+u:s_tep := { state ->
+  (1 s_elect state) > 0 ? state
+  event := gx:n_ext! window
+  u:s_top event ? 1.0 c_at 1 d_rop state
+  (event m_atch "frame") = 0 ? state
+  pose := u:w_alk (2 d_rop state) c_at gx:c_ontrols! window
+  _ := camera gx:e_ye! (1 s_elect pose) c_at 1.6 c_at 1 d_rop pose
+  _ := (window c_at camera) gx:r_ender! items
+  0.0 c_at (1.0 + 2 s_elect state) c_at pose
+}
+
+final := 100000 'u:s_tep p_ower 0.0 0.0 c_at start c_at facing c_at 0.0
+_ := p_rint! "frames " c_at f_ormat f_loor 2 s_elect final
+_ := p_rint! "at " c_at f_ormat 2 d_rop final
+_ := gx:r_elease! window
+"done"

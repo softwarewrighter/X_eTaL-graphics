@@ -56,6 +56,7 @@ adapter details recorded here.
 | 2026-12-03 | super.local | macos    | metal   | --     | an X_eTaL program's window through `xetal-xg` (host/tests/window-events.xtl, 64x48 points on a 60 Hz 1920x1080 display, Screen Sharing connected): the window opens, frames draw and present, a frame saved with XETAL_FRAMES looks right; 240 frames (a release build) in 3.86 s, about 62 fps at the display's 60 Hz (41 fps before `gx:n_ext!` kept a steady cadence) | ok |
 | 2026-12-03 | super.local | macos    | metal   | --     | demos/01-triangle.xtl through `xetal-xg`: offscreen and window frames (headless) match the triangle golden; on screen, 180 steps (179 frames) in 3.18 s including startup, the display's 60 Hz | ok |
 | 2026-12-03 | super.local | macos    | metal   | --     | demos/02-transformations.xtl through `xetal-xg`: offscreen and the first window frame (headless) match cube-30; on screen, 180 steps (179 frames) in 3.14 s including startup, the display's 60 Hz, 1 draw call and 192 bytes uploaded a frame | ok |
+| 2026-12-03 | super.local | macos    | metal   | --     | demos/04-maze.xtl through `xetal-xg`: offscreen views (headless) match maze-start and maze-sprites; scripted walks stop at walls; on screen at 960x540, 180 steps (179 frames) in 3.15 s including startup, the display's 60 Hz | ok |
 | 2026-12-03 | super.local | macos    | metal   | --     | keys, clicks and drags in an `xetal-xg` window by hand | not run: nobody at the screen (the same events, scripted, reach the program headlessly: reg-rs host-window-events) |
 
 ## Verified results matrix

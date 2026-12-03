@@ -403,11 +403,18 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   draw calls and bytes uploaded are read back with `gx:m_etrics`.
   Saved at 30 degrees as `work/demos/02-transformations.png`, which
   matches the cube-30 golden.
+- `demos/04-maze.xtl`: a first-person walk through `levels/maze.map`,
+  which the program reads and turns into arrays itself (cell codes,
+  light, sprites, the start), sent once. Drag to look, w a s d or the
+  arrows to walk; walls stop you. Two views are saved in
+  `work/demos/` and match the maze goldens. Run it from the
+  repository's root (it reads `levels/maze.map` from there).
 
 ```
 just xg demos/01-triangle.xtl
 XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" just xg demos/01-triangle.xtl
 just xg demos/02-transformations.xtl
+just xg demos/04-maze.xtl
 ```
 
 ## Related repositories

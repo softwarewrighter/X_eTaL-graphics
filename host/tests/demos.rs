@@ -102,3 +102,33 @@ fn the_transformations_demo_turns_the_cube_and_reads_its_metrics_back() {
         "the second frame turned"
     );
 }
+
+#[test]
+fn the_maze_demo_reads_the_level_draws_the_goldens_and_walks() {
+    let dir = scratch("04-maze");
+    std::os::unix::fs::symlink(root().join("levels"), dir.join("levels")).unwrap();
+    let events = "frame,keydown w,frame,frame,keyup w,drag 750 0,frame,key q";
+    let Some(out) = run_demo("04-maze.xtl", &dir, events) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(lines[1], "frames 4", "{out}");
+    let pose: Vec<f64> = lines[2]
+        .strip_prefix("at ")
+        .expect("a pose line")
+        .split(' ')
+        .map(|v| v.parse().unwrap())
+        .collect();
+    // From the start (cell 1 1, facing east), two steps of 4/60 m east,
+    // then a quarter turn right (750 pixels at 0.12 degrees).
+    assert!((pose[0] - (3.0 + 2.0 * 4.0 / 60.0)).abs() < 1e-9, "{out}");
+    assert_eq!(&pose[1..], [3.0, 180.0, 0.0], "{out}");
+    for name in ["maze-start", "maze-sprites"] {
+        check(
+            name,
+            backend,
+            &dir.join(format!("work/demos/04-{name}.png")),
+        );
+    }
+}
