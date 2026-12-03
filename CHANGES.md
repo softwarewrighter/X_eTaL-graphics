@@ -21,6 +21,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-12-03
+
+- 10:17 `fix` `just warnings` ran on no workspace with macOS's bash 3.2: an empty skip list is unbound under `set -u`; it is now expanded only when set. It finds the three workspaces (the root, extension/rust and, from Saga 2 step 6, host) and reports no warnings.
+
 ## 2026-12-02
 
 - 19:55 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes (after `just pins`, which the extension workspace needs: it builds on the pinned X_eTaL-extensions under work/).
