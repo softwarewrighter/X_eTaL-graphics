@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 18:33 `chore` agentrail: step 4's recorded commit remapped after rebasing it onto the CLAUDE.md change pushed from another session.
 - 18:33 `fix` no warnings with cargo 1.100: graphics-web's browser-only dependencies (wasm-bindgen, wasm-bindgen-futures, web-sys, js-sys) are declared for wasm32 only, which its `unused_dependencies` lint asked for in native builds; `cargo build --all-targets` is clean again, and the wasm32 build still checks.
 - 18:32 `chore` agentrail: Saga 2 step 4 (extension-abi) complete.
 - 18:32 `feat` the graphics extension (Saga 2 step 4): extension/ is the `graphics` package: extension.toml and an ABI V1 library through xetal-ext-sdk at EXTENSIONS_COMMIT, 16 functions over graphics-ops, each with its X_eTaL signature and a one-line doc (ids or pairs on the left, arrays on the right); the program's mistakes are InvalidArgument errors, the GPU's ExtensionFailure, never panics. A test loads it through xetal-ext-loader as a shared library and linked statically and draws the triangle (matching its golden). Its own workspace (work/ and extension/ excluded from the root); `just extension` (in the gate) clones the pins and checks and tests it; docs/xetal-asks.md ask G7 (the loader's library search and newer cargo).
