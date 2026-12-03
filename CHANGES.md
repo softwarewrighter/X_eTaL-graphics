@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
 - 10:55 `chore` agentrail: Saga 2 step 3 (graphics-ops) complete.
 - 10:55 `feat` the operations as a Rust API (Saga 2 step 3): a new crate, graphics-ops, what the extension will wrap one function each: open, capabilities, metrics, release; offscreen targets; flat meshes (x y r g b), lit meshes (12 Floats a vertex, Int indices), grids (cell codes and light), sprites (x z kind); cameras (the cube's orbit or a first-person eye, with fog); `scene_render(target, camera, items)` and `target_read`. Resources are graphics-ids Ints checked on every use (now with `get_mut`); every bad array or id is a message. The triangle, cube-30, maze-start and maze-sprites drawn through it match their goldens on Metal, KosmicKrisp and MoltenVK (`just goldens-kk`/`goldens-mvk` run them too). The triangle pipeline takes any flat vertices; graphics-wgpu exposes the device, queue and adapter and its readback.
 - 07:12 `chore` agentrail: Saga 2 step 2 (resource-ids) complete.
