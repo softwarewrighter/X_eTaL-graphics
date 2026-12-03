@@ -25,6 +25,10 @@ build-windows:
 pins *args="":
     scripts/pins.sh {{args}}
 
+# The graphics extension package: pins, fmt, clippy, its loader tests (just extension build: the library only)
+extension *args="":
+    scripts/extension.sh {{args}}
+
 # Run every test
 test:
     cargo test --workspace

@@ -139,3 +139,19 @@ package or GPU path is planned there.
   should it draw through `graphics` (this repository's package), or
   should scene gain its own wgpu path? Until answered, `graphics` is
   a separate package with its own facade and does not replace scene.
+
+## Found while building
+
+### The loader's library search and newer cargo
+
+Saga 2 step 4: an extension's own integration tests cannot find its
+shared library among the test binary's ancestors with cargo 1.100,
+which builds the library in target/debug/build/PACKAGE/HASH/out under
+another HASH than the test binary (xetal-ext-loader's own test, which
+loads hello as a dependency, is not affected: dependencies are copied
+to target/debug). extension/rust/tests/loader.rs searches those
+directories itself.
+
+- **Ask G7** (X_eTaL-extensions, small): a helper in xetal-ext-loader
+  (or the template's test) that finds a package's freshly built
+  library under cargo's per-unit build directories.

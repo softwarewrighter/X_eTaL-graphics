@@ -323,6 +323,7 @@ crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos and per-platform window and driver code
 crates/graphics-native   xetal-gfx, the command line
 crates/graphics-web      the live demo: the renderer in a browser canvas (WebGPU)
+extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
@@ -331,6 +332,23 @@ levels/                  grid maps (the maze)
 sagas/                   saga plans kept for later (just start-saga NAME)
 scripts/                 the gate, target checks, goldens, CHANGES.md check
 docs/                    platforms, design notes
+```
+
+## The graphics extension
+
+`extension/` is the `graphics` package for X_eTaL programs: an
+`extension.toml` and an ABI V1 library built with X_eTaL-extensions'
+SDK. Its functions (`open`, `target`, `flat`, `mesh`, `grid`,
+`sprites`, `camera`, `eye`, `fog`, `render`, `save`, `metrics`,
+`release`, ...) take numbers and numeric arrays and return Int ids;
+every mistake is an error with a message. It builds on X_eTaL and
+X_eTaL-extensions at the commits in `XETAL_COMMIT` and
+`EXTENSIONS_COMMIT`, cloned into `work/`:
+
+```
+just pins             # clone both at their pinned commits into work/
+just extension        # check and test the package (loaded both ways)
+just extension build  # the shared library only
 ```
 
 ## Related repositories

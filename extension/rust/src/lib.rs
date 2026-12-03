@@ -1,0 +1,37 @@
+//! graphics: GPU drawing for X_eTaL programs. Each function wraps one
+//! operation of graphics-ops; resources are Int ids, data arrives as
+//! numeric arrays, and every failure is an ABI error with a message
+//! (InvalidArgument for what the program passed, ExtensionFailure for
+//! the GPU), never a panic. One graphics is open at a time.
+
+mod make;
+mod setup;
+mod state;
+mod view;
+
+use make::{flat, grid, mesh, sprites, sprites_set, target};
+use setup::{capabilities, metrics, open, release};
+use view::{camera, eye, fog, orbit, render, save};
+
+xetal_ext_sdk::xetal_extension! {
+    name: "graphics",
+    version: env!("CARGO_PKG_VERSION"),
+    functions: {
+        open: 1, "Char -> Char", "open backend (auto, metal, vulkan, dx12, gl): the GPU, replacing any open one; the backend opened.";
+        capabilities: 0, "Unit -> Char", "The GPU's optional features, by name, a space between.";
+        metrics: 0, "Unit -> Int", "frames rendered, the last frame's draw calls and bytes uploaded, resources live.";
+        release: 1, "Num a => a -> Int", "release id: free the resource; the id is refused from now on.";
+        target: 1, "Num a => a -> Int", "target width height: an offscreen target; its id.";
+        flat: 1, "Num a => a -> Int", "flat vertices (3n by 5: x y in clip space, red green blue): flat triangles; their id.";
+        mesh: 2, "(Num a, Num b) => a -> b -> Int", "vertices (n by 12: x y z, normal, red green blue, u v, layer) mesh indices (3m): a lit mesh; its id.";
+        grid: 2, "(Num a, Num b) => a -> b -> Int", "light (0 to 1: one, or depth by width) grid codes (depth by width: 0 open, 1 to 4 a wall material): a grid level; its id.";
+        sprites: 1, "Num a => a -> Int", "sprites places (n by 3: x z kind; 0 lamp, 1 barrel, 2 plant): sprites standing on the floor; their id.";
+        sprites_set: 2, "(Num a, Num b) => a -> b -> Int", "id sprites_set places (n by 3): replace the sprites, keeping the id.";
+        camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
+        orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";
+        eye: 2, "(Num a, Num b) => a -> b -> Int", "camera eye x y z yaw pitch: a first-person camera (meters, degrees).";
+        fog: 2, "(Num a, Num b) => a -> b -> Int", "camera fog density: fog toward the background (0 none).";
+        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites) in order; the draw calls made.";
+        save: 2, "Num a => a -> Char -> Int", "target save path: the target's last frame as a PNG.";
+    }
+}

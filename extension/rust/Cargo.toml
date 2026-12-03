@@ -1,0 +1,34 @@
+[package]
+name = "xetal-ext-graphics"
+version = "0.1.0"
+description = "The graphics extension: GPU drawing for X_eTaL programs over ABI V1"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
+
+# Its own workspace: the SDK and loader come from the pinned
+# X_eTaL-extensions in work/ (scripts/pins.sh), which the root workspace
+# must build without.
+[workspace]
+
+[lib]
+name = "xetal_ext_graphics"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+graphics-ops = { path = "../../crates/graphics-ops" }
+graphics-image = { path = "../../crates/graphics-image" }
+xetal-ext-sdk = { path = "../../work/extensions/crates/xetal-ext-sdk" }
+
+[dev-dependencies]
+xetal-ext-loader = { path = "../../work/extensions/crates/xetal-ext-loader" }
+
+[features]
+# Link statically beside other extensions (a host binary, a browser
+# page): no unmangled entry point.
+static = []
+
+[lints.rust]
+# deny, not forbid: the SDK macro allows it for its generated trampolines only
+unsafe_code = "deny"
