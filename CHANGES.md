@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-02
 
+- 18:51 `chore` agentrail: Saga 2 step 5 (facade) complete.
 - 18:51 `feat` the facade (Saga 2 step 5): extension/lib/Graphics.xtl, the graphics package's X_eTaL side, one Ffi.xtlm line a native function with a doc comment each (`"gx:" u_se< "Graphics"`: gx:o_pen!, gx:t_arget!, gx:f_lat!, gx:m_esh!, gx:g_rid!, gx:s_prites!, gx:p_lace!, gx:c_amera!, gx:o_rbit!, gx:e_ye!, gx:f_og!, gx:r_ender!, gx:s_ave!, gx:m_etrics, gx:c_apabilities, gx:r_elease!); ids are sent as whole numbers. reg-rs `graphics-types` pins its types (`xetal-x type`), with xetal-x built from the pins (`just xetal-x`, run by scripts/reg.sh); a test checks it binds every native function once. Ask G8: a cargo 1.100 warning in the pinned X_eTaL-extensions.
 - 18:33 `chore` agentrail: step 4's recorded commit remapped after rebasing it onto the CLAUDE.md change pushed from another session.
 - 18:33 `fix` no warnings with cargo 1.100: graphics-web's browser-only dependencies (wasm-bindgen, wasm-bindgen-futures, web-sys, js-sys) are declared for wasm32 only, which its `unused_dependencies` lint asked for in native builds; `cargo build --all-targets` is clean again, and the wasm32 build still checks.
