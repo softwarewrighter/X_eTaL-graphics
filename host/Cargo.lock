@@ -5109,6 +5109,7 @@ name = "xetal-xg"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "graphics-image",
  "sigpipe",
  "xetal-base",
  "xetal-command",

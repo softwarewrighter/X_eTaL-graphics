@@ -1,6 +1,6 @@
 number = 7
 slug = "demo-triangle"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. demos/01-triangle.xtl (Saga 2 step 7): an X_eTaL program d..."
 role = "production"
 context_files = []

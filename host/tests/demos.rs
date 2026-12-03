@@ -1,0 +1,71 @@
+//! The demos in demos/, run headless through xetal-xg as a person runs
+//! them: what they draw offscreen and in their window matches the
+//! goldens the renderer's own scenes are held to.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use graphics_image::{Golden, Rgba8, Tolerance, load_png};
+
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
+}
+
+/// A fresh scratch directory under the repository's work/.
+fn scratch(name: &str) -> PathBuf {
+    let dir = root().join("work/host-tests").join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// Runs demos/FILE headless in `dir` with `events`, saving window
+/// frames in dir/frames; its stdout, or None (skipped) with no adapter.
+fn run_demo(file: &str, dir: &Path, events: &str) -> Option<String> {
+    let out = Command::new(env!("CARGO_BIN_EXE_xetal-xg"))
+        .arg(root().join("demos").join(file))
+        .current_dir(dir)
+        .env("XETAL_HEADLESS", "1")
+        .env("XETAL_EVENTS", events)
+        .env("XETAL_FRAMES", dir.join("frames"))
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    if stderr.contains("adapter found") {
+        eprintln!("SKIP: {}", stderr.trim());
+        return None;
+    }
+    assert!(out.status.success(), "{file} failed: {stderr}");
+    Some(String::from_utf8(out.stdout).unwrap())
+}
+
+fn check(name: &str, backend: &str, path: &Path) {
+    let img: Rgba8 = load_png(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let tolerance = Tolerance {
+        channel: 8,
+        pixels: img.size.pixels() / 200,
+    };
+    Golden::new(
+        root().join("tests/golden"),
+        root().join("work/golden"),
+        false,
+    )
+    .check(name, backend, &img, tolerance)
+    .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+}
+
+#[test]
+fn the_triangle_demo_draws_the_golden_offscreen_and_in_its_window() {
+    let dir = scratch("01-triangle");
+    let Some(out) = run_demo("01-triangle.xtl", &dir, "frame,frame,key q") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(&lines[1..], ["frames 2", "done"], "{out}");
+    check("triangle", backend, &dir.join("work/demos/01-triangle.png"));
+    for n in [1, 2] {
+        let frame = dir.join(format!("frames/graphics-1-{n}.png"));
+        check("triangle", backend, &frame);
+    }
+}

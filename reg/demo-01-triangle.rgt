@@ -1,0 +1,3 @@
+command = """rm -f work/demos/01-triangle.png; XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" ./host/target/release/xetal-xg demos/01-triangle.xtl | sed 's/^backend [a-z0-9]*$/backend BACKEND/' && test -s work/demos/01-triangle.png && echo saved"""
+exit_code = 0
+desc = "demos/01-triangle.xtl headless: drawn offscreen and saved, then two window frames until q"

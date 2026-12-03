@@ -324,6 +324,8 @@ crates/graphics-demo     the window demos and per-platform window and driver cod
 crates/graphics-native   xetal-gfx, the command line
 crates/graphics-web      the live demo: the renderer in a browser canvas (WebGPU)
 extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library)
+host/                    xetal-xg: xetal-x with graphics linked in, serving its windows
+demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
@@ -386,6 +388,20 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
 ```
 
 `host/tests/window-events.xtl` prints each event it receives.
+
+### Demos in X_eTaL
+
+`demos/` holds the demos written in X_eTaL, run with `xetal-xg`.
+
+- `demos/01-triangle.xtl`: the triangle, drawn once offscreen and
+  saved as `work/demos/01-triangle.png`, then in a window until it
+  closes or q or Escape is pressed. Both pictures match the triangle
+  golden (`host/tests/demos.rs` runs it headless).
+
+```
+just xg demos/01-triangle.xtl
+XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" just xg demos/01-triangle.xtl
+```
 
 ## Related repositories
 

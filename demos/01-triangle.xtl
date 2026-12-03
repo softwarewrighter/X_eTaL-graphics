@@ -1,0 +1,43 @@
+## 01 triangle: one triangle, red, green and blue at its corners, the
+## colors blended across it. Drawn once offscreen and saved as
+## work/demos/01-triangle.png, then in a window, a frame each display
+## refresh, until the window closes or q or Escape is pressed.
+## Run: just xg demos/01-triangle.xtl
+## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" xetal-xg demos/01-triangle.xtl
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+## Three rows, one a corner: x y in clip space (-1 to 1, y up), then
+## red green blue.
+triangle := gx:f_lat! 3 5 r_eshape 0 0.7 1 0 0  -0.7 -0.6 0 1 0  0.7 -0.6 0 0 1
+
+## Offscreen: a 256 by 256 target, drawn with no camera (0), saved.
+picture := gx:t_arget! 256 256
+_ := (picture c_at 0) gx:r_ender! triangle
+_ := picture gx:s_ave! "work/demos/01-triangle.png"
+
+## In a window: draw on every "frame"; stop on close, q or Escape.
+## s_tep carries the frames drawn so far, n; stopping turns it into
+## -1 - n, which every later step keeps, so the count survives.
+window := "01 triangle" gx:w_indow! 256 256
+u:s_top := { event ->
+  ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
+}
+u:s_tep := { n ->
+  n < 0 ? n
+  event := gx:n_ext! window
+  u:s_top event ? -1 - n
+  (event m_atch "frame") > 0 ? (n + 1) + 0 * (window c_at 0) gx:r_ender! triangle
+  n
+}
+u:c_ount := { n ->
+  n < 0 ? -1 - n
+  n
+}
+frames := u:c_ount 100000 'u:s_tep p_ower 0
+_ := p_rint! "frames " c_at f_ormat frames
+_ := gx:r_elease! window
+"done"
