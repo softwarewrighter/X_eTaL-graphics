@@ -69,3 +69,36 @@ fn the_triangle_demo_draws_the_golden_offscreen_and_in_its_window() {
         check("triangle", backend, &frame);
     }
 }
+
+#[test]
+fn the_transformations_demo_turns_the_cube_and_reads_its_metrics_back() {
+    let dir = scratch("02-transformations");
+    let Some(out) = run_demo("02-transformations.xtl", &dir, "frame,frame,key q") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        [
+            "frames 2",
+            "draw calls a frame 1.0",
+            "bytes uploaded a frame 192.0",
+            "done"
+        ],
+        "{out}"
+    );
+    check(
+        "cube-30",
+        backend,
+        &dir.join("work/demos/02-transformations.png"),
+    );
+    let first = dir.join("frames/graphics-1-1.png");
+    check("cube-30", backend, &first);
+    let second = load_png(&dir.join("frames/graphics-1-2.png")).unwrap();
+    assert_ne!(
+        load_png(&first).unwrap().data,
+        second.data,
+        "the second frame turned"
+    );
+}

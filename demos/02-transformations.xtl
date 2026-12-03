@@ -1,0 +1,89 @@
+## 02 transformations: a cube, each face its own color, turning. The
+## cube is built here as arrays and sent once; every frame the angle is
+## computed here and sent as a camera update, and the frame's metrics
+## (draw calls, bytes uploaded) are read back. Drawn once offscreen at
+## 30 degrees and saved as work/demos/02-transformations.png, then in a
+## window, turning 1.5 degrees a frame (90 a second at 60 Hz), until
+## the window closes or q or Escape is pressed.
+## Run: just xg demos/02-transformations.xtl
+## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" xetal-xg demos/02-transformations.xtl
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+### The cube: a unit cube centered on the origin, four corners a face
+## so each face has its own normal and color.
+
+## Each face's outward normal, the face's up and side directions
+## (side is up crossed with the normal), and its color.
+normals := f_loat 6 3 r_eshape 1 0 0  -1 0 0  0 1 0  0 -1 0  0 0 1  0 0 -1
+ups := f_loat 6 3 r_eshape 0 1 0  0 1 0  0 0 1  0 0 1  0 1 0  0 1 0
+sides := f_loat 6 3 r_eshape 0 0 -1  0 0 1  -1 0 0  1 0 0  1 0 0  -1 0 0
+colors := 6 3 r_eshape 0.9 0.3 0.25  0.25 0.75 0.8  0.35 0.8 0.35  0.8 0.35 0.75  0.3 0.45 0.9  0.9 0.8 0.3
+
+## The four corners of a face, counterclockwise seen from outside:
+## how far along the side and along the up direction.
+across := -1.0 1.0 1.0 -1.0
+along := -1.0 -1.0 1.0 1.0
+
+## A face's value repeated for its four corners: 24 rows, face by face.
+u:p_erCorner := { m -> 24 3 r_eshape 2 1 3 t_ranspose 4 6 3 r_eshape m }
+
+## Each corner at half the normal plus half the side and up offsets.
+corners := (4 6 3 r_eshape normals) + (across '* t_able sides) + along '* t_able ups
+positions := 24 3 r_eshape 2 1 3 t_ranspose 0.5 * corners
+
+## Texture coordinates 0 to 1 across each face; layer 0 (plain).
+uvs := 24 2 r_eshape 2 1 t_ranspose 2 4 r_eshape ((across + 1) / 2) c_at (1 - along) / 2
+vertices := positions c_at_2 (u:p_erCorner normals) c_at_2 (u:p_erCorner colors) c_at_2 uvs c_at_2 24 1 r_eshape 0.0
+
+## Two triangles a face, numbering that face's four corners.
+indices := r_avel (4 * (r_ange 6) - 1) '+ t_able 0 1 2 0 2 3
+
+cube := vertices gx:m_esh! indices
+camera := gx:c_amera! @
+
+### Offscreen: a 320 by 240 target, the cube at 30 degrees, saved.
+
+picture := gx:t_arget! 320 240
+_ := camera gx:o_rbit! 30
+_ := (picture c_at camera) gx:r_ender! cube
+_ := picture gx:s_ave! "work/demos/02-transformations.png"
+
+### In a window: turn and draw on every "frame"; stop on close, q or
+## Escape.
+
+window := "02 transformations" gx:w_indow! 320 240
+
+u:s_top := { event ->
+  ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
+}
+
+## One frame at angle degrees: the camera turned, the cube drawn, and
+## the frame's draw calls and bytes uploaded, read back.
+u:d_raw := { angle ->
+  _ := camera gx:o_rbit! angle
+  _ := (window c_at camera) gx:r_ender! cube
+  2 3 s_elect gx:m_etrics @
+}
+
+## The state: stopped (0 or 1), frames drawn, then the draw calls and
+## bytes uploaded summed over them.
+u:s_tep := { state ->
+  (1 s_elect state) > 0 ? state
+  event := gx:n_ext! window
+  u:s_top event ? 1 c_at 1 d_rop state
+  (event m_atch "frame") = 0 ? state
+  frames := 2 s_elect state
+  0 c_at (frames + 1) c_at (2 d_rop state) + u:d_raw 30 + 1.5 * f_loat frames
+}
+
+final := 100000 'u:s_tep p_ower 0 0 0 0
+frames := 2 s_elect final
+_ := p_rint! "frames " c_at f_ormat frames
+_ := p_rint! "draw calls a frame " c_at f_ormat (f_loat 3 s_elect final) / f_loat 1 m_ax frames
+_ := p_rint! "bytes uploaded a frame " c_at f_ormat (f_loat 4 s_elect final) / f_loat 1 m_ax frames
+_ := gx:r_elease! window
+"done"

@@ -1,6 +1,6 @@
 number = 8
 slug = "demo-transforms"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. demos/02-transformations.xtl (Saga 2 step 8): the cube's a..."
 role = "production"
 context_files = []

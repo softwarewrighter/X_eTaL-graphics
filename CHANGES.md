@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 15:08 `feat` demos/02-transformations.xtl (Saga 2 step 8): the cube built in X_eTaL from each face's normal, up and side (outer products), sent once as a mesh, then turned in an `xetal-xg` window 1.5 degrees a frame, the angle computed in X_eTaL and sent as a camera update, each frame's draw calls and bytes uploaded read back with gx:m_etrics and averaged (1 and 192). Saved at 30 degrees offscreen; host/tests/demos.rs compares it and the first window frame with cube-30 and checks the second turned; reg-rs demo-02-transformations.
 - 14:16 `chore` agentrail: Saga 2 step 7 (demo-triangle) complete.
 - 14:12 `feat` demos/01-triangle.xtl (Saga 2 step 7): the triangle drawn by an X_eTaL program offscreen (saved as work/demos/01-triangle.png) and in an `xetal-xg` window until close, q or Escape. host/tests/demos.rs runs it headless and compares the saved picture and the window frames with the triangle golden; reg-rs demo-01-triangle pins its output. README: demos in X_eTaL; host/ and demos/ in the layout.
 - 10:21 `chore` agentrail: Saga 2 step 6 (host-window) complete.

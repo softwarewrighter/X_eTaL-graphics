@@ -397,10 +397,17 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   saved as `work/demos/01-triangle.png`, then in a window until it
   closes or q or Escape is pressed. Both pictures match the triangle
   golden (`host/tests/demos.rs` runs it headless).
+- `demos/02-transformations.xtl`: a cube built in X_eTaL from each
+  face's normal, sent once, then turned: the angle is computed in
+  X_eTaL every frame and sent as a camera update, and each frame's
+  draw calls and bytes uploaded are read back with `gx:m_etrics`.
+  Saved at 30 degrees as `work/demos/02-transformations.png`, which
+  matches the cube-30 golden.
 
 ```
 just xg demos/01-triangle.xtl
 XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" just xg demos/01-triangle.xtl
+just xg demos/02-transformations.xtl
 ```
 
 ## Related repositories
