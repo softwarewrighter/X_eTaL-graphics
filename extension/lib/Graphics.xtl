@@ -1,0 +1,77 @@
+## Graphics.xtl -- the facade of the graphics extension: GPU drawing
+## (wgpu: Metal, Vulkan, DX12) for X_eTaL programs. Resources -- targets,
+## meshes, grids, sprites, cameras -- are Int ids, checked on every use;
+## data goes in as numeric arrays; every mistake is an error with a
+## message.
+## Import: "gx:" u_se< "Graphics"
+## Run with xetal-x (xetal-x --ext DIR puts this directory on XETAL_PATH).
+## Each signature line is written out by the binding macro (Ffi.xtlm).
+## Ids go as `int` (sent whole: an id is up to 2^48, more digits than a
+## printed Float keeps).
+
+"ffi:" u_se< "Ffi"
+
+## gx:o_pen! backend: open the GPU -- "auto" (the platform's first
+## choice), "metal", "vulkan", "dx12" or "gl" -- replacing any open one
+## and every id it gave; the backend opened. An unavailable backend is
+## an error naming those there are (no silent fallback).
+"o_pen! : text -> text"                ffi:b_ind< "graphics/open"
+## gx:c_apabilities 0: the GPU's optional features by name, a space
+## between ("ray-query timestamp-query ...").
+"c_apabilities : unit -> text"          ffi:b_ind< "graphics/capabilities"
+## gx:m_etrics 0: frames rendered, the last frame's draw calls and bytes
+## uploaded, and the resources live now (four Ints).
+"m_etrics : unit -> ints"               ffi:b_ind< "graphics/metrics"
+## gx:r_elease! id: free the resource; its id is refused from now on; 1.
+"r_elease! : int -> int"                ffi:b_ind< "graphics/release"
+
+## gx:t_arget! width height: an offscreen target that size (pixels),
+## for gx:r_ender! and gx:s_ave!; its id.
+"t_arget! : int -> int"                 ffi:b_ind< "graphics/target"
+## gx:f_lat! vertices: flat triangles, a 3n by 5 matrix -- x y in clip
+## space (-1 to 1, y up), then red green blue (0 to 1) -- three rows a
+## triangle, unlit, needing no camera; their id.
+"f_lat! : float -> int"                 ffi:b_ind< "graphics/flat"
+## vertices gx:m_esh! indices: a lit mesh. vertices is n by 12 -- x y z,
+## the normal's x y z, red green blue, u v, and the texture layer (0
+## plain, 1 brick, 2 stone, 3 planks, 4 tiles) -- and indices name the
+## vertices three a triangle (counterclockwise seen from outside); its id.
+"m_esh! : float int -> int"             ffi:b_ind< "graphics/mesh"
+## light gx:g_rid! codes: a grid level, codes a depth by width matrix --
+## 0 open (floor and ceiling), 1 brick, 2 stone, 3 planks, 4 tiles (a
+## wall) -- each cell 2 meters square, walls 2.5 high; light is how lit
+## each cell is, 0 to 1, one number for all or a matrix like codes;
+## its id. Only wall faces toward open cells are drawn.
+"g_rid! : float int -> int"             ffi:b_ind< "graphics/grid"
+## gx:s_prites! places: sprites standing on the floor and turning to face
+## the camera, an n by 3 matrix -- x z (meters) and the kind, 0 a lamp,
+## 1 a barrel, 2 a plant; their id.
+"s_prites! : float -> int"              ffi:b_ind< "graphics/sprites"
+## sprites gx:p_lace! places: the sprites moved, added or taken away
+## (places as for gx:s_prites!), keeping their id.
+"p_lace! : int float -> int"            ffi:b_ind< "graphics/sprites_set"
+
+## gx:c_amera! 0: a camera, at first the cube's view with no fog; its id.
+"c_amera! : unit -> int"                ffi:b_ind< "graphics/camera"
+## camera gx:o_rbit! degrees: the turning cube's view -- an object at the
+## origin seen from about 2.8 meters, a little above, turned that far
+## about the vertical (and a quarter as far about the horizontal); the
+## camera.
+"o_rbit! : int float -> int"            ffi:b_ind< "graphics/orbit"
+## camera gx:e_ye! x y z yaw pitch: a first-person eye at x y z (meters,
+## y up), looking along yaw (degrees, 0 toward -z, 90 toward +x) and
+## pitch (up positive, -89 to 89); the camera.
+"e_ye! : int float -> int"              ffi:b_ind< "graphics/eye"
+## camera gx:f_og! density: fog fading what is far into the background
+## (light falls to a third by 1.1/density meters); 0 is none; the camera.
+"f_og! : int float -> int"              ffi:b_ind< "graphics/fog"
+
+## (target c_at camera) gx:r_ender! items: clear the target and draw the
+## items -- meshes, grids, sprites -- in order, lit ones through the
+## camera (0: none, for flat items only); the draw calls made.
+"r_ender! : int int -> int"             ffi:b_ind< "graphics/render"
+## target gx:s_ave! path: the target's last frame as a PNG file; 1.
+"s_ave! : int text -> int"              ffi:b_ind< "graphics/save"
+
+## The native package behind these functions.
+l:package := "graphics"

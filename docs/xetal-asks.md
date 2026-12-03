@@ -155,3 +155,15 @@ directories itself.
 - **Ask G7** (X_eTaL-extensions, small): a helper in xetal-ext-loader
   (or the template's test) that finds a package's freshly built
   library under cargo's per-unit build directories.
+
+### A cargo 1.100 warning in the pinned workspace
+
+Saga 2 step 5: building xetal-x (and checking the SDK) at
+EXTENSIONS_COMMIT with cargo 1.100 warns "missing `[lints]` to
+inherit `[workspace.lints]`" for crates/xetal-x/Cargo.toml (cargo's new
+`missing_lints_inheritance` lint). The pinned copy is never edited
+here, so the warning shows in `just pins`, `just xetal-x` and the gate
+until the pin moves past a fix.
+
+- **Ask G8** (X_eTaL-extensions, small): add `[lints] workspace = true`
+  to crates/xetal-x/Cargo.toml (and any other member the lint names).

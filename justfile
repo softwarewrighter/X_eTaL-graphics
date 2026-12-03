@@ -29,6 +29,10 @@ pins *args="":
 extension *args="":
     scripts/extension.sh {{args}}
 
+# Build xetal-x (X_eTaL-extensions' host) from the pins; prints its path
+xetal-x:
+    scripts/xetal-x.sh
+
 # Run every test
 test:
     cargo test --workspace

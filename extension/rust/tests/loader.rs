@@ -200,3 +200,23 @@ fn a_program_draws_the_triangle_and_misuse_is_an_error() {
 fn root() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
 }
+
+#[test]
+fn the_facade_binds_every_native_function_once() {
+    let facade = std::fs::read_to_string(package().facade()).unwrap();
+    let mut bound: Vec<&str> = facade
+        .lines()
+        .filter_map(|l| l.split("ffi:b_ind< \"graphics/").nth(1))
+        .map(|rest| rest.trim_end_matches('"'))
+        .collect();
+    bound.sort_unstable();
+    let [r, _] = both();
+    let mut native: Vec<String> = r
+        .functions("graphics")
+        .iter()
+        .map(|f| f.name.clone())
+        .collect();
+    native.sort_unstable();
+    assert_eq!(bound, native);
+    assert!(facade.contains("l:package := \"graphics\""));
+}

@@ -341,7 +341,10 @@ docs/                    platforms, design notes
 SDK. Its functions (`open`, `target`, `flat`, `mesh`, `grid`,
 `sprites`, `camera`, `eye`, `fog`, `render`, `save`, `metrics`,
 `release`, ...) take numbers and numeric arrays and return Int ids;
-every mistake is an error with a message. It builds on X_eTaL and
+every mistake is an error with a message. Programs use them through
+the facade `extension/lib/Graphics.xtl` (`"gx:" u_se< "Graphics"`,
+then `gx:o_pen! "auto"`, `gx:t_arget! 640 480`, ...), whose comments
+document each function. It builds on X_eTaL and
 X_eTaL-extensions at the commits in `XETAL_COMMIT` and
 `EXTENSIONS_COMMIT`, cloned into `work/`:
 
@@ -349,6 +352,7 @@ X_eTaL-extensions at the commits in `XETAL_COMMIT` and
 just pins             # clone both at their pinned commits into work/
 just extension        # check and test the package (loaded both ways)
 just extension build  # the shared library only
+just xetal-x          # xetal-x, the host, from the pins (prints its path)
 ```
 
 ## Related repositories
