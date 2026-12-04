@@ -1,6 +1,6 @@
 number = 11
 slug = "bridge-retro"
-status = "pending"
+status = "in-progress"
 description = "Host: either. Close the bridge saga (Saga 2 step 11): README section, docs, r..."
 role = "meta"
 context_files = []

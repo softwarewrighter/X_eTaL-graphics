@@ -1,0 +1,1 @@
+Host: Arch. The benchmark on Linux (Saga 3 step 6): `xetal-gfx bench` on Vulkan (NVIDIA), GL and lavapipe; Saga 2's X_eTaL demos and 03-instancing through xetal-xg on Linux, headless against the goldens and on screen; results in bench/, docs/bench.md and docs/platforms.md. If this host is not the Arch machine, stop and say so.

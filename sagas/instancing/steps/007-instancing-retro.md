@@ -1,0 +1,1 @@
+Host: either. Close the instancing saga (Saga 3 step 7): the report in docs/bench.md (Metal, KosmicKrisp, NVIDIA, lavapipe; from X_eTaL and from Rust), README section, retrospective in docs/plan.md, Saga 5's step list for review; gate; complete --done; archive.

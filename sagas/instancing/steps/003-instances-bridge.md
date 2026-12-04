@@ -1,0 +1,1 @@
+Host: super.local. Instances from X_eTaL (Saga 3 step 3): the extension's functions and the facade's lines for step 2 (names settled in the step, each with a doc comment), graphics-types rebased; a test that an array built in X_eTaL draws step 2's golden; bridge-cost gains instances at 10,000 (all rows, and a part).

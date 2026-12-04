@@ -21,6 +21,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-12-04
+
+- 12:36 `plan` Saga 2 (the bridge) closed (step 11): its retrospective in docs/plan.md (what worked, what the bridge costs, surprises, what was not done: keys and mouse by hand, the X_eTaL demos off Metal); Saga 3 (instancing) proposed for review, seven steps in docs/plan.md and sagas/instancing/ (sprites moved in place first, then instances, their bridge, demo 03-instancing, the benchmark lab, the Arch runs, the retro). README: the X_eTaL maze in Start here.
+
 ## 2026-12-03
 
 - 20:52 `chore` agentrail: Saga 2 step 10 (bridge-cost) complete.

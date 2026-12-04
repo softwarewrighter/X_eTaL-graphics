@@ -44,6 +44,7 @@ just demo cube                  # a turning, lit cube with a depth buffer
 just demo cube metal off        # vsync off: as many frames as the GPU can draw
 just demo walk                  # walk through a small textured level: WASD or arrows, the mouse looks (click to grab)
 just demo maze                  # a maze from levels/maze.map; walls stop you
+just xg demos/04-maze.xtl       # the same maze written in X_eTaL (clones X_eTaL at its pin into work/ first)
 just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests

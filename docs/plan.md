@@ -255,7 +255,7 @@ platforms` loads it. In Saga 1 the three steps stay reserved for it.
   hardware is at hand, starting from docs/windows.md and step 3's
   prompt (in the archive).
 
-## Saga 2 -- X_eTaL bridge  [PROPOSED: for review]
+## Saga 2 -- X_eTaL bridge  [DONE 2026-12-04 on super.local, Metal]
 
 Goal: an X_eTaL program draws the triangle and the cube. Pin X_eTaL
 and X_eTaL-extensions; the `graphics` extension (ABI V1 + `Graphics.xtl`
@@ -280,7 +280,71 @@ Android results.
 | 8  | demo-transforms  | super.local | done 2026-12-03: `demos/02-transformations.xtl` builds the cube in X_eTaL (24 vertices of 12 Floats from each face's normal, up and side by outer products, 36 indices), sends it once (`gx:m_esh!`), draws it offscreen at 30 degrees (saved as work/demos/02-transformations.png), then in a window turns it 1.5 degrees a frame: the angle computed in X_eTaL and sent as a camera update (`gx:o_rbit!`), each frame's draw calls and bytes uploaded read back (`gx:m_etrics`) and summed; it prints the frames and the averages (1 draw call, 192 bytes a frame). host/tests/demos.rs compares the saved picture and the first window frame with cube-30, and checks that the second turned; reg-rs demo-02-transformations. On screen (Metal): 180 steps in 3.14 s with startup, the display's 60 Hz |
 | 8b | demo-maze        | super.local | done 2026-12-03 (agentrail step 9): `demos/04-maze.xtl` reads levels/maze.map itself (`[]N_GET`) and works out, as arrays, the cell codes (`i_ndexOf` into "#SPT"), the cell light (dark cells 89/255), the sprites (x z kind, row by row) and the start (cell middle, eye height 1.6, yaw from the arrow); one `gx:g_rid!` and one `gx:s_prites!` call send the level. Offscreen views from the start and among the sprites (320x180) match maze-start and maze-sprites. In a window (960x540) each frame turns the view by the drag (0.12 degrees a pixel, pitch limited to 89) and walks by the keys (w a s d or the arrows, 4 m/s at 60 frames a second, diagonals no faster), x then z, each axis stopping at the last step that keeps a 0.3 m body off the walls (the Rust walk slides flush to the wall; this stops up to a step short), then one `gx:e_ye!` call. host/tests/demos.rs checks the goldens and a short walk; reg-rs demo-04-maze walks east into a wall, turns by dragging and walks south into another (302 frames, release). On screen (Metal): 180 steps in 3.15 s with startup, the display's 60 Hz |
 | 9  | bridge-cost      | super.local | done 2026-12-03 (agentrail step 10): docs/bridge-cost.md, `just bridge-cost`: demos/bridge-cost.xtl through xetal-xg, timed with X_eTaL-extensions' clock (built in the pinned clone, scripts/clock.sh; xetal-xg now also looks for libraries in work/extensions/target/release, reg-rs host-ext-clock), beside graphics-ops' ops_cost example making the same calls from Rust. Metal: about 104,000 calls a second (0.0096 ms the smallest, 0.017 ms a camera update), a draw 0.12 ms either way, a maze frame about 0.1 ms; 10,000 sprites (30,000 Floats) 5.4 ms from X_eTaL against 1.3 ms from Rust, so the text costs about 4.1 ms (7.3 million Floats a second); computing them in X_eTaL 1.3 ms. Input to Saga 3: few calls a frame, arrays in; 10,000 x 4 Floats a frame would cost about 7 ms of 16.7 until E1. Found: `gx:p_lace!` rebuilds the sprites' pipeline and art (about 0.7 ms fixed, in graphics itself), to fix first in Saga 3 |
-| 10 | bridge-retro     | either      | README section, docs, retrospective, Saga 2b step list revised for review |
+| 10 | bridge-retro     | either      | done 2026-12-04 (agentrail step 11): this retrospective; Saga 3's steps proposed below (sagas/instancing/) for review |
+
+### Saga 2 retrospective (2026-12-04)
+
+What worked:
+
+- An X_eTaL program draws the triangle, the cube and the maze, through
+  X_eTaL-extensions' ABI V1 and a facade of Ffi.xtlm lines, at the
+  pinned commits, with no change to X_eTaL or X_eTaL-extensions: every
+  need went into docs/xetal-asks.md (G1 to G8, drafts, none filed).
+- The layers held: graphics-ops is the operations as a Rust API with
+  its own goldens; the extension is a thin shell over it; the facade
+  is one line a function. A picture drawn from X_eTaL is held to the
+  same golden as the one drawn from Rust, so each layer was checked
+  against the one below it.
+- The window host (P12, xetal-xg) kept xetal-x's behavior and added
+  only the graphics package: windows on the main thread, drawing and
+  vsync on the program's thread, frames at the display's 60 Hz.
+- Headless runs with scripted events (XETAL_HEADLESS, XETAL_EVENTS,
+  XETAL_FRAMES, as scene does) made every demo testable without a
+  screen: cargo tests compare frames with goldens, reg-rs pins the
+  output of a 302-frame walk.
+- Saga 2b's shapes were the right ones: the maze is one grid call, one
+  sprites call and one camera call a frame, and its calls cost well
+  under 1% of a frame.
+
+What the bridge costs (docs/bridge-cost.md):
+
+- About 104,000 calls a second; a draw costs the same from X_eTaL as
+  from Rust; Floats cross as text at about 7.3 million a second (nearly 3
+  times the figure bridge.md gave). Per-object calls do not scale;
+  arrays in few calls do, up to about 10,000 moving instances a frame
+  at 60 Hz, until the typed path (E1, ask G4).
+
+Surprises:
+
+- Writing X_eTaL took more tries than the Rust beneath it: Int and
+  Float do not mix (f_loat), strands are literals only, two-argument
+  user functions are called infix, operator lambdas quote their
+  function, e_ach wants scalars, t_ranspose is dyadic, there is no
+  s_um. Each was found by running, not by reading; the demos' comments
+  now show the working forms.
+- `gx:p_lace!` (graphics-ops `sprites_set`) rebuilds the sprites'
+  pipeline and art, about 0.7 ms even for one sprite: a cost in
+  graphics, not the bridge, found only by measuring from both sides.
+- Headless runs are still paced by `gx:n_ext!` (a tick at 60 Hz), so
+  a long scripted walk takes seconds; in a debug build the maze test
+  took 71 s, so the long walk moved to reg-rs (release) and the cargo
+  test walks four frames.
+- The clock extension had to be built inside the pinned clone
+  (scripts/clock.sh) and found there (xetal-xg's search); the pins
+  stayed unedited.
+
+Not done:
+
+- Keys and mouse by hand in an xetal-xg window: nobody was at the
+  screen. The same events, scripted, reach the programs.
+- The X_eTaL demos ran on Metal only: not on KosmicKrisp or MoltenVK
+  through xetal-xg, not on the Arch machine, not on the live page.
+- No ask was filed upstream (the user's decision).
+
+What Saga 3 starts from: rewrite instance buffers in place (sprites
+first, the 0.7 ms), instance arrays sent once and changed in part,
+and the benchmark measuring from X_eTaL and from Rust side by side,
+as bridge-cost did.
 
 ## The rendering roadmap  [PROPOSED 2026-12-01: for review]
 
@@ -380,6 +444,21 @@ instanced draw per mesh and material; incremental buffer updates;
 backend, resolution, vsync); a report comparing Metal and Vulkan on
 KosmicKrisp on super.local, Vulkan on the Arch machine's NVIDIA GPU,
 DX12 on Windows and Vulkan on Android.
+
+Steps  [PROPOSED 2026-12-04: for review], kept in sagas/instancing/
+(`just start-saga instancing` once Saga 2 is archived). Windows and
+Android stay deferred, so the report covers super.local and the Arch
+machine. Host super.local unless noted:
+
+| #  | Step slug        | Host        | Delivers |
+| -- | ---------------- | ----------- | -------- |
+| 1  | sprites-in-place | super.local | `sprites_set` rewrites the instance buffer only (grown when the count grows), not the pipeline and art; a test that a set keeps the pipeline; bridge-cost rerun (placing 1 sprite well under 0.7 ms) |
+| 2  | instances        | super.local | graphics-ops `instances_create(mesh, transforms)` (one row a cube: x y z, yaw, scale, color index; shape checked with messages) and `instances_set(id, first_row, rows)`, a partial update in place; one instanced draw per mesh; metrics count bytes uploaded; goldens at 100 and 10,000 on Metal, KosmicKrisp, MoltenVK |
+| 3  | instances-bridge | super.local | the extension and facade functions for step 2 (`gx:i_nstances!`, `gx:s_hift!` or as named then), graphics-types rebased; a test that an X_eTaL-built array draws the step 2 golden |
+| 4  | demo-instancing  | super.local | `demos/03-instancing.xtl` and `xetal-gfx demo instancing`: 100 to 100,000 cubes from transform arrays computed in X_eTaL, moving (all of them, or only some, sent in part); keys change the count; host/tests and reg-rs as for the other demos |
+| 5  | bench-lab        | super.local | `graphics-bench` (a crate and `xetal-gfx bench`): fixed scenes at fixed counts, recorded environment (host, GPU, driver, backend, resolution, vsync), JSON results under bench/; the same runs from X_eTaL (through xetal-xg) and from Rust; Metal vs KosmicKrisp; docs/bench.md |
+| 6  | bench-arch       | Arch        | the benchmark on Vulkan (NVIDIA), GL and lavapipe; Saga 2's X_eTaL demos through xetal-xg on Linux (headless and on screen); docs/platforms.md |
+| 7  | instancing-retro | either      | the report (docs/bench.md: Metal, KosmicKrisp, NVIDIA, lavapipe; from X_eTaL and from Rust), README, this retrospective, Saga 5's steps for review |
 
 ## Saga 4 -- browser parity
 
