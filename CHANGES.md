@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-03
 
+- 20:52 `chore` agentrail: Saga 2 step 10 (bridge-cost) complete.
 - 20:50 `feat` the bridge's cost measured (Saga 2 step 10): docs/bridge-cost.md and `just bridge-cost` (scripts/bridge-cost.sh), demos/bridge-cost.xtl through xetal-xg timed with X_eTaL-extensions' clock (scripts/clock.sh builds it in the pinned clone; xetal-xg now also loads libraries from work/extensions/target/release; reg-rs host-ext-clock), beside graphics-ops' new ops_cost example making the same calls from Rust. About 104,000 calls a second; 30,000 Floats cross in about 4.1 ms (7.3 million a second); a draw costs the same from either side. Found: `gx:p_lace!` rebuilds the sprites' pipeline and art (about 0.7 ms fixed), noted for Saga 3. Ask G4 updated with the figures.
 - 15:21 `chore` agentrail: Saga 2 step 9 (demo-maze) complete.
 - 15:18 `feat` demos/04-maze.xtl (Saga 2 step 9): a first-person walk through levels/maze.map, the level read and worked out in X_eTaL (cell codes, light, sprites, start) and sent as arrays in one grid and one sprites call; each frame the drag turns the view and the keys walk, stopping at walls, computed in X_eTaL and sent as one camera call. Offscreen views match maze-start and maze-sprites (host/tests/demos.rs, with a short walk); reg-rs demo-04-maze walks into two walls. 60 Hz on screen at 960x540.
