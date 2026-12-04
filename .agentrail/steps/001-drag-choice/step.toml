@@ -1,8 +1,9 @@
 number = 1
 slug = "drag-choice"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Which way a drag turns (Saga 3 step 0, the user's request ..."
 role = "production"
 context_files = []
 created_at = "2026-12-04T14:32:47"
-commits = []
+completed_at = "2026-12-04T14:35:29"
+commits = ["443dfc2bd80174d3fbd37694dfe5787691f34c10"]

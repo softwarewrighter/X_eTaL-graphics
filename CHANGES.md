@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 14:36 `chore` agentrail: Saga 3 step 0 (drag-choice) complete.
 - 14:35 `feat` which way a drag turns, the user's choice (Saga 3 step 0, after trying the maze by hand): in demos/04-maze.xtl a drag now grabs the view (drag right and the scene follows, turning the view left; drag down looks up), as panorama viewers do; `i` switches to moving the camera (as a first-person game's mouse) and back, printing which is on; `grab := 1` at the top of the file picks the start. host/tests/demos.rs drags in both modes; reg-rs demo-04-maze drags left for the same walk. The Rust `demo maze` keeps moving the camera (its cursor is hidden). Saga 3 (instancing) started.
 - 12:36 `chore` agentrail: the bridge saga (Saga 2) complete and archived.
 - 12:35 `plan` Saga 2 (the bridge) closed (step 11): its retrospective in docs/plan.md (what worked, what the bridge costs, surprises, what was not done: keys and mouse by hand, the X_eTaL demos off Metal); Saga 3 (instancing) proposed for review, seven steps in docs/plan.md and sagas/instancing/ (sprites moved in place first, then instances, their bridge, demo 03-instancing, the benchmark lab, the Arch runs, the retro). README: the X_eTaL maze in Start here.

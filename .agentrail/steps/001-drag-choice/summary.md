@@ -1,0 +1,1 @@
+demos/04-maze.xtl: drag grabs the view by default (grab := 1 at the top), i toggles to moving the camera and prints the mode; host test drags in both modes; reg-rs demo-04-maze drags left for the same walk; README, platforms (user's by-hand try), plan; gate green
