@@ -7,10 +7,17 @@
 ## mouse turns the view (drag) and the keys walk (w a s d or the
 ## arrows), stopping at walls, all computed here and sent as one camera
 ## call. Stop with q, Escape or closing the window.
+## A drag grabs the view (drag right and the scene follows the hand,
+## turning the view left; drag down looks up), as panorama and map
+## viewers do; i switches to moving the camera (drag right turns right,
+## drag down looks down, as a first-person game's mouse does) and back.
 ## Run from the repository's root: just xg demos/04-maze.xtl
 ## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,keydown w,frame,frame,key q" xetal-xg demos/04-maze.xtl
 
 "gx:" u_se< "Graphics"
+
+## What a drag does at the start: 1 grabs the view, 0 moves the camera.
+grab := 1
 
 backend := gx:o_pen! "auto"
 _ := p_rint! "backend " c_at backend
@@ -96,8 +103,8 @@ u:w_alk := { v ->
   x1 c_at z1 c_at yaw c_at pitch
 }
 
-### In a window: walk and draw on every "frame"; stop on close, q or
-## Escape.
+### In a window: walk and draw on every "frame"; i switches what a
+## drag does; stop on close, q or Escape.
 
 window := "04 maze" gx:w_indow! 960 540
 
@@ -105,21 +112,39 @@ u:s_top := { event ->
   ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
 }
 
-## The state: stopped (0 or 1), frames drawn, then the pose x z yaw
-## pitch.
+## What a drag does, as the drag's sign: -1 grabs the view, 1 moves
+## the camera.
+u:s_ays := { turn ->
+  turn > 0 ? "drag moves the camera"
+  "drag grabs the view"
+}
+turn := 1.0 - 2.0 * f_loat grab
+_ := p_rint! u:s_ays turn
+
+## The state: stopped (0 or 1), frames drawn, the drag's sign, then
+## the pose x z yaw pitch.
+u:s_witch := { state ->
+  turn := -1.0 * 3 s_elect state
+  _ := p_rint! u:s_ays turn
+  (2 t_ake state) c_at turn c_at 3 d_rop state
+}
 u:s_tep := { state ->
   (1 s_elect state) > 0 ? state
   event := gx:n_ext! window
   u:s_top event ? 1.0 c_at 1 d_rop state
+  (event m_atch "key i") > 0 ? u:s_witch state
   (event m_atch "frame") = 0 ? state
-  pose := u:w_alk (2 d_rop state) c_at gx:c_ontrols! window
+  turn := 3 s_elect state
+  controls := gx:c_ontrols! window
+  drag := turn * 2 t_ake controls
+  pose := u:w_alk (3 d_rop state) c_at drag c_at 2 d_rop controls
   _ := camera gx:e_ye! (1 s_elect pose) c_at 1.6 c_at 1 d_rop pose
   _ := (window c_at camera) gx:r_ender! items
-  0.0 c_at (1.0 + 2 s_elect state) c_at pose
+  0.0 c_at (1.0 + 2 s_elect state) c_at turn c_at pose
 }
 
-final := 100000 'u:s_tep p_ower 0.0 0.0 c_at start c_at facing c_at 0.0
+final := 100000 'u:s_tep p_ower 0.0 0.0 c_at turn c_at start c_at facing c_at 0.0
 _ := p_rint! "frames " c_at f_ormat f_loor 2 s_elect final
-_ := p_rint! "at " c_at f_ormat 2 d_rop final
+_ := p_rint! "at " c_at f_ormat 3 d_rop final
 _ := gx:r_elease! window
 "done"

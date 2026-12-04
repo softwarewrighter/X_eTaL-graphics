@@ -407,7 +407,11 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
 - `demos/04-maze.xtl`: a first-person walk through `levels/maze.map`,
   which the program reads and turns into arrays itself (cell codes,
   light, sprites, the start), sent once. Drag to look, w a s d or the
-  arrows to walk; walls stop you. Two views are saved in
+  arrows to walk; walls stop you. A drag grabs the view (drag right and
+  the scene follows, turning you left), as in panorama viewers; `i`
+  switches to moving the camera (drag right turns right, as a game's
+  mouse does) and back. `grab := 0` at the top of the file starts with
+  the camera. Two views are saved in
   `work/demos/` and match the maze goldens. Run it from the
   repository's root (it reads `levels/maze.map` from there).
 

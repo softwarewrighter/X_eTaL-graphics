@@ -445,13 +445,14 @@ backend, resolution, vsync); a report comparing Metal and Vulkan on
 KosmicKrisp on super.local, Vulkan on the Arch machine's NVIDIA GPU,
 DX12 on Windows and Vulkan on Android.
 
-Steps  [PROPOSED 2026-12-04: for review], kept in sagas/instancing/
+Steps  [started 2026-12-04 with step 0; steps 1-7 proposed for review], kept in sagas/instancing/
 (`just start-saga instancing` once Saga 2 is archived). Windows and
 Android stay deferred, so the report covers super.local and the Arch
 machine. Host super.local unless noted:
 
 | #  | Step slug        | Host        | Delivers |
 | -- | ---------------- | ----------- | -------- |
+| 0  | drag-choice      | super.local | done 2026-12-04 (agentrail step 1; added at the user's request after trying the maze by hand): in demos/04-maze.xtl a drag grabs the view by default, `i` switches to moving the camera, `grab` at the top picks the start; tests in both modes |
 | 1  | sprites-in-place | super.local | `sprites_set` rewrites the instance buffer only (grown when the count grows), not the pipeline and art; a test that a set keeps the pipeline; bridge-cost rerun (placing 1 sprite well under 0.7 ms) |
 | 2  | instances        | super.local | graphics-ops `instances_create(mesh, transforms)` (one row a cube: x y z, yaw, scale, color index; shape checked with messages) and `instances_set(id, first_row, rows)`, a partial update in place; one instanced draw per mesh; metrics count bytes uploaded; goldens at 100 and 10,000 on Metal, KosmicKrisp, MoltenVK |
 | 3  | instances-bridge | super.local | the extension and facade functions for step 2 (`gx:i_nstances!`, `gx:s_hift!` or as named then), graphics-types rebased; a test that an X_eTaL-built array draws the step 2 golden |
