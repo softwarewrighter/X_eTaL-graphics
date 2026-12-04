@@ -1,0 +1,1 @@
+Saga 2 closed: retrospective in docs/plan.md (what worked, bridge cost, surprises, not done: keys/mouse by hand, X_eTaL demos off Metal); Saga 3 (instancing) proposed for review in docs/plan.md and sagas/instancing/ (7 steps); README Start here gains the X_eTaL maze; gate green
