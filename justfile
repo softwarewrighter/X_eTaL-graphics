@@ -37,6 +37,10 @@ xetal-x:
 host *args="":
     scripts/host.sh {{args}}
 
+# What a frame's calls cost over the bridge, from X_eTaL and from Rust (release; docs/bridge-cost.md)
+bridge-cost:
+    scripts/bridge-cost.sh
+
 # Run an X_eTaL program with xetal-xg, whose graphics windows open on this screen (just xg FILE)
 xg *args:
     scripts/host.sh run {{args}}

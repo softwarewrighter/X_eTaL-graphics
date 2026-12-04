@@ -57,6 +57,7 @@ adapter details recorded here.
 | 2026-12-03 | super.local | macos    | metal   | --     | demos/01-triangle.xtl through `xetal-xg`: offscreen and window frames (headless) match the triangle golden; on screen, 180 steps (179 frames) in 3.18 s including startup, the display's 60 Hz | ok |
 | 2026-12-03 | super.local | macos    | metal   | --     | demos/02-transformations.xtl through `xetal-xg`: offscreen and the first window frame (headless) match cube-30; on screen, 180 steps (179 frames) in 3.14 s including startup, the display's 60 Hz, 1 draw call and 192 bytes uploaded a frame | ok |
 | 2026-12-03 | super.local | macos    | metal   | --     | demos/04-maze.xtl through `xetal-xg`: offscreen views (headless) match maze-start and maze-sprites; scripted walks stop at walls; on screen at 960x540, 180 steps (179 frames) in 3.15 s including startup, the display's 60 Hz | ok |
+| 2026-12-03 | super.local | macos    | metal   | --     | `just bridge-cost` (release, offscreen, three runs): about 104,000 calls a second over the bridge; 10,000 sprites 5.4 ms from X_eTaL, 1.3 ms from Rust (docs/bridge-cost.md) | ok |
 | 2026-12-03 | super.local | macos    | metal   | --     | keys, clicks and drags in an `xetal-xg` window by hand | not run: nobody at the screen (the same events, scripted, reach the program headlessly: reg-rs host-window-events) |
 
 ## Verified results matrix

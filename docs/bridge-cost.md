@@ -1,0 +1,61 @@
+# What a frame's calls cost over the bridge
+
+An X_eTaL program reaches graphics through the `ext:` text channel of
+X_eTaL-extensions (its docs/bridge.md): every call is a round trip, and
+every array crosses as text, its numbers formatted and parsed. This page
+records what that costs for the calls a frame makes, beside the same
+operations called from Rust, so the bridge's share is the difference.
+
+Run it with `just bridge-cost` (release builds). It runs
+`demos/bridge-cost.xtl` through `xetal-xg` with X_eTaL-extensions'
+clock extension for timing (built in the pinned clone by
+`scripts/clock.sh`), then graphics-ops' `ops_cost` example, which makes
+the same calls from Rust. Everything is offscreen, so no display
+pacing.
+
+## Results
+
+super.local (Mac Studio, M1 Ultra, macOS 27.2), Metal, 2026-12-03,
+three runs each (the ranges are across runs):
+
+| What | From X_eTaL | From Rust | The bridge's share |
+| ---- | ----------- | --------- | ------------------ |
+| the smallest call (`gx:m_etrics @`, four Ints back) | 0.0096 to 0.0097 ms (103,000 to 105,000 calls a second) | under 0.0001 ms | all of it |
+| a camera update (`gx:e_ye!`, five Floats out) | 0.017 ms | under 0.0001 ms | all of it |
+| a draw (`gx:r_ender!`, a 16 by 12 grid and 20 sprites, 320 by 180) | 0.123 to 0.127 ms | 0.121 to 0.126 ms | none measurable |
+| a maze frame (a camera update and a draw) | 0.098 to 0.102 ms | -- | -- |
+| placing 1 sprite (`gx:p_lace!`, 3 Floats) | 0.708 to 0.717 ms | 0.758 to 0.764 ms | none measurable |
+| placing 10,000 sprites (30,000 Floats) | 5.41 to 5.46 ms | 1.26 to 1.31 ms | about 4.1 ms, about 7.3 million Floats a second |
+| computing 10,000 places in X_eTaL (a 10,000 by 3 array) | 1.30 to 1.32 ms | -- | -- |
+
+A draw's time is the CPU's: recording and submitting the frame, not
+waiting for the GPU, which works on it in parallel. That is why a maze
+frame (a camera update, then a draw) can measure less than a draw
+alone: the difference is noise in when the GPU's work is waited for.
+
+## What it means
+
+- **At one instance, the bridge is free.** A frame of the maze makes a
+  handful of calls (`gx:n_ext!`, `gx:c_ontrols!`, `gx:e_ye!`,
+  `gx:r_ender!`), each about 0.01 to 0.02 ms of bridge: well under 1% of
+  a 16.7 ms frame at 60 Hz. The demos keep the display's rate.
+- **Calls cost, so a frame makes few.** About 100,000 calls a second
+  means 1,000 calls a frame would take 10 ms of a 16.7 ms frame:
+  per-object calls do not scale. A scene of many objects needs arrays
+  in few calls (instancing), as the maze's level is one grid call and
+  one sprites call.
+- **At 10,000 instances, the text costs a quarter of a frame.** 30,000
+  Floats take about 4.1 ms to cross; Saga 3's 10,000 instances of 4
+  Floats (40,000 Floats) would take about 5.5 ms, plus about 1.7 ms to
+  compute them in X_eTaL, every frame they all move: about 7 ms of 16.7.
+  It fits at 60 Hz for one such array a frame, with little room for
+  game logic. The typed path (ask E1; about eighty times faster in
+  X_eTaL-extensions' measurement) would bring the crossing near the
+  Rust figure. Until then, arrays sent once and changed in part (only
+  what moved) are the plan for many instances.
+- **Placing sprites has a fixed cost of about 0.7 ms, in graphics
+  itself.** `gx:p_lace!` (graphics-ops `sprites_set`) rebuilds the
+  sprites' pipeline, shader and art, not only their instance buffer, so
+  moving one sprite costs as much as making the set. It should rewrite
+  the instance buffer only; that is Saga 3's first fix before instances
+  are measured again.

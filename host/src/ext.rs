@@ -12,6 +12,14 @@ use xetal_ext_loader::{Package, Registry};
 /// The graphics package's directory (this repository's extension/).
 const GRAPHICS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../extension");
 
+/// Where X_eTaL-extensions' own packages (clock, hello, ...) are built
+/// in the pinned clone (`cargo build --release -p xetal-ext-clock` in
+/// work/extensions).
+const PINNED_BUILD: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../work/extensions/target/release"
+);
+
 /// X_eTaL-extensions' shared libraries (the binding macro, Ffi.xtlm).
 const SHARED: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../work/extensions/lib");
 
@@ -111,15 +119,18 @@ fn packages(dir: &Path) -> Result<Vec<Package>, Diagnostic> {
     dirs.iter().map(|d| open(d)).collect()
 }
 
-/// Where Cargo puts extension libraries built beside this executable.
+/// Where Cargo puts extension libraries built beside this executable,
+/// then where the pinned X_eTaL-extensions builds its own.
 fn build_dirs() -> Vec<PathBuf> {
-    let Some(dir) = std::env::current_exe()
+    let mut dirs = Vec::new();
+    if let Some(dir) = std::env::current_exe()
         .ok()
         .and_then(|e| e.parent().map(Path::to_owned))
-    else {
-        return Vec::new();
-    };
-    vec![dir.join("deps"), dir]
+    {
+        dirs.extend([dir.join("deps"), dir]);
+    }
+    dirs.push(PathBuf::from(PINNED_BUILD));
+    dirs
 }
 
 /// `xetal-xg --ext-list`: every loaded function with its type.

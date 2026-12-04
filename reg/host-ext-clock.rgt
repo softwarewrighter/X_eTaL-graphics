@@ -1,0 +1,3 @@
+command = './host/target/release/xetal-xg --ext work/extensions/extensions/clock --ext-list | grep "^clock\|clock/" | sed "s/^clock [0-9.]*$/clock VERSION/"'
+exit_code = 0
+desc = "xetal-xg loads a package of the pinned X_eTaL-extensions built in its clone (the clock, for timing) beside graphics"

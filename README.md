@@ -415,6 +415,7 @@ just xg demos/01-triangle.xtl
 XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" just xg demos/01-triangle.xtl
 just xg demos/02-transformations.xtl
 just xg demos/04-maze.xtl
+just bridge-cost                          # what the calls cost (docs/bridge-cost.md)
 ```
 
 ## Related repositories

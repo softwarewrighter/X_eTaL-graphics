@@ -112,7 +112,13 @@ For this repository: the maze is a few calls a level and one camera
 call a frame, well within the text channel. Saga 3's 10,000 instances
 of 4 Floats (40,000 Floats a frame, about 15 ms at 2.6 million a
 second) are not, until E1 or a host that runs the evaluator itself.
-Saga 2's bridge-cost step measures this.
+
+Measured here (docs/bridge-cost.md, `just bridge-cost`, Metal on
+super.local): about 104,000 calls a second, and 30,000 Floats out in
+about 4.1 ms more than the same call from Rust (about 7.3 million
+Floats a second one way). 40,000 Floats a frame would take about
+5.5 ms, plus about 1.7 ms to compute them in X_eTaL: it fits at 60 Hz,
+but with little room for anything else.
 
 - **Ask G4** (X_eTaL, through the extensions' E1): a date or an order
   for E1 relative to Saga 3 here; until then Saga 3 measures the text

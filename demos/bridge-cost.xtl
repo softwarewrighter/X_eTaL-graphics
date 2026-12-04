@@ -1,0 +1,58 @@
+## What a frame's calls cost over the bridge: each call to graphics
+## crosses as text (X_eTaL-extensions' docs/bridge.md), so a call costs
+## a round trip and an array costs its digits. Timed with the clock
+## extension, offscreen (no window, so no display pacing).
+## Run: just bridge-cost
+
+"gx:" u_se< "Graphics"
+"ck:" u_se< "Clock"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+## Milliseconds per call of f_, over n calls.
+u:p_er := { f_ n -> ('f_ ck:t_ime n) / f_loat n }
+u:s_how := { label ms -> p_rint! label c_at f_ormat (f_loat f_loor 0.5 + 1000.0 * ms) / 1000.0 }
+
+### Calls: the smallest (gx:m_etrics @, four Ints back) and a camera
+## update (gx:e_ye!, five Floats out).
+
+calls := 2000
+small := '{ k -> '{ i -> f_irst gx:m_etrics @ } e_ach r_ange k } u:p_er calls
+_ := "ms a call (metrics): " u:s_how small
+_ := "calls a second: " u:s_how 1.0 / small / 1000.0
+camera := gx:c_amera! @
+eye := '{ k -> '{ i -> camera gx:e_ye! 3.0 1.6 3.0 90.0 0.0 } e_ach r_ange k } u:p_er calls
+_ := "ms a call (eye): " u:s_how eye
+
+### A maze-sized frame offscreen: a 16 by 12 grid with walls around,
+## 20 sprites, 320 by 180; the camera call and the draw.
+
+codes := 12 16 r_eshape 0
+walls := 1 + 0 * codes
+sprites := gx:s_prites! 20 3 r_eshape 3.0 3.0 0.0  5.0 3.0 1.0  7.0 3.0 2.0  9.0 3.0 0.0
+grid := 1.0 gx:g_rid! walls - (r_ange 12) '{ z x -> (z > 1) * (z < 12) * (x > 1) * x < 16 } t_able r_ange 16
+picture := gx:t_arget! 320 180
+frames := 300
+draw := '{ k -> '{ i -> (picture c_at camera) gx:r_ender! grid c_at sprites } e_ach r_ange k } u:p_er frames
+_ := "ms a draw (render): " u:s_how draw
+frame := '{ k -> '{ i -> (camera gx:e_ye! 3.0 1.6 3.0 c_at (f_loat i) c_at 0.0) + (picture c_at camera) gx:r_ender! grid c_at sprites } e_ach r_ange k } u:p_er frames
+_ := "ms a maze frame (eye and render): " u:s_how frame
+
+### Arrays: the sprites moved (gx:p_lace!, three Floats an instance)
+## at 1 and 10,000 instances.
+
+u:p_laces := { n ->
+  x := f_loat 1 + (r_ange n) m_od 14
+  2 1 t_ranspose (3 c_at n) r_eshape x c_at (n r_eshape 3.0) c_at n r_eshape 0.0
+}
+compute := '{ k -> '{ i -> f_irst s_hape u:p_laces 10000 } e_ach r_ange k } u:p_er 20
+_ := "ms to compute 10,000 places in X_eTaL: " u:s_how compute
+one := u:p_laces 1
+many := u:p_laces 10000
+oneMs := '{ k -> '{ i -> sprites gx:p_lace! one } e_ach r_ange k } u:p_er 500
+_ := "ms to place 1 sprite: " u:s_how oneMs
+manyMs := '{ k -> '{ i -> sprites gx:p_lace! many } e_ach r_ange k } u:p_er 20
+_ := "ms to place 10,000 sprites (30,000 Floats): " u:s_how manyMs
+_ := "Floats a second: " u:s_how 30000.0 / manyMs / 1000.0
+"done"
