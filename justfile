@@ -105,6 +105,15 @@ goldens-mvk:
 goldens-lavapipe icd="/usr/share/vulkan/icd.d/lvp_icd.json":
     scripts/goldens-vulkan.sh {{quote(icd)}}
 
+# The benchmark lab: fixed scenes and counts, JSON under bench/results/ (docs/bench.md),
+# e.g. just bench metal, just bench kk window, just bench vulkan offscreen --only instancing
+bench driver="auto" mode="offscreen" *args:
+    scripts/bench.sh {{driver}} {{mode}} {{args}}
+
+# The same field cases from X_eTaL through xetal-xg, offscreen (docs/bench.md), e.g. just bench-xtl metal
+bench-xtl driver="auto":
+    scripts/bench-xtl.sh {{driver}}
+
 # Metal vs Vulkan over Metal timings (macOS, at the machine, no Screen Sharing), e.g. just compare-macos 10
 compare-macos seconds="10":
     scripts/compare-macos.sh {{seconds}}

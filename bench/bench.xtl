@@ -1,0 +1,132 @@
+## The benchmark lab from X_eTaL: the instancing field's cases --
+## 100, 1,000, 10,000 and 100,000 cubes, every row sent a frame or a
+## tenth -- computed here each frame and drawn offscreen at 960x720, as
+## `xetal-gfx bench` draws them from Rust (crates/graphics-bench). Each
+## case: 10 frames not measured, then its frames timed with the clock
+## extension and the GPU waited for at the end (a 1x1 picture read
+## back), so a frame's time is the whole frame's. One line a case:
+##   result CASE FRAMES MS_A_FRAME DRAW_CALLS BYTES
+## Run: just bench-xtl (scripts/bench-xtl.sh adds the environment and
+## writes the JSON under bench/results/; docs/bench.md).
+
+"gx:" u_se< "Graphics"
+"ck:" u_se< "Clock"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+### The cube, as demos/02-transformations.xtl builds it.
+
+normals := f_loat 6 3 r_eshape 1 0 0  -1 0 0  0 1 0  0 -1 0  0 0 1  0 0 -1
+ups := f_loat 6 3 r_eshape 0 1 0  0 1 0  0 0 1  0 0 1  0 1 0  0 1 0
+sides := f_loat 6 3 r_eshape 0 0 -1  0 0 1  -1 0 0  1 0 0  1 0 0  -1 0 0
+colors := 6 3 r_eshape 0.9 0.3 0.25  0.25 0.75 0.8  0.35 0.8 0.35  0.8 0.35 0.75  0.3 0.45 0.9  0.9 0.8 0.3
+across := -1.0 1.0 1.0 -1.0
+along := -1.0 -1.0 1.0 1.0
+u:p_erCorner := { m -> 24 3 r_eshape 2 1 3 t_ranspose 4 6 3 r_eshape m }
+corners := (4 6 3 r_eshape normals) + (across '* t_able sides) + along '* t_able ups
+positions := 24 3 r_eshape 2 1 3 t_ranspose 0.5 * corners
+uvs := 24 2 r_eshape 2 1 t_ranspose 2 4 r_eshape ((across + 1) / 2) c_at (1 - along) / 2
+vertices := positions c_at_2 (u:p_erCorner normals) c_at_2 (u:p_erCorner colors) c_at_2 uvs c_at_2 24 1 r_eshape 0.0
+indices := r_avel (4 * (r_ange 6) - 1) '+ t_able 0 1 2 0 2 3
+cube := vertices gx:m_esh! indices
+
+### The field: n cubes 1.5 m apart, as many a row as the square root
+## of n, centered. At t seconds each bobs (half a meter, a wave across
+## the field) and turns 90 degrees a second; red grows along a row,
+## green down the columns. (graphics-arrays' field computes the same.)
+
+gap := 1.5
+
+## Cubes a row, and the last row's number, for n cubes.
+u:s_ide := { n -> 1 m_ax f_loor s_qrt f_loat n }
+u:l_ast := { n -> f_loor (f_loat n - 1) / f_loat u:s_ide n }
+
+## Rows k (counted from 1) of the field of n cubes at t seconds (nt is
+## n t), an m by 8 matrix: x y z, yaw, scale, red green blue.
+u:r_ows := { nt k ->
+  n := f_loor 1 s_elect nt
+  t := 2 s_elect nt
+  side := u:s_ide n
+  last := u:l_ast n
+  i := k - 1
+  col := f_loat i m_od side
+  row := f_loat f_loor (f_loat i) / f_loat side
+  x := gap * col - (f_loat side - 1) / 2.0
+  z := gap * row - (f_loat last) / 2.0
+  y := 0.6 + 0.5 * s_in (2.0 * t) + 0.35 * col + row
+  yaw := (f_loat (37 * i) m_od 360) + 90.0 * t
+  m := f_irst s_hape k
+  red := col / 1.0 m_ax f_loat side - 1
+  green := row / 1.0 m_ax f_loat last
+  looks := (m r_eshape 0.8) c_at red c_at green c_at m r_eshape 0.6
+  2 1 t_ranspose (8 c_at m) r_eshape x c_at y c_at z c_at yaw c_at looks
+}
+
+## An eye (x y z yaw pitch) that sees the field of n cubes whole.
+u:e_ye := { n ->
+  half := 0.5 * gap * (f_loat (u:s_ide n) - 1) m_ax f_loat u:l_ast n
+  0.0 c_at (1.0 + half) c_at (2.0 + 1.6 * half) c_at 0.0 -32.0
+}
+
+## The fog (per meter) the field of n cubes is seen through: none up
+## to 1,000; beyond, 0.8 over the eye's distance to the field's center,
+## so far cubes, about a pixel apart, fade instead of shimmering.
+u:f_og := { n ->
+  eye := u:e_ye n
+  dy := (2 s_elect eye) - 0.6
+  z := 3 s_elect eye
+  (f_loat n > 1000) * 0.8 / s_qrt (dy * dy) + z * z
+}
+
+camera := gx:c_amera! @
+picture := gx:t_arget! 960 720
+sync := gx:t_arget! 1 1
+
+## A frame of case c (n, mode: 0 every row, 1 a tenth, the set's id)
+## at frame k: the rows computed and sent, the field drawn.
+u:f_rame := { c k ->
+  n := 1 s_elect c
+  mode := 2 s_elect c
+  set := 3 s_elect c
+  j := k m_od 10
+  start := mode * f_loor (f_loat j * n) / 10.0
+  end := (n * 1 - mode) + mode * f_loor (f_loat (j + 1) * n) / 10.0
+  rows := ((f_loat n) c_at (f_loat k) / 60.0) u:r_ows start + r_ange end - start
+  _ := (set c_at start) gx:r_ows! rows
+  (picture c_at camera) gx:r_ender! set
+}
+
+## m frames of case c, then the GPU waited for (the 1x1 picture drawn
+## after them and read back).
+u:r_un := { c m ->
+  _ := '{ k -> c u:f_rame k } e_ach r_ange m
+  _ := (sync c_at camera) gx:r_ender! 3 s_elect c
+  sync gx:s_ave! "work/bench/sync.png"
+}
+
+u:n_ame := { n mode ->
+  mode > 0 ? "instancing-" c_at (f_ormat n) c_at "-tenth"
+  "instancing-" c_at (f_ormat n) c_at "-every"
+}
+
+## Case n (cubes) and mode: made, warmed, timed; its line printed, n
+## returned.
+u:c_ase := { n mode ->
+  set := cube gx:i_nstances! ((f_loat n) c_at 0.0) u:r_ows r_ange n
+  _ := camera gx:e_ye! u:e_ye n
+  _ := camera gx:f_og! u:f_og n
+  c := n c_at mode c_at set
+  frames := 120 - 90 * n > 10000
+  _ := c u:r_un 10
+  ms := ('{ m -> c u:r_un m } ck:t_ime frames) / f_loat frames
+  ## what one more frame of the case cost (draw calls, bytes)
+  _ := c u:f_rame frames + 1
+  counts := gx:m_etrics @
+  _ := gx:r_elease! set
+  _ := p_rint! "result " c_at (n u:n_ame mode) c_at " " c_at (f_ormat frames) c_at " " c_at (f_ormat ms) c_at " " c_at (f_ormat 2 s_elect counts) c_at " " c_at f_ormat 3 s_elect counts
+  n
+}
+
+_ := '{ n -> f_irst '{ mode -> n u:c_ase mode } e_ach 0 1 } e_ach 100 1000 10000 100000
+"done"

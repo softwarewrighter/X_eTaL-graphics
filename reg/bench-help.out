@@ -1,0 +1,15 @@
+Measure fixed scenes at fixed counts, offscreen or in windows, and write the numbers with the machine and settings as JSON
+
+Usage: xetal-gfx bench [OPTIONS]
+
+Options:
+      --backend <BACKEND>              Backend: auto (the platform's primary), metal, vulkan, dx12, gl, webgpu. An unavailable backend is an error, never a fallback [env: XETAL_GFX_BACKEND=] [default: auto]
+      --mode <MODE>                    offscreen (each frame waited for, so GPU time counts) or window (each case shown by `xetal-gfx demo`, vsync off) [default: offscreen] [possible values: offscreen, window]
+      --size <SIZE>                    Offscreen image size, WxH [default: 960x720]
+      --frames <FRAMES>                Frames measured a case offscreen (after 10 not measured) [default: 120]
+      --seconds <SECONDS>              Seconds a case in a window [default: 3]
+      --only <ONLY>                    Only the cases whose names contain this (e.g. instancing, 100000)
+      --screen-shared <SCREEN_SHARED>  Whether the screen is being shared (remote viewing slows what a window shows): recorded so such runs are not compared [default: unknown] [possible values: yes, no, unknown]
+      --out <OUT>                      Write the results here as JSON (schema 1; its directory is created)
+      --environment                    Print only this machine's environment as JSON (for runners outside xetal-gfx, such as bench/bench.xtl) and exit
+  -h, --help                           Print help

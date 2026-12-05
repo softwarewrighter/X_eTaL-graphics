@@ -1,0 +1,18 @@
+[package]
+name = "graphics-bench"
+description = "The benchmark lab: fixed scenes at fixed counts, run offscreen or in a window, with the machine and settings recorded as JSON"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-core.workspace = true
+graphics-image.workspace = true
+graphics-metrics.workspace = true
+graphics-targets.workspace = true
+graphics-wgpu.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wgpu.workspace = true

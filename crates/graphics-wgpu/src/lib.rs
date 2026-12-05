@@ -15,7 +15,7 @@ pub use convert::{capabilities_of, features_of, key_limits_of};
 pub use gpu::{Display, Gpu};
 pub use graphics_scenes::{Blit, FieldParams, Filter, Scene, SceneParams};
 pub use probe::{probe, probe_backends, wgpu_backends};
-pub use readback::{Readback, extent};
+pub use readback::{Readback, extent, wait};
 pub use render::{CLEAR, DEPTH_FORMAT, FORMAT, Renderer, depth_view, render};
 pub use surface::{Frame, WindowSurface};
 pub use surface_config::{pick_format, present_mode, render_format, surface_size};

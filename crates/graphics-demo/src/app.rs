@@ -39,6 +39,8 @@ pub struct DemoOptions {
     pub capture: Option<PathBuf>,
     /// Write the run's report here as JSON when the demo quits.
     pub json_metrics: Option<PathBuf>,
+    /// The instancing field at the start: its count and rows sent.
+    pub field: FieldParams,
 }
 
 /// Open the window and run until it is closed, Escape is pressed or
@@ -55,7 +57,7 @@ pub fn run(options: DemoOptions) -> Result<(), Error> {
         camera: options.scene.start().unwrap_or_default(),
         level: options.scene.level().map(|level| level.grid),
         last_frame: None,
-        field: FieldParams::default(),
+        field: options.field,
         frames: 0,
         options,
     };

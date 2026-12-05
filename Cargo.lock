@@ -675,6 +675,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-bench"
+version = "0.1.0"
+dependencies = [
+ "graphics-core",
+ "graphics-image",
+ "graphics-metrics",
+ "graphics-targets",
+ "graphics-wgpu",
+ "serde",
+ "serde_json",
+ "wgpu",
+]
+
+[[package]]
 name = "graphics-core"
 version = "0.1.0"
 dependencies = [
@@ -744,10 +758,12 @@ name = "graphics-native"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "graphics-bench",
  "graphics-core",
  "graphics-demo",
  "graphics-image",
  "graphics-wgpu",
+ "serde",
  "serde_json",
 ]
 

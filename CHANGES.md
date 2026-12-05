@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 08:04 `feat` the benchmark lab (Saga 3 step 5): new crate graphics-bench and `xetal-gfx bench`: fixed cases (triangle, cube, maze, the instancing field at 100 to 100,000 cubes, every row or a tenth), offscreen (each frame waited for) or each in a window through `xetal-gfx demo` (vsync off), the machine, GPU, driver, backend, size, vsync, samples and whether the screen is shared recorded beside the numbers as JSON (schema 1). `just bench DRIVER [MODE]` (metal, vulkan, gl, kk, mvk, lavapipe) keeps them under bench/results/; bench/bench.xtl runs the field's cases from X_eTaL (`just bench-xtl DRIVER`). `xetal-gfx demo` gains `--count` and `--rows`. reg-rs bench-help and bench-no-case; help baselines updated.
 - 07:48 `chore` agentrail: Saga 3 step 4b (fog-msaa) complete.
 - 07:48 `feat` fog and multisampling against the moire at 100,000 instanced cubes (Saga 3 step 4b): fields over 1,000 cubes fade into a fog (graphics-arrays `field_fog`, the same in demos/03-instancing.xtl via `gx:f_og!`); every scene pipeline and pass now draws 4 samples a pixel, resolved into the target (new crate graphics-targets), offscreen, in windows and in graphics-ops targets. All ten goldens rewritten (looked at) and matched on KosmicKrisp and MoltenVK; a test compares the 100,000 field with one drawn at twice the size (mean difference 9.7 before, 2.2 after). README capture and layout updated.
 - 07:39 `chore` agentrail: Saga 3 step 4a (far-plane) complete; the 07:39 entry's time corrected.

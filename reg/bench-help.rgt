@@ -1,0 +1,3 @@
+command = "env -u XETAL_GFX_BACKEND ./target/debug/xetal-gfx bench --help"
+exit_code = 0
+desc = "xetal-gfx bench --help: the bench options (mode, size, frames, seconds, only, screen-shared, out, environment)"

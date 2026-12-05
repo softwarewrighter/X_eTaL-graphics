@@ -1,6 +1,6 @@
 number = 8
 slug = "bench-lab"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. The benchmark lab (Saga 3 step 5): `graphics-bench` (a cra..."
 role = "production"
 context_files = []

@@ -1,0 +1,3 @@
+command = "env -u XETAL_GFX_BACKEND ./target/debug/xetal-gfx bench --only nothing"
+exit_code = 2
+desc = "xetal-gfx bench --only with no matching case: an error listing the cases, exit 2, no GPU opened"

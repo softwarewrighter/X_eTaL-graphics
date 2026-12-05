@@ -1,0 +1,96 @@
+//! What is measured: the scenes at their starts, and the instancing
+//! field at each count, every row sent a frame or a tenth of them.
+
+use std::fmt;
+use std::str::FromStr;
+
+use graphics_wgpu::{FieldParams, Filter, Scene, SceneParams};
+
+/// The instancing field's counts, as the demo's keys 1 to 4 pick them.
+pub const COUNTS: [usize; 4] = [100, 1000, 10_000, 100_000];
+
+/// Which rows of the field are sent a frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rows {
+    Every,
+    Tenth,
+}
+
+/// One measured case: a scene, and for the instancing field its count
+/// and rows (count 0 for scenes without instances).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Case {
+    pub scene: Scene,
+    pub count: usize,
+    pub rows: Rows,
+}
+
+/// Every case, in the order they run: triangle, cube, maze, then the
+/// field from 100 to 100,000 cubes, every row then a tenth.
+pub fn cases() -> Vec<Case> {
+    let still = |scene| Case {
+        scene,
+        count: 0,
+        rows: Rows::Every,
+    };
+    let field = COUNTS.into_iter().flat_map(|count| {
+        [Rows::Every, Rows::Tenth].map(|rows| Case {
+            scene: Scene::Instancing,
+            count,
+            rows,
+        })
+    });
+    [Scene::Triangle, Scene::Cube, Scene::Maze]
+        .map(still)
+        .into_iter()
+        .chain(field)
+        .collect()
+}
+
+impl Case {
+    /// Its name in results: the scene's, or instancing-COUNT-ROWS.
+    pub fn name(&self) -> String {
+        match self.scene {
+            Scene::Instancing => format!("instancing-{}-{}", self.count, self.rows),
+            scene => scene.to_string(),
+        }
+    }
+
+    /// What frame `frame` draws, at 60 frames a second: the cube
+    /// turning, the field moving (its tenth changing each frame).
+    pub fn params(&self, frame: u64) -> SceneParams {
+        let seconds = frame as f64 / 60.0;
+        let tenth = (self.rows == Rows::Tenth).then_some((frame % 10) as usize);
+        SceneParams {
+            angle_deg: (30.0 + 45.0 * seconds) as f32,
+            filter: Filter::Linear,
+            camera: self.scene.start().unwrap_or_default(),
+            field: FieldParams {
+                count: self.count.max(1),
+                time: seconds,
+                tenth,
+            },
+        }
+    }
+}
+
+impl fmt::Display for Rows {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Rows::Every => "every",
+            Rows::Tenth => "tenth",
+        })
+    }
+}
+
+impl FromStr for Rows {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "every" => Ok(Rows::Every),
+            "tenth" => Ok(Rows::Tenth),
+            _ => Err(format!("rows '{s}': every or tenth")),
+        }
+    }
+}

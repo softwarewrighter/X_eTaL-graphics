@@ -12,4 +12,6 @@ Options:
       --seconds <SECONDS>            Quit by itself after this many seconds
       --capture <CAPTURE>            Save the frame the window shows after one second of drawing as a PNG (what was presented, not a separate render)
       --json-metrics <JSON_METRICS>  Write the run's timing and counters as JSON (schema 1) on exit
+      --count <COUNT>                Instancing: the cubes at the start (keys 1 to 4 change it) [default: 1000]
+      --rows <ROWS>                  Instancing: the rows sent a frame at the start, every or tenth (m switches) [default: every]
   -h, --help                         Print help

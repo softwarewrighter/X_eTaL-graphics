@@ -76,7 +76,7 @@ pub fn extent(size: Size) -> wgpu::Extent3d {
 }
 
 /// Block until submitted work is done.
-fn wait(gpu: &Gpu) -> Result<(), Error> {
+pub fn wait(gpu: &Gpu) -> Result<(), Error> {
     let wait = wgpu::PollType::Wait {
         submission_index: None,
         timeout: None,

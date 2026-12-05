@@ -1,8 +1,9 @@
 //! Command-line arguments.
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
+use graphics_bench::Rows;
 use graphics_core::Backend;
 use graphics_image::Size;
 use graphics_wgpu::{Filter, Scene};
@@ -90,7 +91,64 @@ pub enum Command {
         /// Write the run's timing and counters as JSON (schema 1) on exit
         #[arg(long)]
         json_metrics: Option<PathBuf>,
+        /// Instancing: the cubes at the start (keys 1 to 4 change it)
+        #[arg(long, default_value_t = 1000, value_parser = clap::value_parser!(u32).range(1..=1_000_000))]
+        count: u32,
+        /// Instancing: the rows sent a frame at the start, every or
+        /// tenth (m switches)
+        #[arg(long, default_value = "every")]
+        rows: Rows,
     },
+    /// Measure fixed scenes at fixed counts, offscreen or in windows,
+    /// and write the numbers with the machine and settings as JSON
+    Bench(BenchArgs),
+}
+
+/// What `xetal-gfx bench` measures and where it writes.
+#[derive(Debug, Args)]
+pub struct BenchArgs {
+    /// offscreen (each frame waited for, so GPU time counts) or window
+    /// (each case shown by `xetal-gfx demo`, vsync off)
+    #[arg(long, value_enum, default_value_t = BenchMode::Offscreen)]
+    pub mode: BenchMode,
+    /// Offscreen image size, WxH
+    #[arg(long, default_value = "960x720")]
+    pub size: Size,
+    /// Frames measured a case offscreen (after 10 not measured)
+    #[arg(long, default_value_t = 120)]
+    pub frames: u32,
+    /// Seconds a case in a window
+    #[arg(long, default_value_t = 3.0)]
+    pub seconds: f64,
+    /// Only the cases whose names contain this (e.g. instancing, 100000)
+    #[arg(long)]
+    pub only: Option<String>,
+    /// Whether the screen is being shared (remote viewing slows what a
+    /// window shows): recorded so such runs are not compared
+    #[arg(long, value_enum, default_value_t = Shared::Unknown)]
+    pub screen_shared: Shared,
+    /// Write the results here as JSON (schema 1; its directory is created)
+    #[arg(long)]
+    pub out: Option<PathBuf>,
+    /// Print only this machine's environment as JSON (for runners
+    /// outside xetal-gfx, such as bench/bench.xtl) and exit
+    #[arg(long)]
+    pub environment: bool,
+}
+
+/// Where bench cases run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum BenchMode {
+    Offscreen,
+    Window,
+}
+
+/// Whether the screen is shared.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum Shared {
+    Yes,
+    No,
+    Unknown,
 }
 
 /// An on/off switch.

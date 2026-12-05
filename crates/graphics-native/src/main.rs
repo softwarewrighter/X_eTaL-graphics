@@ -7,12 +7,13 @@ use std::process::ExitCode;
 use std::path::Path;
 
 use clap::Parser;
+use graphics_bench::Rows;
 use graphics_core::{Backend, Error, Platform};
 use graphics_demo::{DemoOptions, platform};
 use graphics_image::{Size, save_png};
 use graphics_native::cli::{Cli, Command, Switch};
-use graphics_native::{info, report};
-use graphics_wgpu::{Filter, Gpu, Scene, SceneParams};
+use graphics_native::{bench, info, report};
+use graphics_wgpu::{FieldParams, Filter, Gpu, Scene, SceneParams};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -35,6 +36,8 @@ fn main() -> ExitCode {
             seconds,
             capture,
             json_metrics,
+            count,
+            rows,
         } => graphics_demo::run(DemoOptions {
             backend: cli.backend,
             scene,
@@ -43,7 +46,13 @@ fn main() -> ExitCode {
             seconds,
             capture,
             json_metrics,
+            field: FieldParams {
+                count: count as usize,
+                time: 0.0,
+                tenth: (rows == Rows::Tenth).then_some(0),
+            },
         }),
+        Command::Bench(args) => bench::run(cli.backend, args),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

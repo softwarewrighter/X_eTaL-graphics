@@ -4,7 +4,7 @@ resolver = "3"
 # X_eTaL-extensions in work/ (scripts/extension.sh), whose crates keep
 # their own workspace.
 exclude = ["extension", "work"]
-members = ["crates/graphics-arrays", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web"]
+members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,6 +15,7 @@ repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
 
 [workspace.dependencies]
 graphics-arrays = { path = "crates/graphics-arrays" }
+graphics-bench = { path = "crates/graphics-bench" }
 graphics-core = { path = "crates/graphics-core" }
 graphics-image = { path = "crates/graphics-image" }
 graphics-instanced = { path = "crates/graphics-instanced" }

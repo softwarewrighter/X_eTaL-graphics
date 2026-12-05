@@ -17,6 +17,8 @@ clap.workspace = true
 graphics-wgpu.workspace = true
 graphics-image.workspace = true
 graphics-demo.workspace = true
+graphics-bench.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 
 [lib]

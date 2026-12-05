@@ -23,6 +23,9 @@ EXAMPLES:
   xetal-gfx demo walk --filter nearest   (square texels, the early games' look)
   xetal-gfx demo maze          (levels/maze.map; walls stop you)
   xetal-gfx demo instancing    (cubes in one draw; 1 to 4: how many, m: rows sent)
+  xetal-gfx demo instancing --count 100000 --rows tenth --vsync off
+  xetal-gfx bench --out bench/results/metal.json   (or: just bench metal)
+  xetal-gfx bench --mode window --only instancing --screen-shared no
 
 AI CODING AGENT INSTRUCTIONS:
   1. Never assume a backend works on a platform: run `xetal-gfx info`
