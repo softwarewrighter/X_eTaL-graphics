@@ -4,6 +4,7 @@
 use graphics_core::Error;
 use graphics_ids::{IdError, Kind};
 use graphics_image::{Rgba8, Size};
+use graphics_instanced::Instances;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{Filter, LitMesh, Sprites, Triangle};
 use graphics_wgpu::{CLEAR, FORMAT, Gpu, Readback, depth_view, extent};
@@ -26,6 +27,7 @@ enum Item<'a> {
     Flat(&'a Triangle),
     Lit(&'a LitMesh, &'static str),
     Sprites(&'a Sprites),
+    Instances(&'a Instances),
 }
 
 impl Target {
@@ -62,7 +64,8 @@ impl Target {
 }
 
 impl Graphics {
-    /// Clear `target` and draw `items` (meshes, grids, sprites) in
+    /// Clear `target` and draw `items` (meshes, grids, sprites, sets of
+    /// instances) in
     /// order, lit ones seen through `camera` (0: none, for flat items).
     pub fn scene_render(&mut self, target: i64, camera: i64, items: &[i64]) -> Result<(), String> {
         let t = self.targets.get(target).map_err(|e| e.to_string())?;
@@ -75,18 +78,23 @@ impl Graphics {
             .map(|&id| self.item(id))
             .collect::<Result<Vec<_>, _>>()?;
         let aspect = t.size.width as f32 / t.size.height as f32;
-        let mut cost = FrameCounters::default();
+        let mut cost = FrameCounters {
+            draw_calls: 0,
+            bytes_uploaded: self.pending,
+        };
         for item in &items {
             let uniforms = match (item, camera) {
                 (Item::Flat(_), _) => continue,
                 (Item::Lit(_, what), None) => return Err(needs_camera(what)),
                 (Item::Sprites(_), None) => return Err(needs_camera("sprites item")),
+                (Item::Instances(_), None) => return Err(needs_camera("set of instances")),
                 (_, Some(c)) => c.uniforms(aspect),
             };
             let queue = &self.gpu.queue;
             cost.bytes_uploaded += match item {
                 Item::Lit(mesh, _) => mesh.update(queue, &uniforms),
                 Item::Sprites(s) => s.update(queue, &uniforms),
+                Item::Instances(i) => i.update(queue, &uniforms),
                 Item::Flat(_) => FrameCounters::default(),
             }
             .bytes_uploaded;
@@ -95,6 +103,7 @@ impl Graphics {
         cost.draw_calls = draw(&mut encoder, t, &items);
         self.gpu.queue.submit([encoder.finish()]);
         self.frames += 1;
+        self.pending = 0;
         self.last = cost;
         self.show(target)
     }
@@ -118,6 +127,7 @@ impl Graphics {
             }),
             Some(Kind::Grid) => Ok(Item::Lit(&self.grids.get(id).map_err(text)?.1, "grid")),
             Some(Kind::Sprites) => Ok(Item::Sprites(self.sprites.get(id).map_err(text)?)),
+            Some(Kind::Instances) => Ok(Item::Instances(self.instances.get(id).map_err(text)?)),
             Some(kind) => Err(format!("id {id} is a {kind}, which cannot be drawn")),
             None => Err(text(IdError::NotAnId(id))),
         }
@@ -158,6 +168,7 @@ fn draw(encoder: &mut wgpu::CommandEncoder, t: &Target, items: &[Item<'_>]) -> u
             Item::Flat(flat) => flat.draw(&mut pass),
             Item::Lit(mesh, _) => mesh.draw(&mut pass, filter),
             Item::Sprites(s) => s.draw(&mut pass, filter),
+            Item::Instances(i) => i.draw(&mut pass, filter),
         })
         .map(|c| c.draw_calls)
         .sum()

@@ -313,9 +313,11 @@ verified on which machine.
 ## Repository layout
 
 ```
+crates/graphics-arrays   X_eTaL's arrays checked: meshes, levels, instance rows (no GPU)
 crates/graphics-core     backends, platforms, profiles, errors (no GPU)
 crates/graphics-ids      resource ids for X_eTaL: kind and generation in an Int (no GPU)
 crates/graphics-image    sizes, row padding, image comparison, PNG goldens (no GPU)
+crates/graphics-instanced instances of a lit mesh in one draw, rows changed in place
 crates/graphics-math     camera matrices and meshes (glam; no GPU)
 crates/graphics-metrics  frame timing, counters, JSON reports (no GPU)
 crates/graphics-ops      the operations X_eTaL drives: arrays in, checked Int ids back

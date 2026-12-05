@@ -47,9 +47,8 @@ fn the_triangle_through_the_operations_matches_its_golden() {
     check(&g, "triangle", &g.target_read(target).unwrap());
 }
 
-#[test]
-fn the_cube_through_the_operations_matches_its_golden() {
-    let Some(mut g) = graphics() else { return };
+/// The cube as a lit mesh's arrays: 12 Floats a vertex, and indices.
+fn cube_arrays() -> (Vec<f64>, Vec<i64>) {
     let (vertices, indices) = cube_mesh();
     let floats: Vec<f64> = vertices
         .iter()
@@ -66,7 +65,13 @@ fn the_cube_through_the_operations_matches_its_golden() {
             f.into_iter().map(f64::from)
         })
         .collect();
-    let indices: Vec<i64> = indices.iter().map(|&i| i64::from(i)).collect();
+    (floats, indices.iter().map(|&i| i64::from(i)).collect())
+}
+
+#[test]
+fn the_cube_through_the_operations_matches_its_golden() {
+    let Some(mut g) = graphics() else { return };
+    let (floats, indices) = cube_arrays();
     let target = g.target_create(320, 240).unwrap();
     let mesh = g.mesh_create(&floats, &indices).unwrap();
     let camera = g.camera_create().unwrap();
@@ -143,4 +148,72 @@ fn the_maze_sprites_moved_with_sets_match_their_golden() {
     let target = g.target_create(320, 180).unwrap();
     g.scene_render(target, camera, &[grid, id]).unwrap();
     check(&g, "maze-sprites", &g.target_read(target).unwrap());
+}
+
+/// `side` x `side` cubes on the ground, `gap` apart, centered on the
+/// origin: each turned, sized and colored by where it is.
+fn field(side: usize, gap: f64) -> Vec<f64> {
+    let n = side as f64;
+    (0..side * side)
+        .flat_map(|i| {
+            let (col, row) = ((i % side) as f64, (i / side) as f64);
+            let scale = 0.6 + 0.2 * (i % 3) as f64;
+            let (x, z) = ((col - (n - 1.0) / 2.0) * gap, (row - (n - 1.0) / 2.0) * gap);
+            let color = [col / (n - 1.0), row / (n - 1.0), 0.5 + 0.5 * (i % 2) as f64];
+            [x, scale / 2.0, z, (i * 9 % 360) as f64, scale]
+                .into_iter()
+                .chain(color)
+        })
+        .collect()
+}
+
+/// Draws `rows` instances of the cube from `eye` (x y z yaw pitch).
+fn render_field(g: &mut Graphics, rows: &[f64], eye: [f64; 5]) -> (i64, i64, i64) {
+    let (floats, indices) = cube_arrays();
+    let mesh = g.mesh_create(&floats, &indices).unwrap();
+    let field = g.instances_create(mesh, rows).unwrap();
+    let camera = g.camera_create().unwrap();
+    g.camera_first_person(camera, &eye).unwrap();
+    let target = g.target_create(320, 240).unwrap();
+    g.scene_render(target, camera, &[field]).unwrap();
+    (target, camera, field)
+}
+
+#[test]
+fn a_hundred_cubes_in_one_draw_match_their_golden() {
+    let Some(mut g) = graphics() else { return };
+    let (target, _, _) = render_field(&mut g, &field(10, 2.5), [0.0, 14.0, 20.0, 0.0, -35.0]);
+    assert_eq!(g.metrics().draw_calls, 1);
+    check(&g, "instances-100", &g.target_read(target).unwrap());
+}
+
+#[test]
+fn ten_thousand_cubes_in_one_draw_match_their_golden() {
+    let Some(mut g) = graphics() else { return };
+    let (target, _, _) = render_field(&mut g, &field(100, 1.2), [0.0, 60.0, 75.0, 0.0, -40.0]);
+    assert_eq!(g.metrics().draw_calls, 1);
+    check(&g, "instances-10000", &g.target_read(target).unwrap());
+}
+
+#[test]
+fn a_partial_update_draws_as_the_rows_made_anew_and_counts_its_bytes() {
+    let Some(mut g) = graphics() else { return };
+    let eye = [0.0, 14.0, 20.0, 0.0, -35.0];
+    let rows = field(10, 2.5);
+    // rows 40 to 59 lifted 2 m and turned a quarter
+    let mut moved = rows.clone();
+    for row in moved.chunks_mut(8).skip(40).take(20) {
+        row[1] += 2.0;
+        row[3] += 90.0;
+    }
+    let (target, camera, field) = render_field(&mut g, &rows, eye);
+    let camera_bytes = g.metrics().bytes_uploaded;
+    g.instances_set(field, 40, &moved[40 * 8..60 * 8]).unwrap();
+    g.scene_render(target, camera, &[field]).unwrap();
+    assert_eq!(g.metrics().bytes_uploaded, camera_bytes + 20 * 32);
+    let updated = g.target_read(target).unwrap();
+    g.scene_render(target, camera, &[field]).unwrap();
+    assert_eq!(g.metrics().bytes_uploaded, camera_bytes, "counted once");
+    let (anew, _, _) = render_field(&mut g, &moved, eye);
+    assert_eq!(updated.data, g.target_read(anew).unwrap().data);
 }

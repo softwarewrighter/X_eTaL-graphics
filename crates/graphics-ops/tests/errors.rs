@@ -78,3 +78,40 @@ fn metrics_count_frames_draws_and_live_resources() {
     assert_eq!(g.metrics().live, 1);
     assert!(g.capabilities().iter().all(|c| !c.is_empty()));
 }
+
+#[test]
+fn bad_instances_are_refused_with_a_message() {
+    let Some(mut g) = graphics() else { return };
+    #[rustfmt::skip]
+    let flat = g.flat_create(&[
+        0.0, 0.7, 1.0, 0.0, 0.0,
+        -0.7, -0.6, 0.0, 1.0, 0.0,
+        0.7, -0.6, 0.0, 0.0, 1.0,
+    ]).unwrap();
+    let mut vertex = [0.0; 12];
+    vertex[6..9].copy_from_slice(&[1.0, 1.0, 1.0]);
+    let lit = g.mesh_create(&vertex.repeat(3), &[0, 1, 2]).unwrap();
+    let camera = g.camera_create().unwrap();
+    let row = [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    assert_eq!(
+        g.instances_create(flat, &row).unwrap_err(),
+        format!("mesh {flat} is flat: instances need a lit mesh")
+    );
+    assert_eq!(
+        g.instances_create(camera, &row).unwrap_err(),
+        format!("id {camera} is a camera, not a mesh")
+    );
+    assert_eq!(
+        g.instances_create(lit, &row[..7]).unwrap_err(),
+        "instances: 7 Floats is not a whole number of rows (8 a row: x y z yaw scale r g b)"
+    );
+    let field = g.instances_create(lit, &row.repeat(2)).unwrap();
+    assert_eq!(
+        g.instances_set(field, 1, &row.repeat(2)).unwrap_err(),
+        "instance rows 1 to 2: there are 2 (rows 0 to 1)"
+    );
+    assert_eq!(
+        g.instances_set(lit, 0, &row).unwrap_err(),
+        format!("id {lit} is a mesh, not a set of instances")
+    );
+}

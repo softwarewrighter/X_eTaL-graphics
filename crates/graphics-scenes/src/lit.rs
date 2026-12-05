@@ -55,6 +55,16 @@ impl LitMesh {
         }
     }
 
+    /// The mesh's vertex and index buffers (shared, not copied) and
+    /// its index count, for drawing it instanced.
+    pub fn geometry(&self) -> (wgpu::Buffer, wgpu::Buffer, u32) {
+        (
+            self.vertices.clone(),
+            self.indices.clone(),
+            self.index_count,
+        )
+    }
+
     /// Upload the camera (before the pass).
     pub fn update(&self, queue: &wgpu::Queue, camera: &CameraUniforms) -> FrameCounters {
         queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(camera));

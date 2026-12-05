@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 19:23 `feat` instances (Saga 3 step 2): a lit mesh drawn at many places in one instanced draw. graphics-ops `instances_create(mesh, rows)` and `instances_set(id, first, rows)` (rows of 8 Floats: x y z, yaw, scale, r g b; rows from 0; written in place, the bytes counted in the next frame's metrics; refusals with messages). New crates: graphics-arrays (graphics-ops' array checks moved out, split into mesh and level, plus instance rows) and graphics-instanced (the drawer and shaders/wgsl/instanced.wgsl, sharing the mesh's buffers); id kind 7, a set of instances. Goldens instances-100 and instances-10000, matched on Metal, KosmicKrisp and MoltenVK; a partial update draws as the rows made anew. ops_cost times sets of 1, 10,000 and 100,000 (docs/bridge-cost.md).
 - 18:22 `chore` agentrail: Saga 3 step 1 (sprites-in-place) complete.
 - 18:21 `fix` sprites moved in place (Saga 3 step 1): `Sprites::set` (graphics-scenes) writes the instance buffer in place, keeping the pipeline, shader and art, and grows the buffer to at least twice only when more sprites arrive than it holds; graphics-ops `sprites_set` (gx:p_lace!) uses it. Placing 1 sprite from X_eTaL 0.71 to 0.023 ms; 10,000 5.4 to 4.6 ms (from Rust 1.3 to 0.53 ms). Tests: when the buffer is kept or grown; maze-sprites drawn after sets that grow and shrink; goldens unchanged on Metal, KosmicKrisp and MoltenVK. docs/bridge-cost.md updated.
 - 14:36 `chore` agentrail: Saga 3 step 0 (drag-choice) complete.

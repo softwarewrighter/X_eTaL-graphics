@@ -57,7 +57,7 @@ impl Materials {
 
     /// A bind group for the lit-mesh shader: the camera `uniforms`, the
     /// textures, and the sampler for `filter`.
-    pub(crate) fn bind(
+    pub fn bind(
         &self,
         device: &wgpu::Device,
         layout: &wgpu::BindGroupLayout,

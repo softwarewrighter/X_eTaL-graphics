@@ -667,6 +667,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-arrays"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "graphics-math",
+]
+
+[[package]]
 name = "graphics-core"
 version = "0.1.0"
 dependencies = [
@@ -698,6 +706,18 @@ name = "graphics-image"
 version = "0.1.0"
 dependencies = [
  "image",
+]
+
+[[package]]
+name = "graphics-instanced"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "graphics-arrays",
+ "graphics-math",
+ "graphics-metrics",
+ "graphics-scenes",
+ "wgpu",
 ]
 
 [[package]]
@@ -734,9 +754,11 @@ name = "graphics-ops"
 version = "0.1.0"
 dependencies = [
  "glam",
+ "graphics-arrays",
  "graphics-core",
  "graphics-ids",
  "graphics-image",
+ "graphics-instanced",
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",

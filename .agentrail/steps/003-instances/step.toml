@@ -1,6 +1,6 @@
 number = 3
 slug = "instances"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Instances (Saga 3 step 2): graphics-ops `instances_create(..."
 role = "production"
 context_files = []

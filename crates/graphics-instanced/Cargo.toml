@@ -1,0 +1,16 @@
+[package]
+name = "graphics-instanced"
+description = "Instances of a lit mesh in one draw: rows of place, yaw, scale and color, changed in place and in part"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+graphics-arrays.workspace = true
+graphics-math.workspace = true
+graphics-metrics.workspace = true
+graphics-scenes.workspace = true

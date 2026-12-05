@@ -1,0 +1,12 @@
+[package]
+name = "graphics-arrays"
+description = "X_eTaL's arrays checked and turned into what the renderer takes: meshes, levels, instances (no GPU)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+glam.workspace = true
+graphics-math.workspace = true

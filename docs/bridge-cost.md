@@ -34,6 +34,26 @@ waiting for the GPU, which works on it in parallel. That is why a maze
 frame (a camera update, then a draw) can measure less than a draw
 alone: the difference is noise in when the GPU's work is waited for.
 
+## Instances, from Rust
+
+`ops_cost` also times sets of cubes drawn instanced
+(graphics-ops `instances_create` and `instances_set`: 8 Floats a row,
+x y z, yaw, scale, r g b), on Metal, 2026-12-04, three runs (typical
+figures; the ranges were within about 15%). From X_eTaL they come with
+the graphics package's functions for them.
+
+| Instances | make | set every row | set a tenth | draw (the CPU's part) |
+| --------- | ---- | ------------- | ----------- | --------------------- |
+| 1 | 0.32 ms | 0.004 ms | 0.004 ms | 0.09 ms |
+| 10,000 (80,000 Floats) | 0.44 ms | 0.11 ms | 0.02 ms | 0.08 ms |
+| 100,000 (800,000 Floats) | 1.4 ms | 1.0 ms | 0.10 ms | 0.08 ms |
+
+Making a set builds its pipeline (about 0.3 ms); a set writes the rows
+in place, so its cost follows the rows written, and a draw is one call
+whatever the count. Over the text bridge (7.4 million Floats a second)
+every row of 10,000 would cost about 11 ms, a tenth about 1.1 ms: send
+in part.
+
 ## What it means
 
 - **At one instance, the bridge is free.** A frame of the maze makes a

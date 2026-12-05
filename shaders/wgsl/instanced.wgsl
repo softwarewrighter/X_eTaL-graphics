@@ -1,0 +1,74 @@
+// Instances of a lit mesh (lit.wgsl's vertices, materials and light),
+// one draw for them all: each instance turned about the vertical axis
+// by its yaw (degrees; the mesh's front, -z, toward +x, as the camera
+// turns), scaled, moved to its place and tinted (its color multiplies
+// the mesh's), then seen through the camera and faded into fog.
+
+struct Camera {
+    mvp: mat4x4<f32>,
+    model: mat4x4<f32>,
+    eye: vec4<f32>,
+    fog: vec4<f32>,
+    right: vec4<f32>,
+    up: vec4<f32>,
+};
+
+@group(0) @binding(0) var<uniform> camera: Camera;
+@group(0) @binding(1) var materials: texture_2d_array<f32>;
+@group(0) @binding(2) var materials_sampler: sampler;
+
+struct VertexIn {
+    @location(0) position: vec3<f32>,
+    @location(1) normal: vec3<f32>,
+    @location(2) color: vec3<f32>,
+    @location(3) uv: vec2<f32>,
+    @location(4) layer: u32,
+};
+
+struct InstanceIn {
+    @location(5) place: vec3<f32>,
+    @location(6) yaw: f32,
+    @location(7) scale: f32,
+    @location(8) tint: vec3<f32>,
+};
+
+struct VertexOut {
+    @builtin(position) clip: vec4<f32>,
+    @location(0) normal: vec3<f32>,
+    @location(1) color: vec3<f32>,
+    @location(2) uv: vec2<f32>,
+    @location(3) @interpolate(flat) layer: u32,
+    @location(4) world: vec3<f32>,
+};
+
+// v turned by yaw degrees about the vertical axis.
+fn turned(v: vec3<f32>, yaw: f32) -> vec3<f32> {
+    let c = cos(radians(yaw));
+    let s = sin(radians(yaw));
+    return vec3<f32>(v.x * c - v.z * s, v.y, v.x * s + v.z * c);
+}
+
+@vertex
+fn vs_main(v: VertexIn, i: InstanceIn) -> VertexOut {
+    let placed = i.place + i.scale * turned(v.position, i.yaw);
+    var out: VertexOut;
+    out.clip = camera.mvp * vec4<f32>(placed, 1.0);
+    out.normal = (camera.model * vec4<f32>(turned(v.normal, i.yaw), 0.0)).xyz;
+    out.color = v.color * i.tint;
+    out.uv = v.uv;
+    out.layer = v.layer;
+    out.world = (camera.model * vec4<f32>(placed, 1.0)).xyz;
+    return out;
+}
+
+const LIGHT: vec3<f32> = vec3<f32>(0.4, 0.8, 0.6);
+const AMBIENT: f32 = 0.15;
+
+@fragment
+fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
+    let texel = textureSample(materials, materials_sampler, v.uv, v.layer).rgb;
+    let diffuse = max(dot(normalize(v.normal), normalize(LIGHT)), 0.0);
+    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse);
+    let clear = exp(-camera.fog.w * distance(v.world, camera.eye.xyz));
+    return vec4<f32>(mix(camera.fog.rgb, lit, clear), 1.0);
+}

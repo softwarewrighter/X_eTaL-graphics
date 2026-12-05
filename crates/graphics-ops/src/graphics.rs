@@ -3,6 +3,7 @@
 
 use graphics_core::{Backend, Error};
 use graphics_ids::{IdError, Kind, Registry};
+use graphics_instanced::Instances;
 use graphics_math::Grid;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{LitMesh, Materials, Sprites, Triangle};
@@ -29,9 +30,11 @@ pub struct Metrics {
     pub frames: u64,
     /// Draw calls in the last frame.
     pub draw_calls: u64,
-    /// Bytes uploaded to the GPU in the last frame.
+    /// Bytes uploaded to the GPU in the last frame: the cameras, and
+    /// instance rows written since the frame before.
     pub bytes_uploaded: u64,
-    /// Resources live now (targets, meshes, grids, sprites, cameras).
+    /// Resources live now (targets, meshes, grids, sprites, sets of
+    /// instances, cameras).
     pub live: u64,
 }
 
@@ -42,9 +45,12 @@ pub struct Graphics {
     pub(crate) meshes: Registry<Mesh>,
     pub(crate) grids: Registry<(Grid, LitMesh)>,
     pub(crate) sprites: Registry<Sprites>,
+    pub(crate) instances: Registry<Instances>,
     pub(crate) cameras: Registry<Camera>,
     pub(crate) frames: u64,
     pub(crate) last: FrameCounters,
+    /// Bytes written since the last frame, counted in the next.
+    pub(crate) pending: u64,
 }
 
 impl Graphics {
@@ -60,9 +66,11 @@ impl Graphics {
             meshes: Registry::new(Kind::Mesh),
             grids: Registry::new(Kind::Grid),
             sprites: Registry::new(Kind::Sprites),
+            instances: Registry::new(Kind::Instances),
             cameras: Registry::new(Kind::Camera),
             frames: 0,
             last: FrameCounters::default(),
+            pending: 0,
         })
     }
 
@@ -82,6 +90,7 @@ impl Graphics {
             + self.meshes.len()
             + self.grids.len()
             + self.sprites.len()
+            + self.instances.len()
             + self.cameras.len();
         Metrics {
             frames: self.frames,
@@ -100,6 +109,7 @@ impl Graphics {
             Some(Kind::Grid) => self.grids.release(id).map(drop),
             Some(Kind::Sprites) => self.sprites.release(id).map(drop),
             Some(Kind::Camera) => self.cameras.release(id).map(drop),
+            Some(Kind::Instances) => self.instances.release(id).map(drop),
             Some(Kind::Texture) => Err(IdError::Unknown(id)),
         };
         gone.map_err(|e| e.to_string())
