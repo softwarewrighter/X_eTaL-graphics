@@ -92,3 +92,44 @@ fn a_hundred_thousand_cubes_are_drawn_not_clipped_away() {
     let pixels = drawn(&img);
     assert!(pixels as u64 > size.pixels() / 10, "{pixels} pixels drawn");
 }
+
+/// `img` averaged down by 2 on each side (2 by 2 pixels into one).
+fn halved(img: &graphics_image::Rgba8) -> graphics_image::Rgba8 {
+    let (w, h) = (img.size.width / 2, img.size.height / 2);
+    let at =
+        |x: u32, y: u32, c: usize| u32::from(img.data[((y * img.size.width + x) * 4) as usize + c]);
+    let data = (0..h)
+        .flat_map(|y| (0..w).map(move |x| (x, y)))
+        .flat_map(|(x, y)| {
+            (0..4).map(move |c| {
+                let sum = at(2 * x, 2 * y, c) + at(2 * x + 1, 2 * y, c);
+                ((sum + at(2 * x, 2 * y + 1, c) + at(2 * x + 1, 2 * y + 1, c) + 2) / 4) as u8
+            })
+        })
+        .collect();
+    graphics_image::Rgba8::new(Size::new(w, h), data).unwrap()
+}
+
+/// The mean difference, per channel, of two pictures of one size.
+fn mean_difference(a: &graphics_image::Rgba8, b: &graphics_image::Rgba8) -> f64 {
+    let total: u64 = a
+        .data
+        .iter()
+        .zip(&b.data)
+        .map(|(x, y)| u64::from(x.abs_diff(*y)))
+        .sum();
+    total as f64 / a.data.len() as f64
+}
+
+#[test]
+fn a_hundred_thousand_cubes_shimmer_little() {
+    let Some(gpu) = gpu() else { return };
+    let size = Size::new(480, 360);
+    let frame = render(&gpu, Scene::Instancing, size, params(100_000, 0.0)).unwrap();
+    let twice = Size::new(2 * size.width, 2 * size.height);
+    let reference = halved(&render(&gpu, Scene::Instancing, twice, params(100_000, 0.0)).unwrap());
+    // one sample a pixel hits a cube or misses it (moire); antialiased,
+    // the frame is close to the one drawn at twice the size, averaged
+    let difference = mean_difference(&frame, &reference);
+    assert!(difference < 3.5, "mean difference {difference:.2}");
+}

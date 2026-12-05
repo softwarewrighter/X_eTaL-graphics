@@ -102,7 +102,7 @@ fn pipeline(
         },
         primitive: wgpu::PrimitiveState::default(),
         depth_stencil: Some(crate::depth_state(false)),
-        multisample: wgpu::MultisampleState::default(),
+        multisample: graphics_targets::multisample(),
         fragment: Some(wgpu::FragmentState {
             module,
             entry_point: Some("fs_main"),

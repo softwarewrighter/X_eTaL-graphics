@@ -68,6 +68,16 @@ u:e_ye := { n ->
   0.0 c_at (1.0 + half) c_at (2.0 + 1.6 * half) c_at 0.0 -32.0
 }
 
+## The fog (per meter) the field of n cubes is seen through: none up
+## to 1,000; beyond, 0.8 over the eye's distance to the field's center,
+## so far cubes, about a pixel apart, fade instead of shimmering.
+u:f_og := { n ->
+  eye := u:e_ye n
+  dy := (2 s_elect eye) - 0.6
+  z := 3 s_elect eye
+  (f_loat n > 1000) * 0.8 / s_qrt (dy * dy) + z * z
+}
+
 camera := gx:c_amera! @
 
 ### Offscreen: 1,000 cubes at the start, saved.
@@ -145,6 +155,7 @@ u:f_rame := { s ->
   rows := ((f_loat n) c_at (f_loat frames) / 60.0) u:r_ows start + r_ange end - start
   _ := (set c_at start) gx:r_ows! rows
   _ := camera gx:e_ye! u:e_ye n
+  _ := camera gx:f_og! u:f_og n
   _ := (window c_at camera) gx:r_ender! set
   next := (2 t_ake s) + 0 1
   next c_at c c_at mode c_at u:r_eport next c_at 2 d_rop s

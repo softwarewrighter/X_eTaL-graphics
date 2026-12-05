@@ -184,16 +184,19 @@ in one draw call: a row of numbers a cube (where, which way, how big,
 what color) in one buffer, rewritten each frame. Keys 1 to 4 pick 100,
 1,000, 10,000 or 100,000 cubes; m switches between rewriting every row
 a frame and a tenth of them (a different tenth each frame), the way a
-program sends only what moved.
+program sends only what moved. From 10,000 cubes up the far ones are
+about a pixel apart, so they fade into a fog instead of shimmering;
+every scene draws with 4 samples a pixel (multisampling), which smooths
+the edges.
 
 <p align="center">
   <img src="images/demo-instancing-metal.png" alt="The instancing demo on Metal: a field of a thousand small cubes, colored from green at the front left through red to blue at the back, rising and falling in a wave" width="480">
 </p>
 
 ```
-$ xetal-gfx demo instancing --seconds 3 --capture work/instancing-window.png
+$ xetal-gfx demo instancing --vsync off --seconds 3 --capture work/instancing-window.png
 captured work/instancing-window.png (960x720, the presented frame)
-summary: 69.1 fps | mean 14.48 ms | p50 16.63 ms | p99 18.26 ms | 1% low 41.1 fps | 200 frames | 1.0 draws/frame | 32192 B/frame uploaded
+summary: 119.8 fps | mean 8.35 ms | p50 8.79 ms | p99 18.13 ms | 1% low 53.5 fps | 345 frames | 1.0 draws/frame | 32192 B/frame uploaded
 ```
 
 What has been verified on which platform, backend and driver:
@@ -341,6 +344,7 @@ crates/graphics-math     camera matrices and meshes (glam; no GPU)
 crates/graphics-metrics  frame timing, counters, JSON reports (no GPU)
 crates/graphics-ops      the operations X_eTaL drives: arrays in, checked Int ids back
 crates/graphics-scenes   each scene's pipeline, buffers and shader
+crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos and per-platform window and driver code
 crates/graphics-native   xetal-gfx, the command line

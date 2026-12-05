@@ -1,0 +1,8 @@
+number = 7
+slug = "fog-msaa"
+status = "in-progress"
+description = "Host: super.local. Moire at 100,000 cubes (Saga 3 step 4b, the user's choice ..."
+role = "production"
+context_files = []
+created_at = "2026-12-05T07:42:14"
+commits = []

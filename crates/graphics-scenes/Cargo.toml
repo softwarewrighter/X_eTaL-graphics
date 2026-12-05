@@ -11,5 +11,6 @@ repository.workspace = true
 wgpu.workspace = true
 bytemuck.workspace = true
 graphics-image.workspace = true
+graphics-targets.workspace = true
 graphics-math.workspace = true
 graphics-metrics.workspace = true

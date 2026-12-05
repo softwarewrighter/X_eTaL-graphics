@@ -18,8 +18,7 @@ pub use sprite_art::{SPRITE_KINDS, sprite_image, sprite_size};
 pub use sprites::Sprites;
 pub use triangle::Triangle;
 
-/// The depth format of every target scenes draw into.
-pub const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+pub use graphics_targets::DEPTH_FORMAT;
 
 /// Depth testing as a scene needs it: tested and written (`true`), or
 /// ignored by flat 2D scenes that share the pass's depth attachment.

@@ -11,6 +11,7 @@ use crate::readback::{Readback, extent};
 use graphics_instanced::Field;
 use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, grid_mesh, walk_blocks};
 use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Sprites, Triangle};
+use graphics_targets::Multisampled;
 
 /// The color format of offscreen targets (sRGB, as PNGs are).
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
@@ -30,19 +31,9 @@ const FOG: [f32; 3] = [CLEAR.r as f32, CLEAR.g as f32, CLEAR.b as f32];
 /// How thick the maze's fog is: light falls to a third by 9 meters.
 const MAZE_FOG: f32 = 0.12;
 
-/// A depth texture's view for targets of `size`.
+/// A depth view for targets of `size` (multisampled, as every pass is).
 pub fn depth_view(gpu: &Gpu, size: Size) -> wgpu::TextureView {
-    let texture = gpu.device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("depth"),
-        size: extent(size),
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format: DEPTH_FORMAT,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-        view_formats: &[],
-    });
-    texture.create_view(&Default::default())
+    graphics_targets::attachment(&gpu.device, size, DEPTH_FORMAT)
 }
 
 /// The GPU objects for every scene, built once for one color format
@@ -54,6 +45,8 @@ pub struct Renderer {
     maze: LitMesh,
     maze_sprites: Sprites,
     field: Field,
+    /// The samples each pass draws into, resolved into its target.
+    samples: Multisampled,
     /// The color format the scenes' pipelines render to.
     format: wgpu::TextureFormat,
 }
@@ -72,17 +65,19 @@ impl Renderer {
         let cube = LitMesh::new(target, "cube", cube_mesh(), &materials);
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
-            field: Field::new((&gpu.device, &gpu.queue, format), &cube, &materials),
+            field: Field::new((&gpu.device, &gpu.queue, format), (&cube, &materials), FOG),
             cube,
             walk: LitMesh::new(target, "walk", walk, &materials),
             maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
             maze_sprites: Sprites::new((&gpu.device, &gpu.queue, format), &sprites),
+            samples: Multisampled::new(format),
             format,
         }
     }
 
     /// Upload `scene`'s per-frame data, then clear the target and draw
-    /// `scene` into it; returns what the frame cost.
+    /// `scene` into it (multisampled, resolved into `color`); returns
+    /// what the frame cost.
     pub fn encode(
         &mut self,
         gpu: &Gpu,
@@ -113,7 +108,8 @@ impl Renderer {
                 uploaded += sprites.update(&gpu.queue, camera).bytes_uploaded;
             }
         }
-        let mut pass = begin(encoder, color, depth);
+        let samples = self.samples.view(&gpu.device, size);
+        let mut pass = begin(encoder, (&samples, color), depth);
         let mut draw_calls = match (&lit, scene) {
             (Some((mesh, _)), _) => mesh.draw(&mut pass, params.filter).draw_calls,
             (None, Scene::Instancing) => self.field.draw(&mut pass, params.filter).draw_calls,
@@ -178,20 +174,12 @@ pub fn render(gpu: &Gpu, scene: Scene, size: Size, params: SceneParams) -> Resul
 
 fn begin<'e>(
     encoder: &'e mut wgpu::CommandEncoder,
-    color: &wgpu::TextureView,
+    (samples, color): (&wgpu::TextureView, &wgpu::TextureView),
     depth: &wgpu::TextureView,
 ) -> wgpu::RenderPass<'e> {
     encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("scene pass"),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view: color,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Clear(CLEAR),
-                store: wgpu::StoreOp::Store,
-            },
-        })],
+        color_attachments: &[Some(graphics_targets::color(samples, color, CLEAR))],
         depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
             view: depth,
             depth_ops: Some(wgpu::Operations {

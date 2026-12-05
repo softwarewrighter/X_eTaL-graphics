@@ -15,3 +15,4 @@ graphics-arrays.workspace = true
 graphics-math.workspace = true
 graphics-metrics.workspace = true
 graphics-scenes.workspace = true
+graphics-targets.workspace = true

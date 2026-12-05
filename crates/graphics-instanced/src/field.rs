@@ -5,7 +5,7 @@
 use std::ops::Range;
 
 use glam::Vec3;
-use graphics_arrays::{field, field_eye};
+use graphics_arrays::{field, field_eye, field_fog};
 use graphics_math::FirstPerson;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{FieldParams, Filter, LitMesh, Materials};
@@ -14,17 +14,21 @@ use crate::Instances;
 
 pub struct Field {
     instances: Instances,
+    /// The fog's color (the background's), for large fields.
+    fog: [f32; 3],
 }
 
 impl Field {
-    /// An empty field of `cube`s for `format` targets.
+    /// An empty field of `cube`s for `format` targets, fading into
+    /// `fog` (a color) when large.
     pub fn new(
         gpu: (&wgpu::Device, &wgpu::Queue, wgpu::TextureFormat),
-        cube: &LitMesh,
-        materials: &Materials,
+        (cube, materials): (&LitMesh, &Materials),
+        fog: [f32; 3],
     ) -> Self {
         Field {
             instances: Instances::new(gpu, cube, materials, &[]),
+            fog,
         }
     }
 
@@ -50,7 +54,8 @@ impl Field {
         let written = self.instances.set(queue, which.start as i64, &rows);
         let [x, y, z, yaw, pitch] = field_eye(n);
         let eye = FirstPerson::new(Vec3::new(x, y, z), yaw, pitch);
-        let camera = self.instances.update(queue, &eye.uniforms(aspect));
+        let uniforms = eye.uniforms(aspect).with_fog(self.fog, field_fog(n));
+        let camera = self.instances.update(queue, &uniforms);
         FrameCounters {
             draw_calls: 0,
             bytes_uploaded: written.unwrap_or(0) + camera.bytes_uploaded,

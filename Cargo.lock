@@ -718,6 +718,7 @@ dependencies = [
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
+ "graphics-targets",
  "wgpu",
 ]
 
@@ -763,6 +764,7 @@ dependencies = [
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
+ "graphics-targets",
  "graphics-wgpu",
  "wgpu",
 ]
@@ -775,6 +777,15 @@ dependencies = [
  "graphics-image",
  "graphics-math",
  "graphics-metrics",
+ "graphics-targets",
+ "wgpu",
+]
+
+[[package]]
+name = "graphics-targets"
+version = "0.1.0"
+dependencies = [
+ "graphics-image",
  "wgpu",
 ]
 
@@ -805,6 +816,7 @@ dependencies = [
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
+ "graphics-targets",
  "naga",
  "pollster",
  "wgpu",

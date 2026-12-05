@@ -1,7 +1,7 @@
 //! The instancing demo's field: n cubes on a square grid, bobbing and
 //! turning with time, colored by place; the eye that sees it whole.
 
-use graphics_arrays::{FIELD_GAP, field, field_eye};
+use graphics_arrays::{FIELD_GAP, field, field_eye, field_fog};
 
 #[test]
 fn a_field_has_a_row_a_cube_laid_out_on_a_square_grid() {
@@ -70,6 +70,32 @@ fn no_field_the_demo_offers_is_past_the_far_plane() {
         assert!(
             within_reach(n),
             "a field of {n} cubes reaches past the far plane"
+        );
+    }
+}
+
+/// How much of a cube's light reaches the eye through the field's fog:
+/// exp(-density * distance), as the shaders fade it.
+fn clear_at(n: usize, i: usize) -> f32 {
+    let [x, y, z, ..] = field_eye(n);
+    let row = field(n, 0.0, i..i + 1)[0];
+    let d = glam::Vec3::new(row[0] - x, row[1] - y, row[2] - z).length();
+    (-field_fog(n) * d).exp()
+}
+
+#[test]
+fn small_fields_have_no_fog_and_large_ones_fade_toward_the_back() {
+    assert_eq!(field_fog(100), 0.0);
+    assert_eq!(field_fog(1000), 0.0);
+    for n in [10_000, 100_000] {
+        let side = (n as f64).sqrt() as usize;
+        // a cube near the front (the middle of the last full row) keeps
+        // most of its light, the farthest (a back corner) little of it
+        let front = (n / side - 1) * side + side / 2;
+        let (near, far) = (clear_at(n, front), clear_at(n, 0));
+        assert!(
+            near > 0.55 && far < 0.35,
+            "{n}: near {near:.2}, far {far:.2}"
         );
     }
 }

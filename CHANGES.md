@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 07:48 `feat` fog and multisampling against the moire at 100,000 instanced cubes (Saga 3 step 4b): fields over 1,000 cubes fade into a fog (graphics-arrays `field_fog`, the same in demos/03-instancing.xtl via `gx:f_og!`); every scene pipeline and pass now draws 4 samples a pixel, resolved into the target (new crate graphics-targets), offscreen, in windows and in graphics-ops targets. All ten goldens rewritten (looked at) and matched on KosmicKrisp and MoltenVK; a test compares the 100,000 field with one drawn at twice the size (mean difference 9.7 before, 2.2 after). README capture and layout updated.
 - 07:39 `chore` agentrail: Saga 3 step 4a (far-plane) complete; the 07:39 entry's time corrected.
 - 07:39 `fix` the instancing demo's 100,000 cubes (key 4) showed nothing: the first-person camera's far plane was 200 m and the eye that sees that field whole stands about 450 m off (its far corner about 660 m); at 10,000 the far edge was cut too. The far plane is now 1,000 m. Tests: no field the demo offers reaches past the far plane (graphics-arrays), and 100,000 cubes are drawn offscreen (graphics-wgpu); every golden unchanged on Metal, KosmicKrisp and MoltenVK.
 

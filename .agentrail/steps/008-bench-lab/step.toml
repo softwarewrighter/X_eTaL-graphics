@@ -1,7 +1,7 @@
 number = 8
-slug = "bench-arch"
+slug = "bench-lab"
 status = "pending"
-description = "Host: Arch. The benchmark on Linux (Saga 3 step 6): `xetal-gfx bench` on Vulk..."
+description = "Host: super.local. The benchmark lab (Saga 3 step 5): `graphics-bench` (a cra..."
 role = "production"
 context_files = []
 created_at = "2026-12-04T14:32:47"

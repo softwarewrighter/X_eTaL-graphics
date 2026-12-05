@@ -119,7 +119,7 @@ fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderP
             ..Default::default()
         },
         depth_stencil: Some(depth_state(true)),
-        multisample: wgpu::MultisampleState::default(),
+        multisample: graphics_targets::multisample(),
         fragment: Some(wgpu::FragmentState {
             module: &module,
             entry_point: Some("fs_main"),

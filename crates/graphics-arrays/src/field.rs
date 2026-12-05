@@ -42,3 +42,16 @@ pub fn field_eye(n: usize) -> [f32; 5] {
     let half = FIELD_GAP * (side - 1).max(last) as f32 / 2.0;
     [0.0, 1.0 + 1.0 * half, 2.0 + 1.6 * half, 0.0, -32.0]
 }
+
+/// The fog density (per meter; 0 is none) a field of `n` cubes is seen
+/// through from field_eye(n). Up to 1,000 cubes none: they stand
+/// pixels apart. Beyond, cubes far off stand about a pixel apart and
+/// shimmer, so they fade into the background: the density is 0.8 over
+/// the eye's distance to the field's center, the same look at any size.
+pub fn field_fog(n: usize) -> f32 {
+    if n <= 1000 {
+        return 0.0;
+    }
+    let [_, y, z, ..] = field_eye(n);
+    0.8 / (y - 0.6).hypot(z)
+}

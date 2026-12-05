@@ -16,6 +16,8 @@ use crate::present::Window;
 pub(crate) struct Target {
     texture: wgpu::Texture,
     pub(crate) view: wgpu::TextureView,
+    /// The samples a frame draws into, resolved into `view`.
+    samples: wgpu::TextureView,
     depth: wgpu::TextureView,
     pub(crate) size: Size,
     /// The window each frame is shown in, if any.
@@ -56,6 +58,7 @@ impl Target {
         Ok(Target {
             texture,
             view,
+            samples: graphics_targets::attachment(&gpu.device, size, FORMAT),
             depth,
             size,
             window: None,
@@ -142,15 +145,7 @@ fn needs_camera(what: &str) -> String {
 fn draw(encoder: &mut wgpu::CommandEncoder, t: &Target, items: &[Item<'_>]) -> u32 {
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("operations pass"),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view: &t.view,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Clear(CLEAR),
-                store: wgpu::StoreOp::Store,
-            },
-        })],
+        color_attachments: &[Some(graphics_targets::color(&t.samples, &t.view, CLEAR))],
         depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
             view: &t.depth,
             depth_ops: Some(wgpu::Operations {
