@@ -14,7 +14,9 @@ pub const PITCH_LIMIT_DEG: f32 = 89.0;
 const START: Vec3 = Vec3::new(0.0, 1.6, 7.0);
 const FOV_Y: f32 = 70.0;
 const NEAR: f32 = 0.05;
-const FAR: f32 = 200.0;
+/// Far enough that the eye seeing the largest instancing field (100,000
+/// cubes, about 660 m to its far corner) sees it whole.
+const FAR: f32 = 1000.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FirstPerson {

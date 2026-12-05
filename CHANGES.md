@@ -21,6 +21,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-12-05
+
+- 07:42 `fix` the instancing demo's 100,000 cubes (key 4) showed nothing: the first-person camera's far plane was 200 m and the eye that sees that field whole stands about 450 m off (its far corner about 660 m); at 10,000 the far edge was cut too. The far plane is now 1,000 m. Tests: no field the demo offers reaches past the far plane (graphics-arrays), and 100,000 cubes are drawn offscreen (graphics-wgpu); every golden unchanged on Metal, KosmicKrisp and MoltenVK.
+
 ## 2026-12-04
 
 - 19:49 `chore` agentrail: Saga 3 step 4 (demo-instancing) complete.

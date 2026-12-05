@@ -70,3 +70,25 @@ fn a_field_counts_every_row_then_a_tenth_and_draws_once() {
     tenth.field.count = 1000;
     assert_eq!(frame(tenth).bytes_uploaded, 1000 * 32 + camera);
 }
+
+/// Pixels of `img` that differ from its top-left pixel (the background
+/// above the field) by more than a little in some channel.
+fn drawn(img: &graphics_image::Rgba8) -> usize {
+    let background = &img.data[..4];
+    let differs = |p: &[u8]| p.iter().zip(background).any(|(a, b)| a.abs_diff(*b) > 8);
+    img.data.chunks(4).filter(|p| differs(p)).count()
+}
+
+#[test]
+fn a_hundred_thousand_cubes_are_drawn_not_clipped_away() {
+    let Some(gpu) = gpu() else { return };
+    let size = Size::new(960, 720);
+    let img = render(&gpu, Scene::Instancing, size, params(100_000, 0.0)).unwrap();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../work/instancing");
+    std::fs::create_dir_all(&path).unwrap();
+    graphics_image::save_png(&img, &path.join("field-100000.png")).unwrap();
+    // past the far plane none is drawn; seen whole, each cube is about
+    // a pixel and a quarter of the frame differs from the background
+    let pixels = drawn(&img);
+    assert!(pixels as u64 > size.pixels() / 10, "{pixels} pixels drawn");
+}

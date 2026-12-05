@@ -1,4 +1,4 @@
-number = 7
+number = 8
 slug = "bench-arch"
 status = "pending"
 description = "Host: Arch. The benchmark on Linux (Saga 3 step 6): `xetal-gfx bench` on Vulk..."

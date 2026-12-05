@@ -1,4 +1,4 @@
-number = 6
+number = 7
 slug = "bench-lab"
 status = "pending"
 description = "Host: super.local. The benchmark lab (Saga 3 step 5): `graphics-bench` (a cra..."

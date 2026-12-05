@@ -51,3 +51,25 @@ fn the_eye_backs_away_as_the_field_grows() {
     let far = field_eye(100_000);
     assert!(far[1] > y && far[2] > z);
 }
+
+/// Every cube of a field of `n`, seen from field_eye(n), lies between
+/// the camera's near and far planes (none clipped away by distance).
+fn within_reach(n: usize) -> bool {
+    let [x, y, z, yaw, pitch] = field_eye(n);
+    let eye = graphics_math::FirstPerson::new(glam::Vec3::new(x, y, z), yaw, pitch);
+    let mvp = glam::Mat4::from_cols_array_2d(&eye.uniforms(4.0 / 3.0).mvp);
+    field(n, 0.0, 0..n).iter().all(|row| {
+        let c = mvp * glam::Vec4::new(row[0], row[1], row[2], 1.0);
+        c.w > 0.0 && c.z >= 0.0 && c.z <= c.w
+    })
+}
+
+#[test]
+fn no_field_the_demo_offers_is_past_the_far_plane() {
+    for n in [100, 1000, 10_000, 100_000] {
+        assert!(
+            within_reach(n),
+            "a field of {n} cubes reaches past the far plane"
+        );
+    }
+}
