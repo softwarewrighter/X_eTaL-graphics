@@ -48,6 +48,7 @@ just xg demos/04-maze.xtl       # the same maze written in X_eTaL (clones X_eTaL
 just demo instancing            # 100 to 100,000 moving cubes in one draw: keys 1 to 4, m
 just xg demos/03-instancing.xtl # the same field computed in X_eTaL
 just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
+just bench metal                # the benchmark lab: fixed cases, JSON under bench/results/ (docs/bench.md)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
 just gate                       # everything: fmt, clippy, tests, goldens, other targets, docs
@@ -336,6 +337,7 @@ verified on which machine.
 
 ```
 crates/graphics-arrays   X_eTaL's arrays checked: meshes, levels, instance rows (no GPU)
+crates/graphics-bench    the benchmark lab: cases, environment, offscreen and window runs
 crates/graphics-core     backends, platforms, profiles, errors (no GPU)
 crates/graphics-ids      resource ids for X_eTaL: kind and generation in an Int (no GPU)
 crates/graphics-image    sizes, row padding, image comparison, PNG goldens (no GPU)
@@ -465,6 +467,7 @@ just xg demos/02-transformations.xtl
 just xg demos/03-instancing.xtl
 just xg demos/04-maze.xtl
 just bridge-cost                          # what the calls cost (docs/bridge-cost.md)
+just bench-xtl metal                      # the benchmark's field cases from X_eTaL (docs/bench.md)
 ```
 
 ## Related repositories
