@@ -1,0 +1,1 @@
+graphics package instances/instances_set; facade gx:i_nstances! (mesh, n by 8 rows) and (set c_at first) gx:r_ows! (rows from 0); host/tests/instances.xtl draws instances-100 golden from X_eTaL, moves 20 rows and back; reg graphics-types and host-ext-list rebased; bridge-cost at 10,000: every row 11.6 ms (Rust 0.11), tenth 1.07 ms, draw 0.12 ms; gate green
