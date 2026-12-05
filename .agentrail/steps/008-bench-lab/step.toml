@@ -1,8 +1,9 @@
 number = 8
 slug = "bench-lab"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. The benchmark lab (Saga 3 step 5): `graphics-bench` (a cra..."
 role = "production"
 context_files = []
 created_at = "2026-12-04T14:32:47"
-commits = []
+completed_at = "2026-12-05T08:07:59"
+commits = ["9b85975eb7e4f0b092ef7d14d7ad8a302b6bfa2e"]

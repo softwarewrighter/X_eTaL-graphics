@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-05
 
+- 08:07 `chore` agentrail: Saga 3 step 5 (bench-lab) complete.
 - 08:07 `docs` the first benchmark runs (Saga 3 step 5): bench/results/ from super.local (offscreen on Metal, KosmicKrisp and MoltenVK; bench.xtl on Metal and KosmicKrisp; windows on Metal and KosmicKrisp, screen shared); docs/bench.md says how to run the lab (macOS and Arch) and what was found: KosmicKrisp fastest offscreen (100,000 cubes 1.69 ms against Metal's 2.14), X_eTaL's cost about 2.7 us a cube sent over the bridge, windows display-paced while shared. README, platforms and plan updated.
 - 08:04 `feat` the benchmark lab (Saga 3 step 5): new crate graphics-bench and `xetal-gfx bench`: fixed cases (triangle, cube, maze, the instancing field at 100 to 100,000 cubes, every row or a tenth), offscreen (each frame waited for) or each in a window through `xetal-gfx demo` (vsync off), the machine, GPU, driver, backend, size, vsync, samples and whether the screen is shared recorded beside the numbers as JSON (schema 1). `just bench DRIVER [MODE]` (metal, vulkan, gl, kk, mvk, lavapipe) keeps them under bench/results/; bench/bench.xtl runs the field's cases from X_eTaL (`just bench-xtl DRIVER`). `xetal-gfx demo` gains `--count` and `--rows`. reg-rs bench-help and bench-no-case; help baselines updated.
 - 07:48 `chore` agentrail: Saga 3 step 4b (fog-msaa) complete.

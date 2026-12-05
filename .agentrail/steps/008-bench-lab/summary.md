@@ -1,0 +1,1 @@
+Benchmark lab: graphics-bench crate, xetal-gfx bench (offscreen/window, env recorded as JSON), demo --count/--rows, bench/bench.xtl + just bench-xtl, scripts with driver choice (metal/kk/mvk/vulkan/gl/lavapipe) and screen-sharing detection; runs on super.local committed; docs/bench.md. Window runs were display-paced under Screen Sharing: rerun unshared later.
