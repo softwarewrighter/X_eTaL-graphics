@@ -1,0 +1,1 @@
+Far plane 200 m -> 1000 m so the 100,000-cube field (key 4) is drawn; tests: no demo field past the far plane, 100,000 cubes drawn offscreen; goldens unchanged on three drivers; the user confirmed on screen (moire noted)
