@@ -9,7 +9,7 @@ use web_time::{Duration, Instant};
 use graphics_core::{Backend, Error};
 use graphics_math::{FirstPerson, Grid};
 use graphics_metrics::FrameClock;
-use graphics_wgpu::{Filter, Gpu, Renderer, Scene, WindowSurface};
+use graphics_wgpu::{FieldParams, Filter, Gpu, Renderer, Scene, WindowSurface};
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, DeviceId, ElementState, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
@@ -55,6 +55,8 @@ pub fn run(options: DemoOptions) -> Result<(), Error> {
         camera: options.scene.start().unwrap_or_default(),
         level: options.scene.level().map(|level| level.grid),
         last_frame: None,
+        field: FieldParams::default(),
+        frames: 0,
         options,
     };
     event_loop
@@ -87,6 +89,9 @@ pub(crate) struct App {
     /// The grid whose walls stop the camera (the maze).
     pub(crate) level: Option<Grid>,
     pub(crate) last_frame: Option<Instant>,
+    /// The instancing scene's field, and frames drawn.
+    pub(crate) field: FieldParams,
+    pub(crate) frames: u64,
 }
 
 pub(crate) struct State {
@@ -118,7 +123,10 @@ impl ApplicationHandler for App {
             WindowEvent::KeyboardInput { event, .. } if frame::is_escape(&event) => {
                 self.escape(event_loop)
             }
-            WindowEvent::KeyboardInput { event, .. } => self.walk_key(&event),
+            WindowEvent::KeyboardInput { event, .. } => {
+                self.walk_key(&event);
+                self.field_key(&event);
+            }
             WindowEvent::MouseInput {
                 state: ElementState::Pressed,
                 ..

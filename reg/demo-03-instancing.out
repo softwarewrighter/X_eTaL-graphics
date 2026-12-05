@@ -1,0 +1,19 @@
+backend BACKEND
+1000 cubes, every row a frame
+timing 1000 cubes, every row a frame: MS ms
+timing 1000 cubes, every row a frame: MS ms
+1000 cubes, a tenth a frame
+timing 1000 cubes, a tenth a frame: MS ms
+timing 1000 cubes, a tenth a frame: MS ms
+10000 cubes, a tenth a frame
+timing 10000 cubes, a tenth a frame: MS ms
+timing 10000 cubes, a tenth a frame: MS ms
+10000 cubes, every row a frame
+timing 10000 cubes, every row a frame: MS ms
+timing 10000 cubes, every row a frame: MS ms
+1000 cubes, every row a frame
+timing 1000 cubes, every row a frame: MS ms
+timing 1000 cubes, every row a frame: MS ms
+frames 650
+done
+saved

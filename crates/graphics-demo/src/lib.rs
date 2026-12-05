@@ -3,6 +3,7 @@
 //! windows and GPU drivers (`platform`).
 
 mod app;
+mod field;
 mod frame;
 mod input;
 pub mod platform;

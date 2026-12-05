@@ -3,7 +3,7 @@ Render a scene offscreen (no window) to a PNG file
 Usage: xetal-gfx render [OPTIONS] --out <OUT> <SCENE>
 
 Arguments:
-  <SCENE>  The scene: triangle, cube, walk, maze (the first-person scenes from their start)
+  <SCENE>  The scene: triangle, cube, walk, maze (the first-person scenes from their start), instancing (1000 cubes, still)
 
 Options:
       --angle <ANGLE>      The cube's rotation in degrees [default: 30]

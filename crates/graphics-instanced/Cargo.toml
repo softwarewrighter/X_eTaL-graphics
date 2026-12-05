@@ -10,6 +10,7 @@ repository.workspace = true
 [dependencies]
 wgpu.workspace = true
 bytemuck.workspace = true
+glam.workspace = true
 graphics-arrays.workspace = true
 graphics-math.workspace = true
 graphics-metrics.workspace = true

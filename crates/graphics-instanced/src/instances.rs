@@ -15,6 +15,8 @@ pub struct Instances {
     indices: wgpu::Buffer,
     index_count: u32,
     rows: wgpu::Buffer,
+    /// Rows the buffer holds (at least 1).
+    capacity: usize,
     count: usize,
     uniforms: wgpu::Buffer,
     /// One bind group a filter: nearest, linear.
@@ -32,13 +34,8 @@ impl Instances {
     ) -> Self {
         let (vertices, indices, index_count) = mesh.geometry();
         // a buffer may not be empty: room for one unused row when none
-        let size = size_of::<InstanceRow>() * rows.len().max(1);
-        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("instances"),
-            size: size as wgpu::BufferAddress,
-            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
+        let capacity = rows.len().max(1);
+        let buffer = row_buffer(device, capacity);
         queue.write_buffer(&buffer, 0, bytemuck::cast_slice(rows));
         let uniforms = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("instances camera"),
@@ -55,6 +52,7 @@ impl Instances {
             indices,
             index_count,
             rows: buffer,
+            capacity,
             count: rows.len(),
             uniforms,
             bind_groups,
@@ -64,6 +62,19 @@ impl Instances {
     /// How many instances there are.
     pub fn count(&self) -> usize {
         self.count
+    }
+
+    /// Make the set `count` rows long. Rows kept are as they were; new
+    /// ones are unset until written, and when the buffer grows (to at
+    /// least twice) none are kept. Whether it grew.
+    pub fn resize(&mut self, device: &wgpu::Device, count: usize) -> bool {
+        let grow = count > self.capacity;
+        if grow {
+            self.capacity = count.max(2 * self.capacity);
+            self.rows = row_buffer(device, self.capacity);
+        }
+        self.count = count;
+        grow
     }
 
     /// Rewrite `rows` from row `first` (from 0) in place; the bytes
@@ -110,4 +121,14 @@ impl Instances {
             bytes_uploaded: 0,
         }
     }
+}
+
+/// An instance buffer for `capacity` rows, written later.
+fn row_buffer(device: &wgpu::Device, capacity: usize) -> wgpu::Buffer {
+    device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("instances"),
+        size: (capacity * size_of::<InstanceRow>()) as wgpu::BufferAddress,
+        usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    })
 }

@@ -62,6 +62,27 @@ whatever the count. Over the text bridge every row of 10,000 costs
 about 11.6 ms of a 16.7 ms frame, a tenth about 1.1 ms: an X_eTaL
 program moving many instances sends the rows that moved.
 
+### A moving field, frame by frame
+
+demos/03-instancing.xtl computes a field of cubes in X_eTaL each frame
+(each bobbing and turning) and sends the rows, every one or a tenth
+(a different tenth each frame). Its own report (`[]TS`, every 60
+frames), headless so frames are not held to the display's rate, gives
+the work a frame on Metal, 2026-12-04, two reports each:
+
+| Cubes | every row a frame | a tenth a frame |
+| ----- | ----------------- | --------------- |
+| 100 | 0.4 ms | 0.24 ms |
+| 1,000 | 2.5 ms | 0.43 ms |
+| 10,000 | 18.8 ms | 2.8 ms |
+| 100,000 | 220 to 290 ms | 28 ms |
+
+At 60 Hz (16.7 ms a frame) an X_eTaL program keeps up with 1,000
+cubes all moving, and with 10,000 moving a tenth at a time; 100,000
+take about two frames even a tenth at a time. The same field from Rust
+(`xetal-gfx demo instancing`) is held by the display: 60 fps at 1,000
+cubes, 1 draw and 32,192 bytes a frame.
+
 ## What it means
 
 - **At one instance, the bridge is free.** A frame of the maze makes a

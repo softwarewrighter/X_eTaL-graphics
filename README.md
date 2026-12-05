@@ -45,6 +45,8 @@ just demo cube metal off        # vsync off: as many frames as the GPU can draw
 just demo walk                  # walk through a small textured level: WASD or arrows, the mouse looks (click to grab)
 just demo maze                  # a maze from levels/maze.map; walls stop you
 just xg demos/04-maze.xtl       # the same maze written in X_eTaL (clones X_eTaL at its pin into work/ first)
+just demo instancing            # 100 to 100,000 moving cubes in one draw: keys 1 to 4, m
+just xg demos/03-instancing.xtl # the same field computed in X_eTaL
 just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
 just test                       # unit tests
@@ -175,6 +177,23 @@ $ xetal-gfx demo maze --seconds 3 --capture work/maze.png
 maze on metal (Apple M1 Ultra, driver not reported), vsync on, 960x720 Bgra8UnormSrgb; WASD or arrows move, Space and Shift rise and sink, the mouse looks; click to grab the cursor, Escape releases it, Escape again quits
 captured work/maze.png (960x720, the presented frame)
 summary: 58.9 fps | mean 16.99 ms | p50 16.61 ms | p99 20.83 ms | 1% low 2.8 fps | 170 frames | 2.0 draws/frame | 384 B/frame uploaded
+```
+
+The instancing scene draws a field of cubes, each bobbing and turning,
+in one draw call: a row of numbers a cube (where, which way, how big,
+what color) in one buffer, rewritten each frame. Keys 1 to 4 pick 100,
+1,000, 10,000 or 100,000 cubes; m switches between rewriting every row
+a frame and a tenth of them (a different tenth each frame), the way a
+program sends only what moved.
+
+<p align="center">
+  <img src="images/demo-instancing-metal.png" alt="The instancing demo on Metal: a field of a thousand small cubes, colored from green at the front left through red to blue at the back, rising and falling in a wave" width="480">
+</p>
+
+```
+$ xetal-gfx demo instancing --seconds 3 --capture work/instancing-window.png
+captured work/instancing-window.png (960x720, the presented frame)
+summary: 69.1 fps | mean 14.48 ms | p50 16.63 ms | p99 18.26 ms | 1% low 41.1 fps | 200 frames | 1.0 draws/frame | 32192 B/frame uploaded
 ```
 
 What has been verified on which platform, backend and driver:
@@ -415,6 +434,15 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   draw calls and bytes uploaded are read back with `gx:m_etrics`.
   Saved at 30 degrees as `work/demos/02-transformations.png`, which
   matches the cube-30 golden.
+- `demos/03-instancing.xtl`: the instancing scene's field computed in
+  X_eTaL every frame and sent as instance rows (`gx:i_nstances!`,
+  `gx:r_ows!`), keys 1 to 4 and m as in `xetal-gfx demo instancing`;
+  every 60 frames it prints the time a frame took. The field at the
+  start is saved as `work/demos/03-instancing.png`, which matches the
+  instancing-1000 golden. What a frame costs from X_eTaL (Metal, the
+  work alone): 1,000 cubes 2.5 ms sending every row, 10,000 cubes 18.8
+  ms every row or 2.8 ms a tenth, 100,000 cubes about 250 ms every row
+  or 28 ms a tenth ([docs/bridge-cost.md](docs/bridge-cost.md)).
 - `demos/04-maze.xtl`: a first-person walk through `levels/maze.map`,
   which the program reads and turns into arrays itself (cell codes,
   light, sprites, the start), sent once. Drag to look, w a s d or the
@@ -430,6 +458,7 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
 just xg demos/01-triangle.xtl
 XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" just xg demos/01-triangle.xtl
 just xg demos/02-transformations.xtl
+just xg demos/03-instancing.xtl
 just xg demos/04-maze.xtl
 just bridge-cost                          # what the calls cost (docs/bridge-cost.md)
 ```

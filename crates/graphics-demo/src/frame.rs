@@ -12,6 +12,7 @@ use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::{Key, NamedKey};
 
 use crate::app::{App, CAPTURE_AFTER, DEGREES_PER_SECOND, HIDDEN_RETRY};
+use crate::field::field_at;
 
 /// How close the camera may come to a wall, in meters.
 const BODY_RADIUS: f32 = 0.3;
@@ -35,7 +36,9 @@ impl App {
             angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
             camera: self.camera,
             filter: self.options.filter,
+            field: field_at(self.field, self.frames, elapsed.as_secs_f64()),
         };
+        self.frames += 1;
         let Some(s) = &mut self.state else { return };
         let frame = s.surface.frame(&s.gpu);
         pause(&mut self.paused_until, matches!(frame, Frame::Hidden));

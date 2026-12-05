@@ -18,6 +18,8 @@ pub enum Scene {
     Walk,
     /// A grid level (levels/maze.map) walked through in first person.
     Maze,
+    /// A field of cubes, bobbing and turning, drawn instanced.
+    Instancing,
 }
 
 /// What changes a scene from frame to frame.
@@ -29,6 +31,29 @@ pub struct SceneParams {
     pub camera: FirstPerson,
     /// How textures are sampled.
     pub filter: Filter,
+    /// The instancing scene's field.
+    pub field: FieldParams,
+}
+
+/// The instancing scene's field (graphics-arrays' `field`): how many
+/// cubes, at what time, and which rows a frame sends.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FieldParams {
+    pub count: usize,
+    /// Seconds since the field started moving.
+    pub time: f64,
+    /// Send only this tenth of the rows (0 to 9); None: every row.
+    pub tenth: Option<usize>,
+}
+
+impl Default for FieldParams {
+    fn default() -> Self {
+        FieldParams {
+            count: 1000,
+            time: 0.0,
+            tenth: None,
+        }
+    }
 }
 
 /// How textures are sampled: nearest (square texels, the early games'
@@ -61,7 +86,13 @@ impl FromStr for Filter {
 }
 
 impl Scene {
-    pub const ALL: [Scene; 4] = [Scene::Triangle, Scene::Cube, Scene::Walk, Scene::Maze];
+    pub const ALL: [Scene; 5] = [
+        Scene::Triangle,
+        Scene::Cube,
+        Scene::Walk,
+        Scene::Maze,
+        Scene::Instancing,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -69,6 +100,7 @@ impl Scene {
             Scene::Cube => "cube",
             Scene::Walk => "walk",
             Scene::Maze => "maze",
+            Scene::Instancing => "instancing",
         }
     }
 
@@ -77,7 +109,7 @@ impl Scene {
         match self {
             Scene::Walk => Some(FirstPerson::default()),
             Scene::Maze => Scene::Maze.level().map(|level| level.start),
-            Scene::Triangle | Scene::Cube => None,
+            Scene::Triangle | Scene::Cube | Scene::Instancing => None,
         }
     }
 

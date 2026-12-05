@@ -8,6 +8,7 @@ use graphics_metrics::FrameCounters;
 
 use crate::Gpu;
 use crate::readback::{Readback, extent};
+use graphics_instanced::Field;
 use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, grid_mesh, walk_blocks};
 use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Sprites, Triangle};
 
@@ -52,6 +53,7 @@ pub struct Renderer {
     walk: LitMesh,
     maze: LitMesh,
     maze_sprites: Sprites,
+    field: Field,
     /// The color format the scenes' pipelines render to.
     format: wgpu::TextureFormat,
 }
@@ -67,9 +69,11 @@ impl Renderer {
             .as_ref()
             .map(|l| grid_mesh(&l.grid).unwrap_or_default());
         let sprites = level.map(|l| l.sprites).unwrap_or_default();
+        let cube = LitMesh::new(target, "cube", cube_mesh(), &materials);
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
-            cube: LitMesh::new(target, "cube", cube_mesh(), &materials),
+            field: Field::new((&gpu.device, &gpu.queue, format), &cube, &materials),
+            cube,
             walk: LitMesh::new(target, "walk", walk, &materials),
             maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
             maze_sprites: Sprites::new((&gpu.device, &gpu.queue, format), &sprites),
@@ -80,7 +84,7 @@ impl Renderer {
     /// Upload `scene`'s per-frame data, then clear the target and draw
     /// `scene` into it; returns what the frame cost.
     pub fn encode(
-        &self,
+        &mut self,
         gpu: &Gpu,
         (scene, params): (Scene, SceneParams),
         (color, depth, size): (&wgpu::TextureView, &wgpu::TextureView, Size),
@@ -93,9 +97,16 @@ impl Renderer {
             Scene::Cube => Some((&self.cube, CameraUniforms::cube(params.angle_deg, aspect))),
             Scene::Walk => Some((&self.walk, first_person)),
             Scene::Maze => Some((&self.maze, first_person.with_fog(FOG, MAZE_FOG))),
+            Scene::Instancing => None,
         };
         let sprites = (scene == Scene::Maze).then_some(&self.maze_sprites);
-        let mut uploaded = 0;
+        let mut uploaded = match scene {
+            Scene::Instancing => {
+                let gpu = (&gpu.device, &gpu.queue);
+                self.field.update(gpu, params.field, aspect).bytes_uploaded
+            }
+            _ => 0,
+        };
         if let Some((mesh, camera)) = &lit {
             uploaded += mesh.update(&gpu.queue, camera).bytes_uploaded;
             if let Some(sprites) = sprites {
@@ -103,9 +114,10 @@ impl Renderer {
             }
         }
         let mut pass = begin(encoder, color, depth);
-        let mut draw_calls = match &lit {
-            Some((mesh, _)) => mesh.draw(&mut pass, params.filter).draw_calls,
-            None => self.triangle.draw(&mut pass).draw_calls,
+        let mut draw_calls = match (&lit, scene) {
+            (Some((mesh, _)), _) => mesh.draw(&mut pass, params.filter).draw_calls,
+            (None, Scene::Instancing) => self.field.draw(&mut pass, params.filter).draw_calls,
+            (None, _) => self.triangle.draw(&mut pass).draw_calls,
         };
         if let Some(sprites) = sprites {
             draw_calls += sprites.draw(&mut pass, params.filter).draw_calls;
@@ -119,7 +131,7 @@ impl Renderer {
     /// Draw into a window's frame and present it; with `capture`, also
     /// return the presented pixels.
     pub fn present(
-        &self,
+        &mut self,
         gpu: &Gpu,
         scene: (Scene, SceneParams),
         (frame, depth): (wgpu::SurfaceTexture, &wgpu::TextureView),
@@ -157,7 +169,7 @@ pub fn render(gpu: &Gpu, scene: Scene, size: Size, params: SceneParams) -> Resul
     let view = texture.create_view(&Default::default());
     let depth = depth_view(gpu, size);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
-    let renderer = Renderer::new(gpu, FORMAT);
+    let mut renderer = Renderer::new(gpu, FORMAT);
     renderer.encode(gpu, (scene, params), (&view, &depth, size), &mut encoder);
     let readback = Readback::record(gpu, &texture, &mut encoder);
     gpu.queue.submit([encoder.finish()]);

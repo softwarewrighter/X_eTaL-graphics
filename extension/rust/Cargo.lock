@@ -601,6 +601,7 @@ name = "graphics-instanced"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "glam",
  "graphics-arrays",
  "graphics-math",
  "graphics-metrics",
@@ -659,6 +660,7 @@ dependencies = [
  "bytemuck",
  "graphics-core",
  "graphics-image",
+ "graphics-instanced",
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",

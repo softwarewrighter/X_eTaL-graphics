@@ -61,6 +61,9 @@ adapter details recorded here.
 | 2026-12-03 | super.local | macos    | metal   | --     | keys, clicks and drags in an `xetal-xg` window by hand | not run: nobody at the screen (the same events, scripted, reach the program headlessly: reg-rs host-window-events) |
 | 2026-12-04 | super.local | macos    | metal   | --     | demos/04-maze.xtl by hand (the user, at the screen): walking with the keys and looking by dragging | ok; a drag then moved the camera (drag right turned right), which felt backwards for a visible drag, so a drag now grabs the view by default and `i` switches |
 | 2026-12-04 | super.local | macos    | metal, vulkan | --, KosmicKrisp, MoltenVK | instanced cubes through graphics-ops (100 and 10,000 in one draw; a partial update drawn as the rows made anew): goldens instances-100 and instances-10000 blessed on Metal, matched on KosmicKrisp and MoltenVK (`just goldens-kk`, `just goldens-mvk`) | ok |
+| 2026-12-04 | super.local | macos    | metal, vulkan | --, KosmicKrisp, MoltenVK | the instancing scene (1,000 cubes at the start): golden instancing-1000 blessed on Metal, matched on KosmicKrisp and MoltenVK | ok |
+| 2026-12-04 | super.local | macos    | metal   | --     | `xetal-gfx demo instancing` (release, 960x720, vsync on, Screen Sharing connected), 3 s: 60 fps at 1,000 cubes, 1 draw and 32,192 bytes a frame; the capture looks right. Keys 1 to 4 and m by hand: not tried (nobody at the screen) | ok |
+| 2026-12-04 | super.local | macos    | metal   | --     | demos/03-instancing.xtl through `xetal-xg`: offscreen matches instancing-1000; headless, the work a frame from X_eTaL: 1,000 cubes 2.5 ms every row, 10,000 18.8 ms every row and 2.8 ms a tenth, 100,000 about 250 ms and 28 ms (docs/bridge-cost.md) | ok |
 
 ## Verified results matrix
 

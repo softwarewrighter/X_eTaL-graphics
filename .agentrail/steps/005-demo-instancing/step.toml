@@ -1,6 +1,6 @@
 number = 5
 slug = "demo-instancing"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. demos/03-instancing.xtl and `xetal-gfx demo instancing` (S..."
 role = "production"
 context_files = []

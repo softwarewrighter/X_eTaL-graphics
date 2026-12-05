@@ -13,7 +13,7 @@ mod triangle;
 pub use blit::Blit;
 pub use lit::LitMesh;
 pub use materials::{Materials, TEXTURE_SIDE};
-pub use scene::{Filter, Scene, SceneParams};
+pub use scene::{FieldParams, Filter, Scene, SceneParams};
 pub use sprite_art::{SPRITE_KINDS, sprite_image, sprite_size};
 pub use sprites::Sprites;
 pub use triangle::Triangle;

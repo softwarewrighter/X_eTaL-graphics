@@ -104,6 +104,36 @@ fn the_transformations_demo_turns_the_cube_and_reads_its_metrics_back() {
 }
 
 #[test]
+fn the_instancing_demo_draws_the_golden_and_switches_count_and_mode() {
+    let dir = scratch("03-instancing");
+    let events = "frame,key m,frame,key 1,frame,key q";
+    let Some(out) = run_demo("03-instancing.xtl", &dir, events) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        [
+            "1000 cubes, every row a frame",
+            "1000 cubes, a tenth a frame",
+            "100 cubes, a tenth a frame",
+            "frames 3",
+            "done"
+        ],
+        "{out}"
+    );
+    check(
+        "instancing-1000",
+        backend,
+        &dir.join("work/demos/03-instancing.png"),
+    );
+    let frame = |n: u32| load_png(&dir.join(format!("frames/graphics-1-{n}.png"))).unwrap();
+    assert_ne!(frame(1).data, frame(2).data, "the field moved");
+    assert_ne!(frame(2).data, frame(3).data, "100 cubes, not 1000");
+}
+
+#[test]
 fn the_maze_demo_reads_the_level_draws_the_goldens_and_walks() {
     let dir = scratch("04-maze");
     std::os::unix::fs::symlink(root().join("levels"), dir.join("levels")).unwrap();

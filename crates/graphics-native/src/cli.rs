@@ -50,7 +50,7 @@ pub enum Command {
     /// Render a scene offscreen (no window) to a PNG file
     Render {
         /// The scene: triangle, cube, walk, maze (the first-person scenes
-        /// from their start)
+        /// from their start), instancing (1000 cubes, still)
         scene: Scene,
         /// The cube's rotation in degrees
         #[arg(long, default_value_t = 30.0)]
@@ -70,7 +70,8 @@ pub enum Command {
     Demo {
         /// The scene: triangle, cube (turning), walk or maze (WASD or
         /// arrows move, Space and Shift rise and sink, the mouse looks; click to
-        /// grab the cursor, Escape releases it)
+        /// grab the cursor, Escape releases it), instancing (cubes moving:
+        /// 1 to 4 pick 100 to 100000, m sends every row or a tenth a frame)
         scene: Scene,
         /// Texture sampling: linear (smooth, mipmapped) or nearest
         /// (square texels, the early first-person games' look)

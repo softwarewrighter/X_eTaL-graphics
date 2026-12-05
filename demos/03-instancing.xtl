@@ -1,0 +1,168 @@
+## 03 instancing: a field of cubes, bobbing and turning, computed here
+## as arrays every frame and drawn in one call. Four sets are made at
+## the start -- 100, 1,000, 10,000 and 100,000 cubes, keys 1 to 4 pick
+## one -- and each frame sends either every row of the set or a tenth
+## of them, a different tenth each frame (m switches). Every 60 frames
+## the time a frame takes is printed. The field at the start, 1,000
+## cubes, is drawn offscreen and saved as work/demos/03-instancing.png.
+## Stop with q, Escape or closing the window.
+## Run: just xg demos/03-instancing.xtl
+## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,key m,frame,key q" xetal-xg demos/03-instancing.xtl
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+### The cube, as demos/02-transformations.xtl builds it.
+
+normals := f_loat 6 3 r_eshape 1 0 0  -1 0 0  0 1 0  0 -1 0  0 0 1  0 0 -1
+ups := f_loat 6 3 r_eshape 0 1 0  0 1 0  0 0 1  0 0 1  0 1 0  0 1 0
+sides := f_loat 6 3 r_eshape 0 0 -1  0 0 1  -1 0 0  1 0 0  1 0 0  -1 0 0
+colors := 6 3 r_eshape 0.9 0.3 0.25  0.25 0.75 0.8  0.35 0.8 0.35  0.8 0.35 0.75  0.3 0.45 0.9  0.9 0.8 0.3
+across := -1.0 1.0 1.0 -1.0
+along := -1.0 -1.0 1.0 1.0
+u:p_erCorner := { m -> 24 3 r_eshape 2 1 3 t_ranspose 4 6 3 r_eshape m }
+corners := (4 6 3 r_eshape normals) + (across '* t_able sides) + along '* t_able ups
+positions := 24 3 r_eshape 2 1 3 t_ranspose 0.5 * corners
+uvs := 24 2 r_eshape 2 1 t_ranspose 2 4 r_eshape ((across + 1) / 2) c_at (1 - along) / 2
+vertices := positions c_at_2 (u:p_erCorner normals) c_at_2 (u:p_erCorner colors) c_at_2 uvs c_at_2 24 1 r_eshape 0.0
+indices := r_avel (4 * (r_ange 6) - 1) '+ t_able 0 1 2 0 2 3
+cube := vertices gx:m_esh! indices
+
+### The field: n cubes 1.5 m apart, as many a row as the square root
+## of n, centered. At t seconds each bobs (half a meter, a wave across
+## the field) and turns 90 degrees a second; red grows along a row,
+## green down the columns. (graphics-arrays' field computes the same.)
+
+gap := 1.5
+
+## Cubes a row, and the last row's number, for n cubes.
+u:s_ide := { n -> 1 m_ax f_loor s_qrt f_loat n }
+u:l_ast := { n -> f_loor (f_loat n - 1) / f_loat u:s_ide n }
+
+## Rows k (counted from 1) of the field of n cubes at t seconds (nt is
+## n t), an m by 8 matrix: x y z, yaw, scale, red green blue.
+u:r_ows := { nt k ->
+  n := f_loor 1 s_elect nt
+  t := 2 s_elect nt
+  side := u:s_ide n
+  last := u:l_ast n
+  i := k - 1
+  col := f_loat i m_od side
+  row := f_loat f_loor (f_loat i) / f_loat side
+  x := gap * col - (f_loat side - 1) / 2.0
+  z := gap * row - (f_loat last) / 2.0
+  y := 0.6 + 0.5 * s_in (2.0 * t) + 0.35 * col + row
+  yaw := (f_loat (37 * i) m_od 360) + 90.0 * t
+  m := f_irst s_hape k
+  red := col / 1.0 m_ax f_loat side - 1
+  green := row / 1.0 m_ax f_loat last
+  looks := (m r_eshape 0.8) c_at red c_at green c_at m r_eshape 0.6
+  2 1 t_ranspose (8 c_at m) r_eshape x c_at y c_at z c_at yaw c_at looks
+}
+
+## An eye (x y z yaw pitch) that sees the field of n cubes whole.
+u:e_ye := { n ->
+  half := 0.5 * gap * (f_loat (u:s_ide n) - 1) m_ax f_loat u:l_ast n
+  0.0 c_at (1.0 + half) c_at (2.0 + 1.6 * half) c_at 0.0 -32.0
+}
+
+camera := gx:c_amera! @
+
+### Offscreen: 1,000 cubes at the start, saved.
+
+picture := gx:t_arget! 320 240
+start := cube gx:i_nstances! 1000.0 0.0 u:r_ows r_ange 1000
+_ := camera gx:e_ye! u:e_ye 1000
+_ := (picture c_at camera) gx:r_ender! start
+_ := picture gx:s_ave! "work/demos/03-instancing.png"
+_ := gx:r_elease! start
+
+### The four sets, made once.
+
+counts := 100 1000 10000 100000
+sets := '{ n -> cube gx:i_nstances! ((f_loat n) c_at 0.0) u:r_ows r_ange n } e_ach counts
+
+### In a window: on every "frame" move the field (every row or a
+## tenth) and draw it; 1 to 4 pick the set, m the mode; stop on close,
+## q or Escape.
+
+window := "03 instancing" gx:w_indow! 960 720
+
+u:s_top := { event ->
+  ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
+}
+
+## Milliseconds since midnight, from the time stamp.
+u:m_s := { x ->
+  ts := []TS
+  (3600000 * 4 s_elect ts) + (60000 * 5 s_elect ts) + (1000 * 6 s_elect ts) + 7 s_elect ts
+}
+
+## What a set and a mode are called.
+u:r_owsSent := { mode ->
+  mode > 0 ? "a tenth"
+  "every row"
+}
+u:s_ays := { c mode ->
+  (f_ormat c s_elect counts) c_at " cubes, " c_at (u:r_owsSent mode) c_at " a frame"
+}
+
+## The state: stopped (0 or 1), frames drawn, the set (1 to 4), the
+## mode (0 every row, 1 a tenth), and the time of the last report.
+u:p_ick := { s c ->
+  _ := p_rint! c u:s_ays 4 s_elect s
+  (2 t_ake s) c_at c c_at 3 d_rop s
+}
+u:s_witch := { s ->
+  mode := 1 - 4 s_elect s
+  _ := p_rint! (3 s_elect s) u:s_ays mode
+  (3 t_ake s) c_at mode c_at 4 d_rop s
+}
+
+## Every 60 frames, the time a frame took since the last report; the
+## time of the last report.
+u:r_eport := { s ->
+  ((2 s_elect s) m_od 60) > 0 ? 5 s_elect s
+  now := u:m_s @
+  ms := (f_loat now - 5 s_elect s) / 60.0
+  _ := p_rint! "timing " c_at ((3 s_elect s) u:s_ays 4 s_elect s) c_at ": " c_at (f_ormat ms) c_at " ms"
+  now
+}
+
+## A frame: rows start to end (from 0) computed and sent, the eye, the
+## draw.
+u:f_rame := { s ->
+  frames := 2 s_elect s
+  c := 3 s_elect s
+  mode := 4 s_elect s
+  n := c s_elect counts
+  set := c s_elect sets
+  k := frames m_od 10
+  start := mode * f_loor (f_loat k * n) / 10.0
+  end := (n * 1 - mode) + mode * f_loor (f_loat (k + 1) * n) / 10.0
+  rows := ((f_loat n) c_at (f_loat frames) / 60.0) u:r_ows start + r_ange end - start
+  _ := (set c_at start) gx:r_ows! rows
+  _ := camera gx:e_ye! u:e_ye n
+  _ := (window c_at camera) gx:r_ender! set
+  next := (2 t_ake s) + 0 1
+  next c_at c c_at mode c_at u:r_eport next c_at 2 d_rop s
+}
+
+u:s_tep := { s ->
+  (1 s_elect s) > 0 ? s
+  event := gx:n_ext! window
+  u:s_top event ? 1 c_at 1 d_rop s
+  pick := (event m_atch "key 1") + (2 * event m_atch "key 2") + (3 * event m_atch "key 3") + 4 * event m_atch "key 4"
+  pick > 0 ? s u:p_ick pick
+  (event m_atch "key m") > 0 ? u:s_witch s
+  (event m_atch "frame") = 0 ? s
+  u:f_rame s
+}
+
+_ := p_rint! 2 u:s_ays 0
+final := 1000000 'u:s_tep p_ower 0 0 2 0 c_at u:m_s @
+_ := p_rint! "frames " c_at f_ormat 2 s_elect final
+_ := gx:r_elease! window
+"done"

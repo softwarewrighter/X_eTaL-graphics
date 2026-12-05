@@ -62,6 +62,10 @@ pub(crate) fn banner(options: &DemoOptions, s: &State) -> String {
 /// What the banner says about keys: a first-person scene's controls,
 /// or how to quit.
 fn how_to_quit(scene: graphics_wgpu::Scene) -> &'static str {
+    if scene == graphics_wgpu::Scene::Instancing {
+        return "1 to 4: 100, 1000, 10000 or 100000 cubes; m: every row a frame or a tenth; \
+                Escape or close the window to quit";
+    }
     match scene.start() {
         Some(_) => {
             "WASD or arrows move, Space and Shift rise and sink, the mouse looks; \
@@ -121,6 +125,7 @@ mod tests {
         assert!(how_to_quit(Scene::Maze).contains("WASD"));
         assert!(how_to_quit(Scene::Walk).contains("WASD"));
         assert!(!how_to_quit(Scene::Cube).contains("WASD"));
+        assert!(how_to_quit(Scene::Instancing).contains("1 to 4"));
     }
 
     #[test]
