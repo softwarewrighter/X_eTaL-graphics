@@ -1,0 +1,1 @@
+Sprites::set writes the instance buffer in place (grows x2 past capacity); graphics-ops sprites_set uses it. Placing 1 sprite 0.71 -> 0.023 ms from X_eTaL, 10,000 5.4 -> 4.6 ms (Rust 1.3 -> 0.53). Tests: keep/grow, golden after sets; goldens on Metal, KK, MVK; bridge-cost.md updated; gate green

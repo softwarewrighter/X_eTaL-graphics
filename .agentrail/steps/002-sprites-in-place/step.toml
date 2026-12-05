@@ -1,8 +1,9 @@
 number = 2
 slug = "sprites-in-place"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Sprites moved in place (Saga 3 step 1): graphics-ops `spri..."
 role = "production"
 context_files = []
 created_at = "2026-12-04T14:32:47"
-commits = []
+completed_at = "2026-12-04T18:22:47"
+commits = ["d3b9c7dd69aabb20ee43f6c316599f262c2c7483"]
