@@ -16,7 +16,8 @@ pacing.
 ## Results
 
 super.local (Mac Studio, M1 Ultra, macOS 27.2), Metal, 2026-12-03,
-three runs each (the ranges are across runs):
+three runs each (the ranges are across runs); the placing rows rerun
+2026-12-04, after placing sprites came to write them in place (below):
 
 | What | From X_eTaL | From Rust | The bridge's share |
 | ---- | ----------- | --------- | ------------------ |
@@ -24,8 +25,8 @@ three runs each (the ranges are across runs):
 | a camera update (`gx:e_ye!`, five Floats out) | 0.017 ms | under 0.0001 ms | all of it |
 | a draw (`gx:r_ender!`, a 16 by 12 grid and 20 sprites, 320 by 180) | 0.123 to 0.127 ms | 0.121 to 0.126 ms | none measurable |
 | a maze frame (a camera update and a draw) | 0.098 to 0.102 ms | -- | -- |
-| placing 1 sprite (`gx:p_lace!`, 3 Floats) | 0.708 to 0.717 ms | 0.758 to 0.764 ms | none measurable |
-| placing 10,000 sprites (30,000 Floats) | 5.41 to 5.46 ms | 1.26 to 1.31 ms | about 4.1 ms, about 7.3 million Floats a second |
+| placing 1 sprite (`gx:p_lace!`, 3 Floats) | 0.023 to 0.024 ms (was 0.708 to 0.717) | 0.005 to 0.006 ms (was 0.758 to 0.764) | about 0.02 ms, a call |
+| placing 10,000 sprites (30,000 Floats) | 4.56 to 4.60 ms (was 5.41 to 5.46) | 0.52 to 0.54 ms (was 1.26 to 1.31) | about 4.05 ms, about 7.4 million Floats a second |
 | computing 10,000 places in X_eTaL (a 10,000 by 3 array) | 1.30 to 1.32 ms | -- | -- |
 
 A draw's time is the CPU's: recording and submitting the frame, not
@@ -53,9 +54,11 @@ alone: the difference is noise in when the GPU's work is waited for.
   X_eTaL-extensions' measurement) would bring the crossing near the
   Rust figure. Until then, arrays sent once and changed in part (only
   what moved) are the plan for many instances.
-- **Placing sprites has a fixed cost of about 0.7 ms, in graphics
-  itself.** `gx:p_lace!` (graphics-ops `sprites_set`) rebuilds the
-  sprites' pipeline, shader and art, not only their instance buffer, so
-  moving one sprite costs as much as making the set. It should rewrite
-  the instance buffer only; that is Saga 3's first fix before instances
-  are measured again.
+- **Placing sprites had a fixed cost of about 0.7 ms, in graphics
+  itself; fixed 2026-12-04.** `gx:p_lace!` (graphics-ops `sprites_set`)
+  rebuilt the sprites' pipeline, shader and art, so moving one sprite
+  cost as much as making the set. It now writes the instance buffer in
+  place (`Sprites::set`), growing it to at least twice only when more
+  sprites arrive than it holds: one sprite now costs a call, and
+  10,000 cost the text's crossing (about 4.05 ms, unchanged) plus about
+  0.5 ms to convert and upload.

@@ -123,3 +123,24 @@ fn the_maze_sprites_through_the_operations_match_their_golden() {
     let c = f64::from(CELL);
     render_maze("maze-sprites", [9.5 * c, 1.6, 10.5 * c, 270.0, -5.0]);
 }
+
+#[test]
+fn the_maze_sprites_moved_with_sets_match_their_golden() {
+    // Made with none, then set: grown; set to one, then back: in place.
+    let Some(mut g) = graphics() else { return };
+    let (level, codes, light, sprites) = maze_arrays();
+    let (w, d) = (level.grid.width as i64, level.grid.depth as i64);
+    let grid = g.grid_create(w, d, &codes, &light).unwrap();
+    let id = g.sprites_create(&[]).unwrap();
+    g.sprites_set(id, &sprites).unwrap();
+    g.sprites_set(id, &sprites[..3]).unwrap();
+    g.sprites_set(id, &sprites).unwrap();
+    let camera = g.camera_create().unwrap();
+    let c = f64::from(CELL);
+    g.camera_first_person(camera, &[9.5 * c, 1.6, 10.5 * c, 270.0, -5.0])
+        .unwrap();
+    g.camera_fog(camera, 0.12).unwrap();
+    let target = g.target_create(320, 180).unwrap();
+    g.scene_render(target, camera, &[grid, id]).unwrap();
+    check(&g, "maze-sprites", &g.target_read(target).unwrap());
+}

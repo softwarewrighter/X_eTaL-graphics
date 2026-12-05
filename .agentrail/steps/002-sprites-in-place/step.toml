@@ -1,6 +1,6 @@
 number = 2
 slug = "sprites-in-place"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Sprites moved in place (Saga 3 step 1): graphics-ops `spri..."
 role = "production"
 context_files = []

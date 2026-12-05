@@ -60,11 +60,13 @@ impl Graphics {
         self.sprites.insert(sprites).map_err(text)
     }
 
-    /// Replace the sprites `id` names, keeping the id.
+    /// Move the sprites `id` names to these, keeping the id; written
+    /// in place (the pipeline and art are kept).
     pub fn sprites_set(&mut self, id: i64, xzk: &[f64]) -> Result<(), String> {
         self.sprites.get(id).map_err(text)?;
-        let sprites = self.sprites_from(xzk)?;
-        *self.sprites.get_mut(id).map_err(text)? = sprites;
+        let sprites = arrays::sprites(xzk)?;
+        let gpu = (&self.gpu.device, &self.gpu.queue);
+        self.sprites.get_mut(id).map_err(text)?.set(gpu, &sprites);
         Ok(())
     }
 

@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-04
 
+- 18:21 `fix` sprites moved in place (Saga 3 step 1): `Sprites::set` (graphics-scenes) writes the instance buffer in place, keeping the pipeline, shader and art, and grows the buffer to at least twice only when more sprites arrive than it holds; graphics-ops `sprites_set` (gx:p_lace!) uses it. Placing 1 sprite from X_eTaL 0.71 to 0.023 ms; 10,000 5.4 to 4.6 ms (from Rust 1.3 to 0.53 ms). Tests: when the buffer is kept or grown; maze-sprites drawn after sets that grow and shrink; goldens unchanged on Metal, KosmicKrisp and MoltenVK. docs/bridge-cost.md updated.
 - 14:36 `chore` agentrail: Saga 3 step 0 (drag-choice) complete.
 - 14:35 `feat` which way a drag turns, the user's choice (Saga 3 step 0, after trying the maze by hand): in demos/04-maze.xtl a drag now grabs the view (drag right and the scene follows, turning the view left; drag down looks up), as panorama viewers do; `i` switches to moving the camera (as a first-person game's mouse) and back, printing which is on; `grab := 1` at the top of the file picks the start. host/tests/demos.rs drags in both modes; reg-rs demo-04-maze drags left for the same walk. The Rust `demo maze` keeps moving the camera (its cursor is hidden). Saga 3 (instancing) started.
 - 12:36 `chore` agentrail: the bridge saga (Saga 2) complete and archived.

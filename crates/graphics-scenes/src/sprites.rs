@@ -23,6 +23,8 @@ struct Instance {
 pub struct Sprites {
     pipeline: wgpu::RenderPipeline,
     instances: wgpu::Buffer,
+    /// How many instances the buffer holds (at least 1).
+    capacity: usize,
     count: u32,
     uniforms: wgpu::Buffer,
     /// One bind group a filter: nearest, linear.
@@ -35,42 +37,49 @@ impl Sprites {
         (device, queue, format): (&wgpu::Device, &wgpu::Queue, wgpu::TextureFormat),
         sprites: &[Sprite],
     ) -> Self {
-        let instances: Vec<Instance> = sprites
-            .iter()
-            .map(|s| Instance {
-                position: s.position.to_array(),
-                size: sprite_size(s.kind).into(),
-                layer: s.kind as u32,
-            })
-            .collect();
-        // a buffer may not be empty: one unused instance when there are none
-        let contents = match instances.is_empty() {
-            true => vec![Instance::zeroed()],
-            false => instances.clone(),
-        };
-        let buffer = |contents: &[u8], usage| {
-            device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("sprites"),
-                contents,
-                usage,
-            })
-        };
-        let instance_buffer = buffer(bytemuck::cast_slice(&contents), wgpu::BufferUsages::VERTEX);
+        let capacity = sprites.len().max(1);
         let usage = wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST;
-        let uniforms = buffer(bytemuck::bytes_of(&CameraUniforms::cube(0.0, 1.0)), usage);
+        let uniforms = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("sprite camera"),
+            contents: bytemuck::bytes_of(&CameraUniforms::cube(0.0, 1.0)),
+            usage,
+        });
         let art = SPRITE_KINDS.map(|k| sprite_image(k, ART_SIDE));
         let art = Materials::from_layers((device, queue), "sprite art", &art);
         let pipeline = pipeline(device, format);
         let layout = pipeline.get_bind_group_layout(0);
         let bind_groups =
             [Filter::Nearest, Filter::Linear].map(|f| art.bind(device, &layout, &uniforms, f));
-        Sprites {
+        let mut made = Sprites {
             pipeline,
-            instances: instance_buffer,
-            count: instances.len() as u32,
+            instances: instance_buffer(device, capacity),
+            capacity,
+            count: 0,
             uniforms,
             bind_groups,
+        };
+        made.set((device, queue), sprites);
+        made
+    }
+
+    /// Move to `sprites`, written in place: the pipeline, the art and
+    /// the instance buffer are kept, unless more sprites arrive than
+    /// the buffer holds; then it grows to at least twice. Whether it
+    /// grew.
+    pub fn set(
+        &mut self,
+        (device, queue): (&wgpu::Device, &wgpu::Queue),
+        sprites: &[Sprite],
+    ) -> bool {
+        let grow = sprites.len() > self.capacity;
+        if grow {
+            self.capacity = sprites.len().max(2 * self.capacity);
+            self.instances = instance_buffer(device, self.capacity);
         }
+        let instances: Vec<Instance> = sprites.iter().map(instance).collect();
+        queue.write_buffer(&self.instances, 0, bytemuck::cast_slice(&instances));
+        self.count = instances.len() as u32;
+        grow
     }
 
     /// Upload the camera (before the pass).
@@ -100,6 +109,24 @@ impl Sprites {
             bytes_uploaded: 0,
         }
     }
+}
+
+fn instance(s: &Sprite) -> Instance {
+    Instance {
+        position: s.position.to_array(),
+        size: sprite_size(s.kind).into(),
+        layer: s.kind as u32,
+    }
+}
+
+/// An instance buffer for `capacity` sprites, written later.
+fn instance_buffer(device: &wgpu::Device, capacity: usize) -> wgpu::Buffer {
+    device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("sprites"),
+        size: (capacity * size_of::<Instance>()) as wgpu::BufferAddress,
+        usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    })
 }
 
 fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderPipeline {
