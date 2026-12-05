@@ -1,0 +1,1 @@
+Fog for fields over 1,000 cubes (field_fog, also in the X_eTaL demo) and 4x MSAA in every pass via new crate graphics-targets; goldens re-blessed (looked at), matched on KK and MVK; moire test 9.7 -> 2.2; gate passes
