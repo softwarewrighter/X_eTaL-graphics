@@ -99,6 +99,8 @@ fn the_package_declares_every_function_with_its_signature() {
                 "grid",
                 "sprites",
                 "sprites_set",
+                "instances",
+                "instances_set",
                 "camera",
                 "orbit",
                 "eye",
@@ -112,7 +114,7 @@ fn the_package_declares_every_function_with_its_signature() {
         );
         assert_eq!(
             r.help("graphics", "render").unwrap(),
-            "graphics/render : (Num a, Num b) => a -> b -> Int\n(target camera) render items: clear the target and draw the items (meshes, grids, sprites) in order; the draw calls made."
+            "graphics/render : (Num a, Num b) => a -> b -> Int\n(target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances) in order; the draw calls made."
         );
     }
 }

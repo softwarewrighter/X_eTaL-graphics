@@ -7,12 +7,14 @@
 //! thread with this package linked in (xetal-xg, host/).
 
 mod input;
+mod instances;
 mod make;
 mod setup;
 mod state;
 mod view;
 mod window;
 
+use instances::{instances, instances_set};
 use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
@@ -32,11 +34,13 @@ xetal_ext_sdk::xetal_extension! {
         grid: 2, "(Num a, Num b) => a -> b -> Int", "light (0 to 1: one, or depth by width) grid codes (depth by width: 0 open, 1 to 4 a wall material): a grid level; its id.";
         sprites: 1, "Num a => a -> Int", "sprites places (n by 3: x z kind; 0 lamp, 1 barrel, 2 plant): sprites standing on the floor; their id.";
         sprites_set: 2, "(Num a, Num b) => a -> b -> Int", "id sprites_set places (n by 3): replace the sprites, keeping the id.";
+        instances: 2, "(Num a, Num b) => a -> b -> Int", "mesh instances rows (n by 8: x y z, yaw, scale, red green blue): the lit mesh drawn at each row's place in one draw; their id.";
+        instances_set: 2, "(Num a, Num b) => a -> b -> Int", "(set first) instances_set rows (m by 8): rows first to first+m-1 (from 0) rewritten in place; the set's id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";
         eye: 2, "(Num a, Num b) => a -> b -> Int", "camera eye x y z yaw pitch: a first-person camera (meters, degrees).";
         fog: 2, "(Num a, Num b) => a -> b -> Int", "camera fog density: fog toward the background (0 none).";
-        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites) in order; the draw calls made.";
+        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances) in order; the draw calls made.";
         save: 2, "Num a => a -> Char -> Int", "target save path: the target's last frame as a PNG.";
         window: 2, "Num a => Char -> a -> Int", "title window width height: a target shown in a window that size (points); its id. Release it to close.";
         next: 1, "Num a => a -> Char", "window next: the next event (frame, key NAME, click left|right X Y, resize W H, close), waiting at most until the next frame.";

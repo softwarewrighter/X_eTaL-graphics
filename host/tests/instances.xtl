@@ -1,0 +1,66 @@
+## A hundred cubes built in X_eTaL and drawn in one call: the field of
+## graphics-ops' instances-100 golden (10 by 10 cubes 2.5 m apart, each
+## turned, sized and colored by where it is), saved as
+## work/instances/field.png; then rows 40 to 59 lifted 2 m and turned a
+## quarter (work/instances/moved.png), then put back
+## (work/instances/back.png, the golden again).
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+## The cube, as demos/02-transformations.xtl builds it.
+normals := f_loat 6 3 r_eshape 1 0 0  -1 0 0  0 1 0  0 -1 0  0 0 1  0 0 -1
+ups := f_loat 6 3 r_eshape 0 1 0  0 1 0  0 0 1  0 0 1  0 1 0  0 1 0
+sides := f_loat 6 3 r_eshape 0 0 -1  0 0 1  -1 0 0  1 0 0  1 0 0  -1 0 0
+colors := 6 3 r_eshape 0.9 0.3 0.25  0.25 0.75 0.8  0.35 0.8 0.35  0.8 0.35 0.75  0.3 0.45 0.9  0.9 0.8 0.3
+across := -1.0 1.0 1.0 -1.0
+along := -1.0 -1.0 1.0 1.0
+u:p_erCorner := { m -> 24 3 r_eshape 2 1 3 t_ranspose 4 6 3 r_eshape m }
+corners := (4 6 3 r_eshape normals) + (across '* t_able sides) + along '* t_able ups
+positions := 24 3 r_eshape 2 1 3 t_ranspose 0.5 * corners
+uvs := 24 2 r_eshape 2 1 t_ranspose 2 4 r_eshape ((across + 1) / 2) c_at (1 - along) / 2
+vertices := positions c_at_2 (u:p_erCorner normals) c_at_2 (u:p_erCorner colors) c_at_2 uvs c_at_2 24 1 r_eshape 0.0
+indices := r_avel (4 * (r_ange 6) - 1) '+ t_able 0 1 2 0 2 3
+cube := vertices gx:m_esh! indices
+
+## The field: cube i (0 to 99) in column i mod 10 and row i div 10.
+i := (r_ange 100) - 1
+col := f_loat i m_od 10
+row := f_loat f_loor (f_loat i) / 10.0
+scale := 0.6 + 0.2 * f_loat i m_od 3
+x := 2.5 * col - 4.5
+z := 2.5 * row - 4.5
+y := scale / 2.0
+yaw := f_loat (9 * i) m_od 360
+red := col / 9.0
+green := row / 9.0
+blue := 0.5 + 0.5 * f_loat i m_od 2
+
+## Rows k (counted from 1) of the field, an n by 8 matrix.
+u:r_ows := { k ->
+  n := f_irst s_hape k
+  places := (k s_elect x) c_at (k s_elect y) c_at (k s_elect z) c_at k s_elect yaw
+  looks := (k s_elect scale) c_at (k s_elect red) c_at (k s_elect green) c_at k s_elect blue
+  2 1 t_ranspose (8 c_at n) r_eshape places c_at looks
+}
+field := cube gx:i_nstances! u:r_ows r_ange 100
+
+camera := gx:c_amera! @
+_ := camera gx:e_ye! 0.0 14.0 20.0 0.0 -35.0
+picture := gx:t_arget! 320 240
+u:d_raw := { path ->
+  calls := (picture c_at camera) gx:r_ender! field
+  _ := picture gx:s_ave! path
+  calls
+}
+_ := p_rint! "draw calls " c_at f_ormat u:d_raw "work/instances/field.png"
+
+## Rows 40 to 59 (from 0) lifted 2 m and turned a quarter, then back.
+part := u:r_ows 40 + r_ange 20
+_ := (field c_at 40) gx:r_ows! part + 20 8 r_eshape 0.0 2.0 0.0 90.0 0.0 0.0 0.0 0.0
+_ := p_rint! "draw calls " c_at f_ormat u:d_raw "work/instances/moved.png"
+_ := (field c_at 40) gx:r_ows! part
+_ := p_rint! "draw calls " c_at f_ormat u:d_raw "work/instances/back.png"
+"done"

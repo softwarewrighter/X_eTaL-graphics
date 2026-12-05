@@ -1,6 +1,6 @@
 ## Graphics.xtl -- the facade of the graphics extension: GPU drawing
 ## (wgpu: Metal, Vulkan, DX12) for X_eTaL programs. Resources -- targets,
-## meshes, grids, sprites, cameras -- are Int ids, checked on every use;
+## meshes, grids, sprites, instances, cameras -- are Int ids, checked on every use;
 ## data goes in as numeric arrays; every mistake is an error with a
 ## message.
 ## Import: "gx:" u_se< "Graphics"
@@ -53,6 +53,16 @@
 ## sprites gx:p_lace! places: the sprites moved, added or taken away
 ## (places as for gx:s_prites!), keeping their id.
 "p_lace! : int float -> int"            ffi:b_ind< "graphics/sprites_set"
+## mesh gx:i_nstances! rows: the lit mesh drawn at many places in one
+## draw, an n by 8 matrix, a row each -- x y z (meters), yaw (degrees,
+## turning the mesh's front, -z, toward +x, as gx:e_ye! turns), scale
+## (0 hides it), red green blue (0 to 1, multiplying the mesh's
+## colors); their id.
+"i_nstances! : int float -> int"        ffi:b_ind< "graphics/instances"
+## (set c_at first) gx:r_ows! rows: rows first onward (counted from 0,
+## as mesh indices are) rewritten in place, an m by 8 matrix as for
+## gx:i_nstances!, so a frame sends only what moved; the set's id.
+"r_ows! : int float -> int"             ffi:b_ind< "graphics/instances_set"
 
 ## gx:c_amera! @: a camera, at first the cube's view with no fog; its id.
 "c_amera! : unit -> int"                ffi:b_ind< "graphics/camera"
@@ -70,7 +80,7 @@
 "f_og! : int float -> int"              ffi:b_ind< "graphics/fog"
 
 ## (target c_at camera) gx:r_ender! items: clear the target and draw the
-## items -- meshes, grids, sprites -- in order, lit ones through the
+## items -- meshes, grids, sprites, instances -- in order, lit ones through the
 ## camera (0: none, for flat items only); the draw calls made.
 "r_ender! : int int -> int"             ffi:b_ind< "graphics/render"
 ## target gx:s_ave! path: the target's last frame as a PNG file; 1.

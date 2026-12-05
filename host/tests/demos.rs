@@ -19,8 +19,8 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-/// Runs demos/FILE headless in `dir` with `events`, saving window
-/// frames in dir/frames; its stdout, or None (skipped) with no adapter.
+/// Runs demos/FILE (or a path from there) headless in `dir` with
+/// `events`, saving window frames in dir/frames; its stdout, or None (skipped) with no adapter.
 fn run_demo(file: &str, dir: &Path, events: &str) -> Option<String> {
     let out = Command::new(env!("CARGO_BIN_EXE_xetal-xg"))
         .arg(root().join("demos").join(file))
@@ -144,4 +144,28 @@ fn the_maze_demo_reads_the_level_draws_the_goldens_and_walks() {
             &dir.join(format!("work/demos/04-{name}.png")),
         );
     }
+}
+
+#[test]
+fn instances_built_in_xetal_draw_the_golden_and_move_in_part() {
+    let dir = scratch("instances");
+    let Some(out) = run_demo("../host/tests/instances.xtl", &dir, "") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        ["draw calls 1", "draw calls 1", "draw calls 1", "done"],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/instances/{name}.png"));
+    check("instances-100", backend, &at("field"));
+    check("instances-100", backend, &at("back"));
+    let moved = load_png(&at("moved")).unwrap();
+    assert_ne!(
+        load_png(&at("field")).unwrap().data,
+        moved.data,
+        "rows moved"
+    );
 }

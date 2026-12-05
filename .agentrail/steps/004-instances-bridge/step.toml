@@ -1,6 +1,6 @@
 number = 4
 slug = "instances-bridge"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Instances from X_eTaL (Saga 3 step 3): the extension's fun..."
 role = "production"
 context_files = []

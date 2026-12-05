@@ -344,7 +344,7 @@ docs/                    platforms, design notes
 `extension/` is the `graphics` package for X_eTaL programs: an
 `extension.toml` and an ABI V1 library built with X_eTaL-extensions'
 SDK. Its functions (`open`, `target`, `flat`, `mesh`, `grid`,
-`sprites`, `camera`, `eye`, `fog`, `render`, `save`, `metrics`,
+`sprites`, `instances`, `camera`, `eye`, `fog`, `render`, `save`, `metrics`,
 `release`, ...) take numbers and numeric arrays and return Int ids;
 every mistake is an error with a message. Programs use them through
 the facade `extension/lib/Graphics.xtl` (`"gx:" u_se< "Graphics"`,
@@ -358,6 +358,15 @@ just pins             # clone both at their pinned commits into work/
 just extension        # check and test the package (loaded both ways)
 just extension build  # the shared library only
 just xetal-x          # xetal-x, the host, from the pins (prints its path)
+```
+
+Many copies of one mesh go in one call and draw in one draw, a row
+each (x y z, yaw, scale, red green blue); a frame then sends only the
+rows that moved:
+
+```
+field := cube gx:i_nstances! rows      ## rows: an n by 8 matrix
+_ := (field c_at 40) gx:r_ows! part    ## rows 40 onward (from 0) rewritten
 ```
 
 ### Windows: xetal-xg

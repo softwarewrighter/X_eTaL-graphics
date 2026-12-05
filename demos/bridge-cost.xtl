@@ -55,4 +55,28 @@ _ := "ms to place 1 sprite: " u:s_how oneMs
 manyMs := '{ k -> '{ i -> sprites gx:p_lace! many } e_ach r_ange k } u:p_er 20
 _ := "ms to place 10,000 sprites (30,000 Floats): " u:s_how manyMs
 _ := "Floats a second: " u:s_how 30000.0 / manyMs / 1000.0
+
+### Instances (gx:i_nstances!, eight Floats a row) at 10,000: made,
+## every row rewritten, a tenth rewritten (gx:r_ows!), and drawn.
+
+## A lit triangle, white, facing up.
+corner := 0.0 1.0 0.0 1.0 1.0 1.0 0.0 0.0 0.0
+mesh := (3 12 r_eshape 0.0 0.0 0.0 c_at corner c_at 1.0 0.0 0.0 c_at corner c_at 0.0 0.0 1.0 c_at corner) gx:m_esh! 0 2 1
+u:r_ows := { n ->
+  x := f_loat (r_ange n) m_od 100
+  2 1 t_ranspose (8 c_at n) r_eshape x c_at ((3 * n) r_eshape 0.0) c_at (n r_eshape 1.0) c_at (3 * n) r_eshape 0.5
+}
+rowsMs := '{ k -> '{ i -> f_irst s_hape u:r_ows 10000 } e_ach r_ange k } u:p_er 20
+_ := "ms to compute 10,000 rows in X_eTaL: " u:s_how rowsMs
+rows := u:r_ows 10000
+tenth := u:r_ows 1000
+makeMs := '{ k -> '{ i -> gx:r_elease! mesh gx:i_nstances! rows } e_ach r_ange k } u:p_er 20
+_ := "ms to make 10,000 instances (80,000 Floats): " u:s_how makeMs
+set := mesh gx:i_nstances! rows
+allMs := '{ k -> '{ i -> (set c_at 0) gx:r_ows! rows } e_ach r_ange k } u:p_er 20
+_ := "ms to set every row of 10,000 (80,000 Floats): " u:s_how allMs
+partMs := '{ k -> '{ i -> (set c_at 0) gx:r_ows! tenth } e_ach r_ange k } u:p_er 50
+_ := "ms to set a tenth (1,000 rows, 8,000 Floats): " u:s_how partMs
+drawMs := '{ k -> '{ i -> (picture c_at camera) gx:r_ender! set } e_ach r_ange k } u:p_er frames
+_ := "ms to draw 10,000 instances: " u:s_how drawMs
 "done"

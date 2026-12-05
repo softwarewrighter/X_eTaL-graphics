@@ -8,6 +8,8 @@ l:m_esh! : (Num a, Num b) => a -> b -> Int
 l:g_rid! : (Num a, Num b) => a -> b -> Int
 l:s_prites! : Num a => a -> Int
 l:p_lace! : (Num a, Num b) => a -> b -> Int
+l:i_nstances! : (Num a, Num b) => a -> b -> Int
+l:r_ows! : (Num a, Num b) => a -> b -> Int
 l:c_amera! : Unit -> Int
 l:o_rbit! : (Num a, Num b) => a -> b -> Int
 l:e_ye! : (Num a, Num b) => a -> b -> Int
