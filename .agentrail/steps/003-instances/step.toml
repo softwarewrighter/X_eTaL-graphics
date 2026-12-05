@@ -1,8 +1,9 @@
 number = 3
 slug = "instances"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Instances (Saga 3 step 2): graphics-ops `instances_create(..."
 role = "production"
 context_files = []
 created_at = "2026-12-04T14:32:47"
-commits = []
+completed_at = "2026-12-04T19:24:44"
+commits = ["1cccb4aeba2fe5822f1080f8070090d07c10f2d9"]
