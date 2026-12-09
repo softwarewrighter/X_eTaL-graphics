@@ -53,6 +53,11 @@ impl Rig {
         Rig { tree, sets, slots }
     }
 
+    /// The tree drawn: its nodes, names and rest rows.
+    pub fn tree(&self) -> &Tree {
+        &self.tree
+    }
+
     /// How many nodes, and how many joints a pose by angles takes.
     pub fn count(&self) -> (usize, usize) {
         (self.tree.len(), self.tree.joints())

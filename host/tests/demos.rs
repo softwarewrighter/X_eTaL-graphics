@@ -241,15 +241,25 @@ fn boxes_with_full_transforms_built_in_xetal_draw_the_city_golden() {
     check("transforms-city", backend, &at("again"));
 }
 
+/// Runs a copy of host/tests/FILE in `dir`, opening the backend
+/// XETAL_GFX_BACKEND names (as the Rust goldens take it) and reading
+/// the fixtures from this repository; its stdout, or None (skipped).
+fn run_copy(file: &str, dir: &Path) -> Option<String> {
+    let program = std::fs::read_to_string(root().join("host/tests").join(file)).unwrap();
+    let backend = std::env::var("XETAL_GFX_BACKEND").unwrap_or_else(|_| "auto".into());
+    let fixtures = root().join("tests/fixtures/");
+    let program = program
+        .replace("gx:o_pen! \"auto\"", &format!("gx:o_pen! \"{backend}\""))
+        .replace("\"tests/fixtures/", &format!("\"{}", fixtures.display()));
+    std::fs::write(dir.join(file), program).unwrap();
+    run_demo(dir.join(file).to_str().unwrap(), dir, "")
+}
+
 #[test]
 fn the_robot_arm_built_in_xetal_draws_the_tree_goldens() {
     let dir = scratch("trees");
     // the backend XETAL_GFX_BACKEND names, as the Rust goldens take it
-    let program = std::fs::read_to_string(root().join("host/tests/trees.xtl")).unwrap();
-    let backend = std::env::var("XETAL_GFX_BACKEND").unwrap_or_else(|_| "auto".into());
-    let program = program.replace("gx:o_pen! \"auto\"", &format!("gx:o_pen! \"{backend}\""));
-    std::fs::write(dir.join("trees.xtl"), program).unwrap();
-    let Some(out) = run_demo(dir.join("trees.xtl").to_str().unwrap(), &dir, "") else {
+    let Some(out) = run_copy("trees.xtl", &dir) else {
         return;
     };
     let lines: Vec<&str> = out.lines().collect();
@@ -263,4 +273,31 @@ fn the_robot_arm_built_in_xetal_draws_the_tree_goldens() {
     check("tree-arm-rest", backend, &at("rest"));
     check("tree-arm-60", backend, &at("posed"));
     check("tree-arm-rest", backend, &at("again"));
+}
+
+#[test]
+fn forma_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
+    let dir = scratch("gltf");
+    let Some(out) = run_copy("gltf.xtl", &dir) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        [
+            "arm draw calls 7",
+            "waist 3",
+            "turned draw calls 7",
+            "goblin draw calls 14",
+            "castle draw calls 22",
+            "done"
+        ],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/gltf/{name}.png"));
+    check("gltf-arm-rest", backend, &at("arm"));
+    check("gltf-arm-turned", backend, &at("turned"));
+    check("gltf-goblin", backend, &at("goblin"));
+    check("gltf-castle", backend, &at("castle"));
 }

@@ -16,4 +16,5 @@ mod render;
 pub use graphics::{Graphics, Metrics};
 pub use graphics_arrays as arrays;
 pub use graphics_controls::{CONTROL_KEYS, Controls};
+pub use graphics_rigs::Trees;
 pub use graphics_tree::{JOINT_FLOATS, split_rows};

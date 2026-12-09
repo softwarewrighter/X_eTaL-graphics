@@ -39,6 +39,12 @@ impl Tree {
             .collect())
     }
 
+    /// The rest rows as given (local, a row a node), one array: the
+    /// rows a pose by rows starts from.
+    pub fn rest_rows(&self) -> Vec<f64> {
+        self.rest.iter().flatten().map(|&f| f64::from(f)).collect()
+    }
+
     /// The rows to draw at rest: the rest transforms composed.
     pub fn at_rest(&self) -> Vec<TransformRow> {
         let locals: Vec<Mat4> = self.rest.iter().map(matrix).collect();

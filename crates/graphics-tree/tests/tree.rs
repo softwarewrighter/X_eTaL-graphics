@@ -138,3 +138,34 @@ fn one_array_of_rows_splits_into_rest_rows_and_joints() {
     );
     assert!(split_rows(0, &[]).is_err());
 }
+
+#[test]
+fn nodes_are_found_by_name_the_first_in_tree_order() {
+    let three = rows(&[at(0.0, 0.0, 0.0), at(1.0, 0.0, 0.0), at(2.0, 0.0, 0.0)]);
+    let tree = Tree::new(&[0, 1, 2], &three, &[])
+        .unwrap()
+        .with_names(&["root", "head", "head"])
+        .unwrap();
+    assert_eq!(tree.node("head"), Some(1));
+    assert_eq!(tree.node("root"), Some(0));
+    assert_eq!(tree.node("tail"), None);
+    assert_eq!(tree.node(""), None);
+    let unnamed = Tree::new(&[0], &rows(&[at(0.0, 0.0, 0.0)]), &[]).unwrap();
+    assert_eq!(unnamed.node(""), None);
+    assert_eq!(
+        Tree::new(&[0], &rows(&[at(0.0, 0.0, 0.0)]), &[])
+            .unwrap()
+            .with_names(&["a", "b"])
+            .unwrap_err(),
+        "tree: 2 names for 1 nodes (one a node)"
+    );
+}
+
+#[test]
+fn the_rest_rows_are_the_local_rows_given() {
+    let two = rows(&[at(0.0, 1.0, 0.0), at(2.0, 0.0, 0.0)]);
+    let tree = Tree::new(&[0, 1], &two, &[]).unwrap();
+    assert_eq!(tree.rest_rows(), two);
+    // posing by them draws the rest pose
+    assert_eq!(tree.pose(&tree.rest_rows()).unwrap(), tree.at_rest());
+}

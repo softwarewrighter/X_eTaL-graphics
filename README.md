@@ -376,16 +376,19 @@ crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-size     an image size in pixels (no GPU)
 crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
 crates/graphics-tree     node trees: parts carried by their parents, posed by rows or joint angles (no GPU)
+crates/graphics-gltf     glTF 2.0 binaries read into meshes and a node tree (no GPU)
+crates/graphics-rigs     node trees on the GPU: loaded from glTF, found by name
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
 crates/graphics-web      the live demo: the renderer in a browser canvas (WebGPU)
-extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library, rust/input/: its windows' input)
+extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library, rust/input/: its windows' input, rust/state/: the open graphics, rust/trees/: its node trees)
 host/                    xetal-xg: xetal-x with graphics linked in, serving its windows
 demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests)
 tests/golden/            golden images
+tests/fixtures/          models the tests load (forma/: try-forma's GLBs)
 reg/                     reg-rs goldens for the command line
 levels/                  grid maps (the maze)
 sagas/                   saga plans kept for later (just start-saga NAME)
@@ -451,6 +454,22 @@ _ := arm gx:p_ose! 30.0 55.0 -75.0 -45.0 20.0   ## an angle a joint
 A parent's scale should be the same along every axis: a part turned
 under a parent stretched unevenly would be sheared, which a transform
 row cannot hold.
+
+A glTF 2.0 binary (GLB) loads as such a tree: a node a glTF node, with
+its name and rest transform, each mesh loaded once however many nodes
+draw it, colored by its materials' base colors and glowing by their
+emissive light. A program finds a node by name, changes its row of the
+rest transforms and poses the tree by rows:
+
+```
+arm := gx:g_ltf! "robot_arm_rig.glb"
+waist := arm gx:n_ode! "waist"         ## counted from 1, as parents are
+rows := gx:r_est! arm                  ## n by 13: a local row a node
+_ := arm gx:p_ose! rows                ## after changing the waist's row
+```
+
+Textures, skins and required extensions are not supported yet: such a
+file is refused with a message naming what it uses.
 
 A lit mesh, grid or set of instances may give off light of its own (as
 glTF's emissive color): added after the lighting and before the fog,

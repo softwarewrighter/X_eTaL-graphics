@@ -1,0 +1,15 @@
+[package]
+name = "graphics-gltf"
+description = "glTF 2.0 binaries (GLB) read into meshes and a node tree"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+gltf.workspace = true
+graphics-math.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

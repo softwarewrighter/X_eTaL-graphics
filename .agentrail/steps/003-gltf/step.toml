@@ -1,6 +1,6 @@
 number = 3
 slug = "gltf"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. glTF with its nodes (Saga 5 step 2, try-forma's ask T3). `..."
 role = "production"
 context_files = []

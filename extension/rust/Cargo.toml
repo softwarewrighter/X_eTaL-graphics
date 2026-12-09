@@ -11,7 +11,7 @@ repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
 # X_eTaL-extensions in work/ (scripts/pins.sh), which the root workspace
 # must build without.
 [workspace]
-members = [".", "input"]
+members = [".", "input", "state", "trees"]
 
 [lib]
 name = "xetal_ext_graphics"
@@ -21,6 +21,8 @@ crate-type = ["cdylib", "rlib"]
 graphics-ops = { path = "../../crates/graphics-ops" }
 graphics-image = { path = "../../crates/graphics-image" }
 xetal-ext-graphics-input = { path = "input" }
+xetal-ext-graphics-state = { path = "state" }
+xetal-ext-graphics-trees = { path = "trees" }
 xetal-ext-sdk = { path = "../../work/extensions/crates/xetal-ext-sdk" }
 xetal-ext-ui = { path = "../../work/extensions/crates/xetal-ext-ui" }
 # the version the root workspace uses (Cargo.toml), for the window's surface

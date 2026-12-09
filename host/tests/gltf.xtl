@@ -1,0 +1,41 @@
+## try-forma's ask T3 from X_eTaL: graphics-ops' gltf goldens. Forma's
+## GLBs (tests/fixtures/forma) loaded as node trees: the robot arm at
+## rest (work/gltf/arm.png) and with its waist turned 60 degrees by name
+## (work/gltf/turned.png), the goblin with its glowing eyes
+## (work/gltf/goblin.png), and the coastal castle (work/gltf/castle.png).
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+## (tree c_at camera) u:d_raw path: the tree drawn through the camera,
+## saved at path; the draw calls made.
+picture := gx:t_arget! 320 240
+u:d_raw := { pair path ->
+  calls := (picture c_at 1 d_rop pair) gx:r_ender! f_irst pair
+  _ := picture gx:s_ave! path
+  calls
+}
+u:e_ye := { e -> (gx:c_amera! @) gx:e_ye! e }
+
+arm := gx:g_ltf! "tests/fixtures/forma/robot_arm_rig.glb"
+armEye := u:e_ye 0.12 0.22 0.6 0.0 -10.0
+_ := p_rint! "arm draw calls " c_at f_ormat (arm c_at armEye) u:d_raw "work/gltf/arm.png"
+
+## The waist's rest row turned 60 degrees about the vertical: its
+## quaternion 0 0 0 1 becomes 0 sin30 0 cos30, added to its row only.
+waist := arm gx:n_ode! "waist"
+rows := gx:r_est! arm
+pick := f_loat (r_ange (f_irst s_hape rows)) = waist
+turn := 0.0 0.0 0.0 0.0 0.5 0.0 -0.1339745962155614 0.0 0.0 0.0 0.0 0.0 0.0
+_ := arm gx:p_ose! rows + pick '* t_able turn
+_ := p_rint! "waist " c_at f_ormat waist
+_ := p_rint! "turned draw calls " c_at f_ormat (arm c_at armEye) u:d_raw "work/gltf/turned.png"
+
+goblin := gx:g_ltf! "tests/fixtures/forma/goblin_rig.glb"
+_ := p_rint! "goblin draw calls " c_at f_ormat (goblin c_at u:e_ye 0.0 0.75 1.6 0.0 -10.0) u:d_raw "work/gltf/goblin.png"
+
+castle := gx:g_ltf! "tests/fixtures/forma/castle_coast.glb"
+_ := p_rint! "castle draw calls " c_at f_ormat (castle c_at u:e_ye 0.0 45.0 125.0 0.0 -18.0) u:d_raw "work/gltf/castle.png"
+"done"

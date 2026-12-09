@@ -1,0 +1,83 @@
+//! A model read from a GLB: checked as a whole, then its meshes and
+//! nodes read.
+
+use std::path::Path;
+
+use graphics_math::{Indices, Vertex};
+
+/// A mesh: one or more primitives as one list of triangles.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelMesh {
+    pub vertices: Vec<Vertex>,
+    pub indices: Indices,
+    /// The light it gives off (emissive times its strength).
+    pub glow: [f32; 3],
+}
+
+/// A node: its name (empty if none), its parent (from 1, 0 for none),
+/// its mesh (an index into the meshes), and its rest transform as a
+/// row (x y z, a quaternion, three scales, white).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Node {
+    pub name: String,
+    pub parent: i64,
+    pub mesh: Option<usize>,
+    pub rest: [f32; 13],
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Model {
+    pub meshes: Vec<ModelMesh>,
+    /// The default scene's nodes, every parent before its children.
+    pub nodes: Vec<Node>,
+}
+
+/// The model in the GLB at `path`; errors name the path.
+pub fn load(path: &Path) -> Result<Model, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    parse(&bytes).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The model in GLB `bytes`.
+pub fn parse(bytes: &[u8]) -> Result<Model, String> {
+    let gltf = gltf::Gltf::from_slice(bytes).map_err(|e| match e {
+        gltf::Error::Validation(v) => unsupported(&v),
+        e => format!("not a glTF 2.0 binary (GLB) file ({e})"),
+    })?;
+    check(&gltf.document)?;
+    let blob = gltf.blob.as_deref().unwrap_or_default();
+    let meshes = gltf
+        .document
+        .meshes()
+        .map(|m| crate::mesh::read(&m, blob))
+        .collect::<Result<Vec<_>, String>>()?;
+    let nodes = crate::nodes::read(&gltf.document)?;
+    Ok(Model { meshes, nodes })
+}
+
+/// What the file uses that is not supported yet, by name.
+fn check(doc: &gltf::Document) -> Result<(), String> {
+    let version = &doc.as_json().asset.version;
+    if version != "2.0" {
+        return Err(format!("glTF {version}: only glTF 2.0 is read"));
+    }
+    let not_yet = |what: &str, n: usize| match n {
+        0 => Ok(()),
+        n => Err(format!("{what} ({n}) are not supported yet")),
+    };
+    not_yet("skins", doc.skins().len())?;
+    not_yet("textures", doc.textures().len())?;
+    match doc
+        .buffers()
+        .any(|b| !matches!(b.source(), gltf::buffer::Source::Bin))
+    {
+        true => Err("buffers outside the GLB's own are not supported (use a .glb)".into()),
+        false => Ok(()),
+    }
+}
+
+/// A validation failure: a required extension named, else the errors.
+fn unsupported(errors: &[(gltf::json::Path, gltf::json::validation::Error)]) -> String {
+    let text: Vec<String> = errors.iter().map(|(p, e)| format!("{p}: {e}")).collect();
+    format!("not a glTF 2.0 file this reads: {}", text.join("; "))
+}

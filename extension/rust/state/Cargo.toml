@@ -1,0 +1,12 @@
+[package]
+name = "xetal-ext-graphics-state"
+version = "0.1.0"
+description = "The graphics extension's one open graphics, and reading X_eTaL's arguments"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
+
+[dependencies]
+graphics-ops = { path = "../../../crates/graphics-ops" }
+xetal-ext-sdk = { path = "../../../work/extensions/crates/xetal-ext-sdk" }

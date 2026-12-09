@@ -4,7 +4,7 @@ resolver = "3"
 # X_eTaL-extensions in work/ (scripts/extension.sh), whose crates keep
 # their own workspace.
 exclude = ["extension", "work"]
-members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web", "crates/graphics-driver", "crates/graphics-size", "crates/graphics-camera", "crates/graphics-scene", "crates/graphics-probe", "crates/graphics-controls", "crates/graphics-platform", "crates/graphics-tree"]
+members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web", "crates/graphics-driver", "crates/graphics-size", "crates/graphics-camera", "crates/graphics-scene", "crates/graphics-probe", "crates/graphics-controls", "crates/graphics-platform", "crates/graphics-tree", "crates/graphics-gltf", "crates/graphics-rigs"]
 
 [workspace.package]
 version = "0.1.0"
@@ -32,11 +32,14 @@ graphics-probe = { path = "crates/graphics-probe" }
 graphics-controls = { path = "crates/graphics-controls" }
 graphics-platform = { path = "crates/graphics-platform" }
 graphics-tree = { path = "crates/graphics-tree" }
+graphics-gltf = { path = "crates/graphics-gltf" }
+graphics-rigs = { path = "crates/graphics-rigs" }
 graphics-demo = { path = "crates/graphics-demo" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 wgpu = "30.0.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+gltf = { version = "1.4.1", default-features = false, features = ["names", "utils", "KHR_materials_emissive_strength"] }
 pollster = "1.0.3"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 naga = "30.0.2"

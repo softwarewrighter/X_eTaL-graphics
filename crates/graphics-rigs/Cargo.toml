@@ -1,0 +1,16 @@
+[package]
+name = "graphics-rigs"
+description = "Node trees on the GPU: made from glTF models, found by name, read back as rows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+graphics-gltf.workspace = true
+graphics-ids.workspace = true
+graphics-instanced.workspace = true
+graphics-scenes.workspace = true
+graphics-tree.workspace = true

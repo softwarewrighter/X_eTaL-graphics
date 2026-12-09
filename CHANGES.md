@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 15:04 `feat` glTF with its nodes (try-forma's ask T3, Saga 5 step 2): `gx:g_ltf!` loads a GLB as a node tree (names, rest transforms, each mesh once, base color and emissive from materials; textures, skins and required extensions refused by name), `gx:n_ode!` finds a node by name and `gx:r_est!` gives the rest rows to pose by (graphics-gltf, graphics-rigs; the extension's state and trees crates). try-forma's robot arm, goblin and coastal castle are fixtures (tests/fixtures/forma) and goldens, from Rust and X_eTaL on Metal, KosmicKrisp and MoltenVK.
 - 12:44 `chore` agentrail: Saga 5 step 1 (node-trees) complete.
 - 12:42 `feat` node trees (try-forma's ask T2, Saga 5 step 1): `gx:t_ree!` makes parts carried by their parents once (a mesh and parent a node, a rest transform row, optionally a joint: axis, pivot, rest angle), `gx:p_ose!` poses it each frame by an angle a joint or a local row a node, composed in the renderer (graphics-tree, no GPU) and drawn a draw a mesh (graphics-instanced's Rig). try-forma's robot arm is the golden, at rest and at frame 60, from Rust and X_eTaL on Metal, KosmicKrisp and MoltenVK.
 - 12:19 `chore` agentrail: Saga 5 step 0 (checklist) complete.

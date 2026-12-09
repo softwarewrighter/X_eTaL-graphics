@@ -13,6 +13,8 @@ pub struct Tree {
     pub(crate) parents: Vec<Option<usize>>,
     pub(crate) rest: Vec<TransformRow>,
     pub(crate) joints: Vec<Joint>,
+    /// A name a node (empty: none), or none at all.
+    pub(crate) names: Vec<String>,
 }
 
 impl Tree {
@@ -47,6 +49,7 @@ impl Tree {
             parents,
             rest,
             joints,
+            names: Vec::new(),
         })
     }
 
@@ -58,6 +61,27 @@ impl Tree {
     /// Whether there are none (a tree always has at least one).
     pub fn is_empty(&self) -> bool {
         self.parents.is_empty()
+    }
+
+    /// The tree with its nodes named, one a node (an empty name is none).
+    pub fn with_names<S: AsRef<str>>(mut self, names: &[S]) -> Result<Tree, String> {
+        if names.len() != self.len() {
+            return Err(format!(
+                "tree: {} names for {} nodes (one a node)",
+                names.len(),
+                self.len()
+            ));
+        }
+        self.names = names.iter().map(|n| n.as_ref().to_string()).collect();
+        Ok(self)
+    }
+
+    /// The first node (from 0, in tree order) named `name`, if any.
+    pub fn node(&self, name: &str) -> Option<usize> {
+        match name {
+            "" => None,
+            _ => self.names.iter().position(|n| n == name),
+        }
     }
 
     /// How many nodes have a joint (an axis not 0 0 0): the angles a

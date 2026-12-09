@@ -6,8 +6,9 @@ use graphics_ids::{IdError, Kind, Registry};
 use graphics_instanced::{Instances, Rig};
 use graphics_math::Grid;
 use graphics_metrics::FrameCounters;
+use graphics_rigs::Trees;
 use graphics_scenes::{LitMesh, Materials, Sprites, Triangle};
-use graphics_wgpu::{Gpu, capabilities_of};
+use graphics_wgpu::{FORMAT, Gpu, capabilities_of};
 
 use crate::camera::Camera;
 use crate::render::Target;
@@ -100,6 +101,16 @@ impl Graphics {
             draw_calls: u64::from(self.last.draw_calls),
             bytes_uploaded: self.last.bytes_uploaded,
             live: live as u64,
+        }
+    }
+
+    /// The trees, with the GPU they are made on: load one from a GLB,
+    /// find a node by name, read back rest rows (graphics-rigs' Trees).
+    pub fn trees(&mut self) -> Trees<'_> {
+        Trees {
+            gpu: (&self.gpu.device, &self.gpu.queue, FORMAT),
+            materials: &self.materials,
+            rigs: &mut self.trees,
         }
     }
 

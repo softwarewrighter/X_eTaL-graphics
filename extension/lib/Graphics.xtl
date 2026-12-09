@@ -88,6 +88,21 @@
 ## less its rest angle, right-handed about its axis through its pivot),
 ## or an n by 13 matrix, a local transform a node; the tree's id.
 "p_ose! : int float -> int"             ffi:b_ind< "graphics/pose"
+## gx:g_ltf! "path": the glTF 2.0 binary (GLB) at path as a tree, as
+## gx:t_ree! makes one: a node a glTF node of its scene (parents first;
+## in the file's order when it already is so), each with its name and
+## its rest transform; each mesh loaded once however many nodes draw it,
+## colored by its materials' base colors and glowing by their emissive
+## light. Textures, skins and required extensions are not supported yet
+## (the error names them). Posed by rows (gx:p_ose!); its id.
+"g_ltf! : text -> int"                  ffi:b_ind< "graphics/gltf"
+## tree gx:n_ode! "name": the first node of the tree with that name,
+## counted from 1 as parents are; an error if none has it.
+"n_ode! : int text -> int"              ffi:b_ind< "graphics/node"
+## gx:r_est! tree: the tree's rest transforms, n by 13, a local row a
+## node: the rows to change before posing by rows, so a program moves
+## one node by name.
+"r_est! : int -> floats"                ffi:b_ind< "graphics/rest"
 ## thing gx:g_low! red green blue: light a lit mesh, a grid or a set of
 ## instances gives off (glTF's emissive color), added after the lighting
 ## and before the fog, so it shows in the dark and fades in fog; a set's
