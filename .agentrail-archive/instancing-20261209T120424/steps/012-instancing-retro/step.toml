@@ -1,8 +1,9 @@
 number = 12
 slug = "instancing-retro"
-status = "in-progress"
+status = "completed"
 description = "Host: either. Close the instancing saga (Saga 3 step 7): the report in docs/b..."
 role = "meta"
 context_files = []
 created_at = "2026-12-04T14:32:47"
-commits = []
+completed_at = "2026-12-09T12:04:24"
+commits = ["5fd2ee1acbf18380345757d94facc6ee1812eb62"]

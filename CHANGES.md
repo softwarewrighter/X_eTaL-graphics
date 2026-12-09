@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 12:05 `chore` agentrail: Saga 3 step 7 (instancing-retro) complete; saga instancing archived.
 - 12:04 `docs` Saga 3 closed (step 7): docs/bench.md across both machines (Metal, KosmicKrisp, MoltenVK, NVIDIA Vulkan, llvmpipe GL, lavapipe; from X_eTaL and from Rust) with its open questions, a benchmark section in the README, the Saga 3 retrospective, and Saga 5's steps proposed for review (try-forma's T2 node trees and T3 glTF first, then materials, rooms, shadows, HDR, skinning, the castle, ray tracing, the Arch run).
 - 11:48 `chore` agentrail: Saga 3 step 6b (instance-transforms) complete.
 - 11:46 `feat` try-forma's ask T1 (Saga 3 step 6b): instance sets of full transforms, `mesh gx:t_ransforms! rows` (13 Floats a row: x y z, a quaternion, three scales, r g b; scaled, turned, moved as glTF's nodes; 0 0 0 0 hides), a set keeping its layout for `gx:r_ows!`; the field as quaternions draws instances-100, golden transforms-city on Metal, KosmicKrisp and MoltenVK, the same from X_eTaL (host/tests/transforms.xtl); bridge cost about 2.1 us a full row from X_eTaL (docs/bridge-cost.md); reg-rs graphics-types and host-ext-list rebased; README.
