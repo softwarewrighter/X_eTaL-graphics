@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 11:21 `chore` record completion of the Arch benchmark step.
 - 08:55 `docs` record Arch instancing benchmarks and pinned X_eTaL demo verification on NVIDIA Vulkan.
 
 ## 2026-12-05
