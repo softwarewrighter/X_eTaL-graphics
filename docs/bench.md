@@ -226,3 +226,66 @@ Raw results for this host:
 - [Mesa GL](../bench/results/20261209T170119Z-large12-gl-offscreen.json)
 - [Lavapipe](../bench/results/20261209T170143Z-large12-lavapipe-offscreen.json)
 - [X_eTaL over NVIDIA Vulkan](../bench/results/20261209T165436Z-large12-vulkan-xtl.json)
+
+## Across both machines
+
+Mean milliseconds a frame, offscreen at 960x720 with 4 samples a pixel,
+from the JSON files above: super.local (Apple M1 Ultra, 120 frames a
+case, commit 02364e2) and large12 (NVIDIA GeForce RTX 5060 Ti, 30
+frames a case, commit 6611d8d). The software drivers are Mesa's
+llvmpipe, on large12's CPU.
+
+| Case | Metal | KosmicKrisp | MoltenVK | NVIDIA Vulkan | Mesa GL (llvmpipe) | Lavapipe |
+| ---- | ----: | ----: | ----: | ----: | ----: | ----: |
+| triangle | 0.38 | 0.31 | 0.24 | 0.10 | 2.95 | 3.24 |
+| cube | 0.53 | 0.39 | 0.27 | 0.11 | 3.38 | 3.77 |
+| maze | 0.49 | 0.41 | 0.39 | 0.12 | 7.52 | 8.63 |
+| instancing-1000-every | 0.44 | 0.36 | 0.38 | 5.84 (median 5.07) | 8.49 | 9.64 |
+| instancing-10000-every | 0.60 | 0.47 | 0.64 | 0.92 | 38.70 | 51.41 |
+| instancing-10000-tenth | 0.47 | 0.43 | 0.55 | 0.29 | 37.03 | 52.04 |
+| instancing-100000-every | 2.14 | 1.69 | 2.27 | 4.98 | 213.38 | 217.75 |
+| instancing-100000-tenth | 1.02 | 0.90 | 1.41 | 8.50 (median 2.49) | 206.08 | 215.22 |
+
+From X_eTaL (bench/bench.xtl, mean ms a frame):
+
+| Case | Metal | KosmicKrisp | NVIDIA Vulkan |
+| ---- | ----: | ----: | ----: |
+| instancing-1000-every | 2.46 | 2.43 | 5.34 |
+| instancing-10000-every | 26.68 | 26.53 | 62.27 |
+| instancing-10000-tenth | 2.69 | 2.64 | 5.75 |
+| instancing-100000-every | 283.40 | 286.60 | 715.91 |
+| instancing-100000-tenth | 27.86 | 27.46 | 63.76 |
+
+What the two machines say together:
+
+- **Submitting a frame and waiting for it** costs about 0.1 ms on
+  NVIDIA and 0.24 to 0.38 ms on the M1 Ultra; small scenes are that
+  cost and little else.
+- **Large fields are the CPU's work, not the GPU's.** At 100,000 cubes
+  every row, large12 takes 4.98 ms from Rust and 716 ms from X_eTaL,
+  2.3 to 2.9 times super.local's figures on every driver. Drawing is
+  one call either way; computing 100,000 rows and copying 3.2 MB (from
+  X_eTaL also sending them as text) is the frame, and it runs on the
+  CPU. The environment does not yet record the CPU, so the two
+  machines' CPUs cannot be compared from the files (a follow-up).
+- **From X_eTaL, the driver makes no difference.** About 2.7
+  microseconds a cube sent on the M1 Ultra, about 6 to 7 on large12:
+  the bridge and the computing of rows, as docs/bridge-cost.md found.
+- **Software drivers** draw the same pictures (the goldens pass on
+  lavapipe) at 3 ms a small frame and about 215 ms at 100,000 cubes:
+  for checking, not for playing.
+- **KosmicKrisp is the fastest macOS driver** for the field; MoltenVK
+  for the smallest scenes.
+
+Open questions, kept for later runs:
+
+- NVIDIA's instancing-1000-every (5.84 ms) is slower than its 10,000
+  (0.92 ms), and its 100,000-tenth mean (8.5 ms) sits far above its
+  median (2.49 ms): single slow frames in 30-frame runs. A rerun with
+  120 frames would say whether they are real.
+- GL on the NVIDIA adapter failed to create a device (`Parent device
+  is lost`); the GL column is llvmpipe.
+- Window runs on super.local were made with the screen shared and are
+  paced by the display; they need a rerun at the machine.
+- bench.xtl's 26.7 ms at 10,000 cubes every row against the demo's
+  18.8 ms (above) is not yet explained.

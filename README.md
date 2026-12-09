@@ -297,6 +297,27 @@ without it). While the window cannot be seen (minimized, covered, or the
 screen locked) drawing pauses instead of spinning, and the demo says
 so.
 
+## The benchmark lab
+
+`just bench DRIVER` draws fixed cases (the triangle, the cube, the maze
+and a field of 100 to 100,000 moving cubes, every row or a tenth sent a
+frame) and writes the numbers with the machine, GPU, driver, size and
+samples as JSON under `bench/results/`; `just bench-xtl DRIVER` runs
+the field's cases from X_eTaL. [docs/bench.md](docs/bench.md) says how
+to run it on macOS and Linux and what was found, in short (mean ms a
+frame offscreen at 960x720):
+
+| | Metal (M1 Ultra) | KosmicKrisp (M1 Ultra) | NVIDIA Vulkan (RTX 5060 Ti) | lavapipe (CPU) |
+| --- | ---: | ---: | ---: | ---: |
+| the cube | 0.53 | 0.39 | 0.11 | 3.77 |
+| 10,000 moving cubes | 0.60 | 0.47 | 0.92 | 51.41 |
+| 100,000 moving cubes | 2.14 | 1.69 | 4.98 | 217.75 |
+| 10,000 cubes from X_eTaL | 26.68 | 26.53 | 62.27 | -- |
+
+A field is one draw; its frame is the CPU computing and copying the
+rows (from X_eTaL also sending them over the text bridge), so moving
+many instances from X_eTaL means sending only those that moved.
+
 ## Testing what is drawn
 
 Rendering is tested without a window: each scene is drawn into an

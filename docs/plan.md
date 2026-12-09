@@ -435,7 +435,7 @@ the Blender assets need it. Checking on the Arch machine and the live
 page (formerly step 7) happens per step where cheap, and in the
 retros.
 
-## Saga 3 -- array instancing and the benchmark lab
+## Saga 3 -- array instancing and the benchmark lab  [DONE 2026-12-09 on super.local (Metal, KosmicKrisp, MoltenVK) and large12 (NVIDIA Vulkan, llvmpipe)]
 
 Goal: the array language's advantage, measured. Demo `03-instancing`:
 100 to 100,000 cubes from X_eTaL-generated transform arrays, one
@@ -463,7 +463,80 @@ machine. Host super.local unless noted:
 | 6  | bench-arch       | Arch        | done 2026-12-09 (agentrail step 9): Rust offscreen benchmarks on NVIDIA Vulkan, Mesa GL and Lavapipe, plus the X_eTaL field benchmark on NVIDIA Vulkan; all five pinned host golden tests passed and the four demos ran in remote X11; bench/results/, docs/bench.md, docs/platforms.md |
 | 6a | forma-small-asks | super.local | done 2026-12-09 (agentrail step 10; try-forma's asks T5 and T8, read at try-forma 07b7426, done on super.local while step 6 ran on Arch): meshes over 65,536 vertices take 32-bit indices (graphics-math `Indices`, 16-bit kept while they fit; the lit and instanced draws set the format from it); light given off: `glow` (r g b) on a lit mesh, a grid or a set of instances, added after the lighting and before the fog (lit.wgsl, instanced.wgsl; the camera uniforms carry it, 192 to 208 bytes), a set starting with its mesh's and multiplying it by each row's color; graphics-ops `glow_set`, the extension's `glow`, the facade's `gx:g_low!`; goldens mesh-69696 and glow-fog on Metal, KosmicKrisp and MoltenVK, drawn alike from Rust and X_eTaL (host/tests/forma-asks.xtl); reg-rs graphics-types, host-ext-list and demo-02-transformations rebased. Proposed: 32-bit indices for meshes over 65,536 vertices; an emissive color per mesh, added after lighting and before fog, an instance set's scaled by its row's color |
 | 6b | instance-transforms | super.local | done 2026-12-09 (agentrail step 11; try-forma's ask T1): sets of full transforms, 13 Floats a row (x y z, a quaternion made unit length when drawn, 0 0 0 0 hiding, three scales, r g b), scaled, turned, then moved as glTF's nodes; graphics-arrays `transforms` and `Rows` (a set keeps its layout; `gx:r_ows!` reads rows in it), instanced.wgsl `vs_full` (normals by the inverse scale), graphics-ops `transforms_create`, the extension's `transforms`, the facade's `gx:t_ransforms!`; the 100-cube field as quaternions draws the instances-100 golden; golden transforms-city (16 stretched towers, a leaning sign, a tilted slab, a diagonal turn, a hidden box) on Metal, KosmicKrisp and MoltenVK, the same from X_eTaL (host/tests/transforms.xtl). From X_eTaL about 2.1 us a full row (1.26 at 8 Floats; docs/bridge-cost.md). Proposed: a 13-Float instance row (x y z, a quaternion, three scales, r g b) beside the 8-Float one; goldens from Rust and X_eTaL |
-| 7  | instancing-retro | either      | the report (docs/bench.md: Metal, KosmicKrisp, NVIDIA, lavapipe; from X_eTaL and from Rust), README, this retrospective, Saga 5's steps for review, with try-forma's asks T2, T3, T4 and T6 as its scope (T2 and T3 first) |
+| 7  | instancing-retro | either      | done 2026-12-09 (agentrail step 12, on super.local): docs/bench.md across both machines (Metal, KosmicKrisp, MoltenVK, NVIDIA Vulkan, llvmpipe GL and lavapipe; from X_eTaL and from Rust), the README's benchmark section, this retrospective, Saga 5's steps for review below. Proposed: the report (docs/bench.md: Metal, KosmicKrisp, NVIDIA, lavapipe; from X_eTaL and from Rust), README, this retrospective, Saga 5's steps for review, with try-forma's asks T2, T3, T4 and T6 as its scope (T2 and T3 first) |
+
+### Saga 3 retrospective (2026-12-09)
+
+What worked:
+
+- The array language's shape held: 100,000 cubes are one call to make
+  and one draw a frame, from Rust and from X_eTaL alike; rows change
+  in place and in part (`gx:r_ows!`), so a frame sends only what moved.
+- Each picture drawn from X_eTaL is held to the golden the Rust side
+  draws (instances-100, instancing-1000, mesh-69696, glow-fog,
+  transforms-city), pixel for pixel in practice, on Metal, KosmicKrisp
+  and MoltenVK; the Arch machine passed the X_eTaL host's goldens on
+  NVIDIA Vulkan.
+- The benchmark lab records where each number was made (host, GPU,
+  driver and its version, backend, size, vsync, samples, screen
+  sharing, runner, commit), so two machines' files could be laid side
+  by side without asking anyone what was run.
+- Two machines in parallel: the Arch step ran on large12 while
+  super.local answered try-forma's asks (6a, 6b), the Arch step
+  reserved so neither cursor stepped on the other; the Arch branch
+  rebased cleanly under the work.
+- try-forma's asks came with evidence (vertex counts, box counts, the
+  meshes Forma reuses), which made T1, T5 and T8 a step each.
+
+What was measured (docs/bench.md, docs/bridge-cost.md):
+
+- A small frame is the submit-and-wait: about 0.1 ms on NVIDIA, 0.24
+  to 0.38 ms on the M1 Ultra. KosmicKrisp is the fastest macOS driver
+  for large fields (100,000 cubes 1.69 ms against Metal's 2.14).
+- Large fields are CPU work: computing and copying rows. large12 is
+  2.3 to 2.9 times slower than super.local on every runner, the GPU
+  not being the limit on either.
+- From X_eTaL a row costs what its Floats cost over the text bridge:
+  about 2.7 microseconds a field cube on the M1 Ultra (rows computed
+  and sent), 1.26 to set an 8-Float row, 2.1 a 13-Float row. At 60 Hz
+  that is 1,000 cubes moving every frame or 10,000 a tenth at a time.
+
+Surprises:
+
+- Key 4 (100,000 cubes) drew nothing: the far plane (200 m) was nearer
+  than the field (4a, the user's report). Then the field shimmered
+  (moire): fog and 4x multisampling cut the difference from a frame
+  drawn at twice the size from 9.7 to 2.2 (4b, the user's choice).
+- Window numbers taken under Screen Sharing were all about 120 frames
+  a second, paced by the display: the screen-shared flag was added
+  because of it, and those runs are kept but not compared.
+- The camera uniforms grew (fog, then glow), and every test and
+  baseline that counts bytes uploaded moved with them (192 to 208).
+- sw-checklist was updated (2026-12-08) mid-saga: it now counts lib.rs
+  as a module and walks the pinned clones in work/, so the gate's
+  checklist fails on 17 limits in our crates that passed before (and
+  hundreds in work/). Nothing this saga added is among them.
+
+Not done:
+
+- Window runs with the screen unshared, on super.local.
+- GL on NVIDIA (device creation failed: `Parent device is lost`); the
+  GL column is llvmpipe.
+- The CPU in the bench environment; a 120-frame NVIDIA rerun for its
+  two outliers; bench.xtl's 26.7 ms against the demo's 18.8 ms at
+  10,000 cubes.
+- Walking the instancing view (offered, not asked for); the field's
+  motion computed on the GPU (Saga 7's compute).
+- Windows and Android (deferred since 2026-12-01).
+
+Decisions for the user:
+
+- The gate's sw-checklist: skip work/ and split the 17 crates and
+  modules to the new limits (a refactor step), or skip work/ and pin
+  the earlier rules.
+- Whether try-forma's GLBs may be copied into tests/ as glTF fixtures
+  (Saga 5's gltf step), or the step makes its own.
+
 
 ## Saga 4 -- browser parity
 
@@ -487,6 +560,33 @@ image-based lighting, SSAO, MSAA then TAA, skeletal animation
 here from Saga 2b); the Blender-generated evolving-game assets; the
 castle scene (`09-castle`). Terrain moves to Saga 7. Optional ray
 tracing (below) follows shadow maps and SSAO, as their alternative.
+
+### Saga 5 steps  [PROPOSED 2026-12-09: for review]
+
+try-forma's asks (try-forma docs/graphics-asks.md) set the start: its
+models, rigs and castles are the first assets the tiers draw. T2 and
+T3 come first because PBR, shadows and the rest light what glTF
+brings in. Host super.local unless noted; each tier is then run on
+the Arch machine.
+
+| #  | Step slug   | Host        | Delivers |
+| -- | ----------- | ----------- | -------- |
+| 0  | node-trees  | super.local | ask T2: a node tree made once (meshes, each with a parent and a rest transform as a T1 row), a frame's local transforms in one call (a row a node), composed in the renderer; a joint-angle form (axis, pivot, angle a joint) so a track drives a rig with no math in the program; try-forma's robot arm as a golden, from Rust and X_eTaL |
+| 1  | gltf        | super.local | ask T3: `gx:g_ltf! path` loads a GLB keeping its nodes as a node tree, its meshes once, names to indices, base color and emissive (T8); 32-bit indices (T5) for large meshes; Forma's GLBs as the test set |
+| 2  | materials   | super.local | ask T6: metallic, roughness and alpha a mesh or set (glTF's metal-roughness), translucent meshes drawn after the opaque ones, sorted; normal maps |
+| 3  | rooms       | super.local | the Quake tier (`05-rooms`): rooms from glTF, a skybox, clustered forward point lights, particles |
+| 4  | shadows     | super.local | cascaded shadow maps for the sun, cube maps for point lights |
+| 5  | hdr         | super.local | HDR targets, tonemapping, exposure, bloom (the glow's halo), image-based lighting, SSAO |
+| 6  | skinning    | super.local | ask T4 (`08-animation`): skinned meshes (glTF joints, weights, inverse bind matrices) posed by the same rows as node trees |
+| 7  | castle      | super.local | `09-castle`: a Forma castle with its trees instanced, lit, shadowed and fogged; TAA and decals if time allows |
+| 8  | rt          | super.local, then the M3 Pro and Arch | the ray-tracing steps below (probe, shadows, AO, bench) |
+| 9  | tiers-arch  | Arch        | every Saga 5 golden and demo on NVIDIA Vulkan and lavapipe; the benchmark rerun (120 frames, the CPU recorded) |
+| 10 | retro       | either      | the report and retrospective |
+
+Ask T7 (pins with `d_ata<` and `[]ARGS`, and `xetal-xg` passing a
+program's arguments) waits for X_eTaL-extensions to move its own pin
+(the pins pair; scripts/pins.sh --check); it is taken when that
+happens, in whichever saga is running.
 
 ### Ray tracing, where the GPU offers it  [PROPOSED 2026-12-01]
 

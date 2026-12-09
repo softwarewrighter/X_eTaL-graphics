@@ -1,6 +1,6 @@
 number = 12
 slug = "instancing-retro"
-status = "pending"
+status = "in-progress"
 description = "Host: either. Close the instancing saga (Saga 3 step 7): the report in docs/b..."
 role = "meta"
 context_files = []
