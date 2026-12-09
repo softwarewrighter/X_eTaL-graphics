@@ -375,6 +375,7 @@ crates/graphics-scene    scene names, their per-frame parameters, texture filter
 crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-size     an image size in pixels (no GPU)
 crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
+crates/graphics-tree     node trees: parts carried by their parents, posed by rows or joint angles (no GPU)
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
@@ -431,6 +432,25 @@ boxes of every size and tilt in one draw:
 ```
 city := box gx:t_ransforms! rows       ## rows: an n by 13 matrix
 ```
+
+Parts can also hang in a tree, each carried by its parent, as a rig or
+a glTF scene is built. A tree is made once: a node a row of `nodes`
+(a lit mesh id, or 0 for a node that only carries others, and its
+parent, counted from 1, 0 for none), and a rest transform a node (13
+Floats, as above), optionally followed by a joint (an axis and a pivot
+in the node's frame, and the angle the part was built at). A frame
+then poses it with one angle a joint, or with a local transform a
+node; the renderer composes them, and draws once a mesh however many
+nodes share it. The tests build try-forma's robot arm this way:
+
+```
+arm := nodes gx:t_ree! rows            ## n by 2, and n by 13 or n by 20
+_ := arm gx:p_ose! 30.0 55.0 -75.0 -45.0 20.0   ## an angle a joint
+```
+
+A parent's scale should be the same along every axis: a part turned
+under a parent stretched unevenly would be sheared, which a transform
+row cannot hold.
 
 A lit mesh, grid or set of instances may give off light of its own (as
 glTF's emissive color): added after the lighting and before the fog,

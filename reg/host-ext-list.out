@@ -12,12 +12,14 @@ graphics 0.1.0
   graphics/instances : (Num a, Num b) => a -> b -> Int    # mesh instances rows (n by 8: x y z, yaw, scale, red green blue): the lit mesh drawn at each row's place in one draw; their id.
   graphics/transforms : (Num a, Num b) => a -> b -> Int    # mesh transforms rows (n by 13: x y z, a quaternion qx qy qz qw, scales sx sy sz, red green blue): the lit mesh drawn at each row's place, scaled, turned and moved, in one draw; their id.
   graphics/instances_set : (Num a, Num b) => a -> b -> Int    # (set first) instances_set rows (m by 8, or by 13 for a set of transforms): rows first to first+m-1 (from 0) rewritten in place; the set's id.
+  graphics/tree : (Num a, Num b) => a -> b -> Int    # nodes (n by 2: a lit mesh id or 0, the parent from 1 or 0; a parent before its children) tree rows (n by 13, a rest transform as for transforms; or n by 20, then a joint: axis x y z, pivot x y z, rest angle): parts carried by their parents, a draw a mesh; its id.
+  graphics/pose : (Num a, Num b) => a -> b -> Int    # tree pose values (an angle a joint, degrees, in node order; or n by 13, a local transform a node): the tree posed for the next frame; its id.
   graphics/glow : (Num a, Num b) => a -> b -> Int    # id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.
   graphics/camera : Unit -> Int    # A camera (the cube's view, no fog); its id.
   graphics/orbit : (Num a, Num b) => a -> b -> Int    # camera orbit degrees: the cube's view, turned about the vertical.
   graphics/eye : (Num a, Num b) => a -> b -> Int    # camera eye x y z yaw pitch: a first-person camera (meters, degrees).
   graphics/fog : (Num a, Num b) => a -> b -> Int    # camera fog density: fog toward the background (0 none).
-  graphics/render : (Num a, Num b) => a -> b -> Int    # (target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances) in order; the draw calls made.
+  graphics/render : (Num a, Num b) => a -> b -> Int    # (target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances, trees) in order; the draw calls made.
   graphics/save : Num a => a -> Char -> Int    # target save path: the target's last frame as a PNG.
   graphics/window : Num a => Char -> a -> Int    # title window width height: a target shown in a window that size (points); its id. Release it to close.
   graphics/next : Num a => a -> Char    # window next: the next event (frame, key NAME, click left|right X Y, resize W H, close), waiting at most until the next frame.

@@ -11,6 +11,8 @@ l:p_lace! : (Num a, Num b) => a -> b -> Int
 l:i_nstances! : (Num a, Num b) => a -> b -> Int
 l:t_ransforms! : (Num a, Num b) => a -> b -> Int
 l:r_ows! : (Num a, Num b) => a -> b -> Int
+l:t_ree! : (Num a, Num b) => a -> b -> Int
+l:p_ose! : (Num a, Num b) => a -> b -> Int
 l:g_low! : (Num a, Num b) => a -> b -> Int
 l:c_amera! : Unit -> Int
 l:o_rbit! : (Num a, Num b) => a -> b -> Int

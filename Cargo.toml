@@ -4,7 +4,7 @@ resolver = "3"
 # X_eTaL-extensions in work/ (scripts/extension.sh), whose crates keep
 # their own workspace.
 exclude = ["extension", "work"]
-members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web", "crates/graphics-driver"]
+members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web", "crates/graphics-driver", "crates/graphics-size", "crates/graphics-camera", "crates/graphics-scene", "crates/graphics-probe", "crates/graphics-controls", "crates/graphics-platform", "crates/graphics-tree"]
 
 [workspace.package]
 version = "0.1.0"
@@ -31,6 +31,7 @@ graphics-scene = { path = "crates/graphics-scene" }
 graphics-probe = { path = "crates/graphics-probe" }
 graphics-controls = { path = "crates/graphics-controls" }
 graphics-platform = { path = "crates/graphics-platform" }
+graphics-tree = { path = "crates/graphics-tree" }
 graphics-demo = { path = "crates/graphics-demo" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 wgpu = "30.0.2"

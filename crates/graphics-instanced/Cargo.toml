@@ -16,3 +16,4 @@ graphics-math.workspace = true
 graphics-metrics.workspace = true
 graphics-scenes.workspace = true
 graphics-targets.workspace = true
+graphics-tree.workspace = true

@@ -69,6 +69,7 @@ adapter details recorded here.
 | 2026-12-05 | super.local | macos    | metal   | --     | `xetal-gfx demo instancing` (release, 960x720, vsync off, multisampled), 3 s: 119.8 fps at 1,000 cubes; the capture looks right. Key 4 by hand after the change: not yet tried | ok |
 | 2026-12-05 | super.local | macos    | metal, vulkan | --, KosmicKrisp (Mesa 26.3.1), MoltenVK (1.4.2) | `just bench` offscreen at 960x720, 4 samples (docs/bench.md): every case on all three; 100,000 cubes every row 2.14 ms (Metal), 1.69 (KosmicKrisp), 2.27 (MoltenVK). The user reported the moire gone at key 4 | ok |
 | 2026-12-05 | super.local | macos    | metal, vulkan | --, KosmicKrisp | `just bench-xtl`: bench/bench.xtl through xetal-xg, all field cases (10,000 every row 26.7 ms, a tenth 2.7 ms); `just bench DRIVER window` runs each case as a window, but with Screen Sharing connected every case shows about 120 fps (display-paced): to be rerun unshared | ok |
+| 2026-12-09 | super.local | macos    | metal, vulkan | --, KosmicKrisp (Mesa 26.3.1), MoltenVK (1.4.2) | node trees (try-forma's ask T2): try-forma's robot arm, 14 parts on 6 joint nodes, from one unit box and one unit cylinder, at rest and at frame 60 of its animation: goldens tree-arm-rest and tree-arm-60 blessed on Metal, matched on KosmicKrisp and MoltenVK, from Rust (graphics-ops) and from X_eTaL (host/tests/trees.xtl through xetal-xg); 2 draws a frame; the pivots at frame 60 within 0.01 mm of try-forma's own check | ok |
 
 ## Verified results matrix
 

@@ -753,6 +753,7 @@ dependencies = [
  "graphics-metrics",
  "graphics-scenes",
  "graphics-targets",
+ "graphics-tree",
  "wgpu",
 ]
 
@@ -803,6 +804,7 @@ dependencies = [
  "graphics-metrics",
  "graphics-scenes",
  "graphics-targets",
+ "graphics-tree",
  "graphics-wgpu",
  "wgpu",
 ]
@@ -854,6 +856,14 @@ version = "0.1.0"
 dependencies = [
  "graphics-image",
  "wgpu",
+]
+
+[[package]]
+name = "graphics-tree"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "graphics-arrays",
 ]
 
 [[package]]

@@ -17,4 +17,6 @@ fi
 export VK_DRIVER_FILES="$icd" XETAL_GFX_BACKEND=vulkan
 cargo test -p graphics-wgpu --test offscreen --test walk --test maze --test instancing -- --nocapture
 # the same goldens drawn through the operations X_eTaL drives
-exec cargo test -p graphics-ops --test goldens --test forma_asks --test transforms -- --nocapture
+cargo test -p graphics-ops --test goldens --test forma_asks --test transforms --test trees -- --nocapture
+# the X_eTaL-built goldens that open the backend XETAL_GFX_BACKEND names
+cd host && exec cargo test --test demos the_robot_arm -- --nocapture

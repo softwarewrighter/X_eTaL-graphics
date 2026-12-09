@@ -72,6 +72,22 @@
 ## gx:i_nstances! (by 13 for gx:t_ransforms!), so a frame sends only
 ## what moved; the set's id.
 "r_ows! : int float -> int"             ffi:b_ind< "graphics/instances_set"
+## nodes gx:t_ree! rows: parts carried by their parents, as a rig or a
+## glTF scene is built, made once. nodes is an n by 2 matrix, a node
+## each: a lit mesh id (0 for a node that only carries others) and its
+## parent (counted from 1; 0 for none; a parent before its children).
+## rows is n by 13, a rest transform a node as for gx:t_ransforms!
+## (under its parent's), or n by 20, then a joint: an axis x y z (0 0 0
+## for none) and a pivot x y z, both in the node's frame, and the angle
+## (degrees) the part was built at. Drawn a draw a mesh, however many
+## nodes share it; its id.
+"t_ree! : int float -> int"             ffi:b_ind< "graphics/tree"
+## tree gx:p_ose! values: the tree posed for the next frame, composed
+## parent first by the renderer: an angle a joint (degrees, in node
+## order; a joint turns its part and everything it carries by the angle
+## less its rest angle, right-handed about its axis through its pivot),
+## or an n by 13 matrix, a local transform a node; the tree's id.
+"p_ose! : int float -> int"             ffi:b_ind< "graphics/pose"
 ## thing gx:g_low! red green blue: light a lit mesh, a grid or a set of
 ## instances gives off (glTF's emissive color), added after the lighting
 ## and before the fog, so it shows in the dark and fades in fog; a set's
@@ -95,8 +111,8 @@
 "f_og! : int float -> int"              ffi:b_ind< "graphics/fog"
 
 ## (target c_at camera) gx:r_ender! items: clear the target and draw the
-## items -- meshes, grids, sprites, instances -- in order, lit ones through the
-## camera (0: none, for flat items only); the draw calls made.
+## items -- meshes, grids, sprites, instances, trees -- in order, lit
+## ones through the camera (0: none, for flat items only); the draw calls made.
 "r_ender! : int int -> int"             ffi:b_ind< "graphics/render"
 ## target gx:s_ave! path: the target's last frame as a PNG file; 1.
 "s_ave! : int text -> int"              ffi:b_ind< "graphics/save"

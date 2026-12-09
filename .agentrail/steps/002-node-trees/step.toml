@@ -1,6 +1,6 @@
 number = 2
 slug = "node-trees"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Node trees (Saga 5 step 1, try-forma's ask T2). A tree mad..."
 role = "production"
 context_files = []

@@ -12,10 +12,11 @@ pub enum Kind {
     Sprites = 5,
     Texture = 6,
     Instances = 7,
+    Tree = 8,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Window,
         Kind::Mesh,
         Kind::Camera,
@@ -23,6 +24,7 @@ impl Kind {
         Kind::Sprites,
         Kind::Texture,
         Kind::Instances,
+        Kind::Tree,
     ];
 
     pub fn name(self) -> &'static str {
@@ -34,6 +36,7 @@ impl Kind {
             Kind::Sprites => "sprites",
             Kind::Texture => "texture",
             Kind::Instances => "set of instances",
+            Kind::Tree => "tree",
         }
     }
 

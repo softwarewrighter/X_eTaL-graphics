@@ -13,7 +13,7 @@ mod state;
 mod view;
 mod window;
 
-use instances::{glow, instances, instances_set, transforms};
+use instances::{glow, instances, instances_set, pose, transforms, tree};
 use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
@@ -37,12 +37,14 @@ xetal_ext_sdk::xetal_extension! {
         instances: 2, "(Num a, Num b) => a -> b -> Int", "mesh instances rows (n by 8: x y z, yaw, scale, red green blue): the lit mesh drawn at each row's place in one draw; their id.";
         transforms: 2, "(Num a, Num b) => a -> b -> Int", "mesh transforms rows (n by 13: x y z, a quaternion qx qy qz qw, scales sx sy sz, red green blue): the lit mesh drawn at each row's place, scaled, turned and moved, in one draw; their id.";
         instances_set: 2, "(Num a, Num b) => a -> b -> Int", "(set first) instances_set rows (m by 8, or by 13 for a set of transforms): rows first to first+m-1 (from 0) rewritten in place; the set's id.";
+        tree: 2, "(Num a, Num b) => a -> b -> Int", "nodes (n by 2: a lit mesh id or 0, the parent from 1 or 0; a parent before its children) tree rows (n by 13, a rest transform as for transforms; or n by 20, then a joint: axis x y z, pivot x y z, rest angle): parts carried by their parents, a draw a mesh; its id.";
+        pose: 2, "(Num a, Num b) => a -> b -> Int", "tree pose values (an angle a joint, degrees, in node order; or n by 13, a local transform a node): the tree posed for the next frame; its id.";
         glow: 2, "(Num a, Num b) => a -> b -> Int", "id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";
         eye: 2, "(Num a, Num b) => a -> b -> Int", "camera eye x y z yaw pitch: a first-person camera (meters, degrees).";
         fog: 2, "(Num a, Num b) => a -> b -> Int", "camera fog density: fog toward the background (0 none).";
-        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances) in order; the draw calls made.";
+        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances, trees) in order; the draw calls made.";
         save: 2, "Num a => a -> Char -> Int", "target save path: the target's last frame as a PNG.";
         window: 2, "Num a => Char -> a -> Int", "title window width height: a target shown in a window that size (points); its id. Release it to close.";
         next: 1, "Num a => a -> Char", "window next: the next event (frame, key NAME, click left|right X Y, resize W H, close), waiting at most until the next frame.";

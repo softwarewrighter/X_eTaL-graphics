@@ -15,6 +15,7 @@ graphics-ids.workspace = true
 graphics-image.workspace = true
 graphics-targets.workspace = true
 graphics-instanced.workspace = true
+graphics-tree.workspace = true
 graphics-math.workspace = true
 graphics-metrics.workspace = true
 graphics-scenes.workspace = true

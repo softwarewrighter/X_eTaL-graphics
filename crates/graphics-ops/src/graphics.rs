@@ -3,7 +3,7 @@
 
 use graphics_core::{Backend, Error};
 use graphics_ids::{IdError, Kind, Registry};
-use graphics_instanced::Instances;
+use graphics_instanced::{Instances, Rig};
 use graphics_math::Grid;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{LitMesh, Materials, Sprites, Triangle};
@@ -46,6 +46,7 @@ pub struct Graphics {
     pub(crate) grids: Registry<(Grid, LitMesh)>,
     pub(crate) sprites: Registry<Sprites>,
     pub(crate) instances: Registry<Instances>,
+    pub(crate) trees: Registry<Rig>,
     pub(crate) cameras: Registry<Camera>,
     pub(crate) frames: u64,
     pub(crate) last: FrameCounters,
@@ -67,6 +68,7 @@ impl Graphics {
             grids: Registry::new(Kind::Grid),
             sprites: Registry::new(Kind::Sprites),
             instances: Registry::new(Kind::Instances),
+            trees: Registry::new(Kind::Tree),
             cameras: Registry::new(Kind::Camera),
             frames: 0,
             last: FrameCounters::default(),
@@ -91,6 +93,7 @@ impl Graphics {
             + self.grids.len()
             + self.sprites.len()
             + self.instances.len()
+            + self.trees.len()
             + self.cameras.len();
         Metrics {
             frames: self.frames,
@@ -110,6 +113,7 @@ impl Graphics {
             Some(Kind::Sprites) => self.sprites.release(id).map(drop),
             Some(Kind::Camera) => self.cameras.release(id).map(drop),
             Some(Kind::Instances) => self.instances.release(id).map(drop),
+            Some(Kind::Tree) => self.trees.release(id).map(drop),
             Some(Kind::Texture) => Err(IdError::Unknown(id)),
         };
         gone.map_err(|e| e.to_string())

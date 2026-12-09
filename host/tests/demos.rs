@@ -240,3 +240,27 @@ fn boxes_with_full_transforms_built_in_xetal_draw_the_city_golden() {
     check("transforms-city", backend, &at("city"));
     check("transforms-city", backend, &at("again"));
 }
+
+#[test]
+fn the_robot_arm_built_in_xetal_draws_the_tree_goldens() {
+    let dir = scratch("trees");
+    // the backend XETAL_GFX_BACKEND names, as the Rust goldens take it
+    let program = std::fs::read_to_string(root().join("host/tests/trees.xtl")).unwrap();
+    let backend = std::env::var("XETAL_GFX_BACKEND").unwrap_or_else(|_| "auto".into());
+    let program = program.replace("gx:o_pen! \"auto\"", &format!("gx:o_pen! \"{backend}\""));
+    std::fs::write(dir.join("trees.xtl"), program).unwrap();
+    let Some(out) = run_demo(dir.join("trees.xtl").to_str().unwrap(), &dir, "") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        ["draw calls 2", "draw calls 2", "draw calls 2", "done"],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/trees/{name}.png"));
+    check("tree-arm-rest", backend, &at("rest"));
+    check("tree-arm-60", backend, &at("posed"));
+    check("tree-arm-rest", backend, &at("again"));
+}
