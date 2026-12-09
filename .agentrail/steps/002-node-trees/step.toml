@@ -1,8 +1,9 @@
 number = 2
 slug = "node-trees"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Node trees (Saga 5 step 1, try-forma's ask T2). A tree mad..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T12:09:31"
-commits = []
+completed_at = "2026-12-09T12:44:19"
+commits = ["45d0dcf26b6bcdeedf44c495f54d6537a46c2ea5"]
