@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 11:48 `chore` agentrail: Saga 3 step 6b (instance-transforms) complete.
 - 11:46 `feat` try-forma's ask T1 (Saga 3 step 6b): instance sets of full transforms, `mesh gx:t_ransforms! rows` (13 Floats a row: x y z, a quaternion, three scales, r g b; scaled, turned, moved as glTF's nodes; 0 0 0 0 hides), a set keeping its layout for `gx:r_ows!`; the field as quaternions draws instances-100, golden transforms-city on Metal, KosmicKrisp and MoltenVK, the same from X_eTaL (host/tests/transforms.xtl); bridge cost about 2.1 us a full row from X_eTaL (docs/bridge-cost.md); reg-rs graphics-types and host-ext-list rebased; README.
 - 11:38 `chore` agentrail: Saga 3 step 6a (forma-small-asks) complete.
 - 11:36 `feat` try-forma's asks T5 and T8 (Saga 3 step 6a): meshes over 65,536 vertices take 32-bit indices (16-bit kept while they fit); light given off, `gx:g_low! r g b` on a lit mesh, grid or set of instances (glTF's emissive), added after the lighting and before the fog, a set starting with its mesh's and multiplying it by each row's color; camera uniforms 192 to 208 bytes. Goldens mesh-69696 and glow-fog on Metal, KosmicKrisp and MoltenVK, drawn alike from Rust and from X_eTaL (host/tests/forma-asks.xtl); reg-rs graphics-types, host-ext-list and demo-02-transformations rebased; README.
