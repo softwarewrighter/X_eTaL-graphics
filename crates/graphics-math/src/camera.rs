@@ -48,6 +48,9 @@ pub struct CameraUniforms {
     pub fog: [f32; 4],
     pub right: [f32; 4],
     pub up: [f32; 4],
+    /// Light the drawn thing gives off (r g b; w unused), added after
+    /// the lighting and before the fog.
+    pub glow: [f32; 4],
 }
 
 impl CameraUniforms {
@@ -59,6 +62,7 @@ impl CameraUniforms {
             fog: [0.0; 4],
             right: [1.0, 0.0, 0.0, 0.0],
             up: [0.0, 1.0, 0.0, 0.0],
+            glow: [0.0; 4],
         }
     }
 
@@ -67,6 +71,14 @@ impl CameraUniforms {
     pub fn with_fog(self, color: [f32; 3], density: f32) -> Self {
         CameraUniforms {
             fog: [color[0], color[1], color[2], density],
+            ..self
+        }
+    }
+
+    /// The same, giving off `glow` (linear r g b).
+    pub fn with_glow(self, glow: [f32; 3]) -> Self {
+        CameraUniforms {
+            glow: [glow[0], glow[1], glow[2], 0.0],
             ..self
         }
     }

@@ -2,7 +2,10 @@
 // one draw for them all: each instance turned about the vertical axis
 // by its yaw (degrees; the mesh's front, -z, toward +x, as the camera
 // turns), scaled, moved to its place and tinted (its color multiplies
-// the mesh's), then seen through the camera and faded into fog.
+// the mesh's), then seen through the camera and faded into fog. The set
+// may give off light (glow, linear r g b) times each instance's color,
+// added after the lighting and before the fog: neon of many colors from
+// one set.
 
 struct Camera {
     mvp: mat4x4<f32>,
@@ -11,6 +14,7 @@ struct Camera {
     fog: vec4<f32>,
     right: vec4<f32>,
     up: vec4<f32>,
+    glow: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -39,6 +43,7 @@ struct VertexOut {
     @location(2) uv: vec2<f32>,
     @location(3) @interpolate(flat) layer: u32,
     @location(4) world: vec3<f32>,
+    @location(5) glow: vec3<f32>,
 };
 
 // v turned by yaw degrees about the vertical axis.
@@ -58,6 +63,7 @@ fn vs_main(v: VertexIn, i: InstanceIn) -> VertexOut {
     out.uv = v.uv;
     out.layer = v.layer;
     out.world = (camera.model * vec4<f32>(placed, 1.0)).xyz;
+    out.glow = camera.glow.rgb * i.tint;
     return out;
 }
 
@@ -68,7 +74,7 @@ const AMBIENT: f32 = 0.15;
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     let texel = textureSample(materials, materials_sampler, v.uv, v.layer).rgb;
     let diffuse = max(dot(normalize(v.normal), normalize(LIGHT)), 0.0);
-    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse);
+    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse) + v.glow;
     let clear = exp(-camera.fog.w * distance(v.world, camera.eye.xyz));
     return vec4<f32>(mix(camera.fog.rgb, lit, clear), 1.0);
 }

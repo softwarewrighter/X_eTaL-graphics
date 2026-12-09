@@ -101,6 +101,7 @@ fn the_package_declares_every_function_with_its_signature() {
                 "sprites_set",
                 "instances",
                 "instances_set",
+                "glow",
                 "camera",
                 "orbit",
                 "eye",

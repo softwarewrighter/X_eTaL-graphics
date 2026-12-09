@@ -1,7 +1,9 @@
 //! Sets of instances: a lit mesh drawn at many places in one draw, a
 //! row each (graphics-arrays' INSTANCE_FLOATS: x y z, yaw, scale, r g
-//! b), changed in place and in part.
+//! b), changed in place and in part; and the light a lit mesh, a grid
+//! or a set gives off.
 
+use graphics_ids::Kind;
 use graphics_instanced::Instances;
 use graphics_wgpu::FORMAT;
 
@@ -26,6 +28,31 @@ impl Graphics {
         let set = self.instances.get(id).map_err(text)?;
         let rows = arrays::instances(rows)?;
         self.pending += set.set(&self.gpu.queue, first, &rows)?;
+        Ok(())
+    }
+
+    /// Light `id` (a lit mesh, a grid or a set of instances) gives off
+    /// from now on: red green blue, added after the lighting and before
+    /// the fog (a set's times each row's color); 0 0 0 is none.
+    pub fn glow_set(&mut self, id: i64, rgb: &[f64]) -> Result<(), String> {
+        let glow = arrays::glow(rgb)?;
+        let lit = match Kind::of(id) {
+            Some(Kind::Mesh) => match self.meshes.get_mut(id).map_err(text)? {
+                Mesh::Lit(lit) => lit,
+                Mesh::Flat(_) => return Err(format!("mesh {id} is flat: only lit meshes glow")),
+            },
+            Some(Kind::Grid) => &mut self.grids.get_mut(id).map_err(text)?.1,
+            Some(Kind::Instances) => {
+                self.instances.get_mut(id).map_err(text)?.glow = glow;
+                return Ok(());
+            }
+            _ => {
+                return Err(format!(
+                    "id {id} is not a lit mesh, a grid or a set of instances"
+                ));
+            }
+        };
+        lit.glow = glow;
         Ok(())
     }
 }

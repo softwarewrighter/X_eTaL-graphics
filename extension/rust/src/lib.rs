@@ -14,7 +14,7 @@ mod state;
 mod view;
 mod window;
 
-use instances::{instances, instances_set};
+use instances::{glow, instances, instances_set};
 use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
@@ -36,6 +36,7 @@ xetal_ext_sdk::xetal_extension! {
         sprites_set: 2, "(Num a, Num b) => a -> b -> Int", "id sprites_set places (n by 3): replace the sprites, keeping the id.";
         instances: 2, "(Num a, Num b) => a -> b -> Int", "mesh instances rows (n by 8: x y z, yaw, scale, red green blue): the lit mesh drawn at each row's place in one draw; their id.";
         instances_set: 2, "(Num a, Num b) => a -> b -> Int", "(set first) instances_set rows (m by 8): rows first to first+m-1 (from 0) rewritten in place; the set's id.";
+        glow: 2, "(Num a, Num b) => a -> b -> Int", "id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";
         eye: 2, "(Num a, Num b) => a -> b -> Int", "camera eye x y z yaw pitch: a first-person camera (meters, degrees).";

@@ -83,7 +83,7 @@ fn the_transformations_demo_turns_the_cube_and_reads_its_metrics_back() {
         [
             "frames 2",
             "draw calls a frame 1.0",
-            "bytes uploaded a frame 192.0",
+            "bytes uploaded a frame 208.0",
             "done"
         ],
         "{out}"
@@ -198,4 +198,27 @@ fn instances_built_in_xetal_draw_the_golden_and_move_in_part() {
         moved.data,
         "rows moved"
     );
+}
+
+#[test]
+fn a_large_mesh_and_glowing_ones_built_in_xetal_draw_their_goldens() {
+    let dir = scratch("forma-asks");
+    let Some(out) = run_demo("../host/tests/forma-asks.xtl", &dir, "") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        [
+            "wall vertices 69696",
+            "draw calls 1",
+            "draw calls 3",
+            "done"
+        ],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/asks/{name}.png"));
+    check("mesh-69696", backend, &at("wall"));
+    check("glow-fog", backend, &at("glow"));
 }

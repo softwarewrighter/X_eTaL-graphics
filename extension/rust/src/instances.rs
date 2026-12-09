@@ -1,6 +1,6 @@
 //! Sets of instances: a lit mesh drawn at many places in one draw, a
 //! row each (n by 8: x y z, yaw, scale, red green blue), rewritten in
-//! place and in part.
+//! place and in part; the light a lit mesh, a grid or a set gives off.
 
 use xetal_ext_sdk::{OwnedError, Value};
 
@@ -22,4 +22,11 @@ pub(crate) fn instances_set(args: &[Value]) -> Result<Value, OwnedError> {
     let rows = floats(&args[1])?;
     with(|g| g.instances_set(set, first, &rows))?;
     Ok(Value::Int(set))
+}
+
+pub(crate) fn glow(args: &[Value]) -> Result<Value, OwnedError> {
+    let lit = id(&args[0])?;
+    let rgb = floats(&args[1])?;
+    with(|g| g.glow_set(lit, &rgb))?;
+    Ok(Value::Int(lit))
 }

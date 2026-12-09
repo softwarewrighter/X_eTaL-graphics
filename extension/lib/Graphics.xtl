@@ -63,6 +63,12 @@
 ## as mesh indices are) rewritten in place, an m by 8 matrix as for
 ## gx:i_nstances!, so a frame sends only what moved; the set's id.
 "r_ows! : int float -> int"             ffi:b_ind< "graphics/instances_set"
+## thing gx:g_low! red green blue: light a lit mesh, a grid or a set of
+## instances gives off (glTF's emissive color), added after the lighting
+## and before the fog, so it shows in the dark and fades in fog; a set's
+## is times each row's color, so one set glows in many colors; 0 0 0 is
+## none; the thing's id.
+"g_low! : int float -> int"             ffi:b_ind< "graphics/glow"
 
 ## gx:c_amera! @: a camera, at first the cube's view with no fog; its id.
 "c_amera! : unit -> int"                ffi:b_ind< "graphics/camera"

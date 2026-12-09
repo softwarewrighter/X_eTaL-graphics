@@ -12,13 +12,16 @@ use crate::pipeline::pipeline;
 pub struct Instances {
     pipeline: wgpu::RenderPipeline,
     vertices: wgpu::Buffer,
-    indices: wgpu::Buffer,
+    indices: (wgpu::Buffer, wgpu::IndexFormat),
     index_count: u32,
     rows: wgpu::Buffer,
     /// Rows the buffer holds (at least 1).
     capacity: usize,
     count: usize,
     uniforms: wgpu::Buffer,
+    /// Light each instance gives off (linear r g b, times its color):
+    /// at first the mesh's.
+    pub glow: [f32; 3],
     /// One bind group a filter: nearest, linear.
     bind_groups: [wgpu::BindGroup; 2],
 }
@@ -55,6 +58,7 @@ impl Instances {
             capacity,
             count: rows.len(),
             uniforms,
+            glow: mesh.glow,
             bind_groups,
         }
     }
@@ -94,7 +98,8 @@ impl Instances {
 
     /// Upload the camera (before the pass).
     pub fn update(&self, queue: &wgpu::Queue, camera: &CameraUniforms) -> FrameCounters {
-        queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(camera));
+        let camera = camera.with_glow(self.glow);
+        queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&camera));
         FrameCounters {
             draw_calls: 0,
             bytes_uploaded: size_of::<CameraUniforms>() as u64,
@@ -114,7 +119,7 @@ impl Instances {
         );
         pass.set_vertex_buffer(0, self.vertices.slice(..));
         pass.set_vertex_buffer(1, self.rows.slice(..));
-        pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint16);
+        pass.set_index_buffer(self.indices.0.slice(..), self.indices.1);
         pass.draw_indexed(0..self.index_count, 0, 0..self.count as u32);
         FrameCounters {
             draw_calls: 1,

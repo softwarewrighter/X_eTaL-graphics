@@ -15,4 +15,4 @@ pub use first_person::{FirstPerson, PITCH_LIMIT_DEG, Walk};
 pub use grid::{CELL, Grid, WALL_HEIGHT};
 pub use grid_mesh::grid_mesh;
 pub use level::{DARK, Level, Sprite, SpriteKind};
-pub use mesh::{Vertex, cube_mesh};
+pub use mesh::{Indices, Vertex, cube_mesh};

@@ -84,3 +84,10 @@ fn first_person_uniforms_carry_the_eye_and_the_billboard_axes_and_fog_is_opt_in(
     assert_eq!(fogged.fog, [0.1, 0.2, 0.3, 0.15]);
     assert_eq!(graphics_math::CameraUniforms::cube(10.0, 1.0).fog[3], 0.0);
 }
+
+#[test]
+fn glow_rides_with_the_camera_and_starts_at_none() {
+    let u = graphics_math::CameraUniforms::cube(0.0, 1.0);
+    assert_eq!(u.glow, [0.0; 4]);
+    assert_eq!(u.with_glow([1.0, 0.5, 0.25]).glow, [1.0, 0.5, 0.25, 0.0]);
+}

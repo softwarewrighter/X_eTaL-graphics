@@ -1,6 +1,6 @@
 //! Meshes: flat (clip space) and lit vertices, and triangle indices.
 
-use graphics_math::Vertex;
+use graphics_math::{Indices, Vertex};
 
 /// Floats a lit mesh vertex: x y z, normal x y z, r g b, u v, layer.
 pub const MESH_FLOATS: usize = 12;
@@ -60,20 +60,40 @@ pub fn vertices(floats: &[f64]) -> Result<Vec<Vertex>, String> {
         .collect()
 }
 
-/// Triangle indices into `count` vertices, as 16-bit indices.
-pub fn indices(ints: &[i64], count: usize) -> Result<Vec<u16>, String> {
+/// Triangle indices into `count` vertices: 16-bit while they fit,
+/// 32-bit for a larger mesh.
+pub fn indices(ints: &[i64], count: usize) -> Result<Indices, String> {
     if ints.is_empty() || !ints.len().is_multiple_of(3) {
         return Err(format!(
             "mesh indices: {} is not a whole number of triangles (3 a triangle)",
             ints.len()
         ));
     }
-    ints.iter()
-        .map(|&i| match u16::try_from(i) {
-            Ok(i16) if (i16 as usize) < count => Ok(i16),
+    let all = ints
+        .iter()
+        .map(|&i| match u32::try_from(i) {
+            Ok(at) if (at as usize) < count => Ok(at),
             _ => Err(format!(
                 "mesh indices: {count} vertices, index {i} is out of range"
             )),
         })
-        .collect()
+        .collect::<Result<Vec<u32>, String>>()?;
+    Ok(Indices::fitting(all))
+}
+
+/// Light a mesh or a set of instances gives off: red green blue, each
+/// a finite number, 0 or more (0 0 0 is none).
+pub fn glow(floats: &[f64]) -> Result<[f32; 3], String> {
+    let &[r, g, b] = floats else {
+        return Err(format!(
+            "glow: {} Floats, where it takes 3 (red green blue)",
+            floats.len()
+        ));
+    };
+    if [r, g, b].iter().any(|c| !c.is_finite() || *c < 0.0) {
+        return Err(format!(
+            "glow: {r} {g} {b}: each must be a number, 0 or more"
+        ));
+    }
+    Ok([r as f32, g as f32, b as f32])
 }

@@ -1,0 +1,90 @@
+## try-forma's asks T5 and T8 from X_eTaL, drawn to graphics-ops'
+## goldens: a wall of 132 by 132 small squares, 69,696 vertices (past
+## 16-bit indices), saved as work/asks/wall.png (mesh-69696); then a
+## plain cube, a glowing lamp and five neon bars of one glowing set in
+## fog, saved as work/asks/glow.png (glow-fog).
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+camera := gx:c_amera! @
+picture := gx:t_arget! 320 240
+
+### The wall: square i (0 on) in column i mod 132 and row i div 132,
+## each its own four vertices facing +z, colored by where it is.
+
+side := 132
+n := side * side
+size := 2.0 / f_loat side
+i := (r_ange n) - 1
+ci := i m_od side
+ri := f_loor (f_loat i) / f_loat side
+col := f_loat ci
+row := f_loat ri
+x := (col * size) - 1.0
+y := (row * size) - 1.0
+shade := 1.0 - 0.4 * f_loat (ci + ri) m_od 2
+red := shade * col / f_loat side
+green := shade * row / f_loat side
+blue := shade * 0.8
+zeros := n r_eshape 0.0
+
+## Every square's corner d (dx dy), an n by 12 matrix of vertices.
+u:c_orner := { d ->
+  dx := 1 s_elect d
+  dy := 2 s_elect d
+  columns := (x + dx * size) c_at (y + dy * size) c_at zeros c_at zeros c_at zeros c_at (n r_eshape 1.0) c_at red c_at green c_at blue c_at (n r_eshape dx) c_at (n r_eshape 1.0 - dy) c_at zeros
+  2 1 t_ranspose (12 c_at n) r_eshape columns
+}
+corners := (u:c_orner 0.0 0.0) c_at (u:c_orner 1.0 0.0) c_at (u:c_orner 1.0 1.0) c_at u:c_orner 0.0 1.0
+wall := ((4 * n) c_at 12) r_eshape 2 1 3 t_ranspose (4 c_at n c_at 12) r_eshape corners
+wallidx := r_avel (4 * (r_ange n) - 1) '+ t_able 0 1 2 0 2 3
+_ := p_rint! "wall vertices " c_at f_ormat f_irst s_hape wall
+mesh := wall gx:m_esh! wallidx
+_ := camera gx:e_ye! 0.0 0.0 1.8 0.0 0.0
+_ := p_rint! "draw calls " c_at f_ormat (picture c_at camera) gx:r_ender! mesh
+_ := picture gx:s_ave! "work/asks/wall.png"
+
+### Light given off: cubes as demos/02-transformations.xtl builds them,
+## one color all over, moved.
+
+normals := f_loat 6 3 r_eshape 1 0 0  -1 0 0  0 1 0  0 -1 0  0 0 1  0 0 -1
+ups := f_loat 6 3 r_eshape 0 1 0  0 1 0  0 0 1  0 0 1  0 1 0  0 1 0
+sides := f_loat 6 3 r_eshape 0 0 -1  0 0 1  -1 0 0  1 0 0  1 0 0  -1 0 0
+across := -1.0 1.0 1.0 -1.0
+along := -1.0 -1.0 1.0 1.0
+u:p_erCorner := { m -> 24 3 r_eshape 2 1 3 t_ranspose 4 6 3 r_eshape m }
+faces := (4 6 3 r_eshape normals) + (across '* t_able sides) + along '* t_able ups
+positions := 24 3 r_eshape 2 1 3 t_ranspose 0.5 * faces
+uvs := 24 2 r_eshape 2 1 t_ranspose 2 4 r_eshape ((across + 1) / 2) c_at (1 - along) / 2
+cubeidx := r_avel (4 * (r_ange 6) - 1) '+ t_able 0 1 2 0 2 3
+
+## A cube of color r g b moved by x y z (the six numbers in order).
+u:c_ube := { co ->
+  color := 3 t_ake co
+  by := 3 d_rop co
+  vs := (positions + 24 3 r_eshape by) c_at_2 (u:p_erCorner normals) c_at_2 (24 3 r_eshape color) c_at_2 uvs c_at_2 24 1 r_eshape 0.0
+  vs gx:m_esh! cubeidx
+}
+
+## A lit mesh drawn as it is, glowing.
+lamp := u:c_ube 0.05 0.05 0.05 0.0 0.5 -1.0
+_ := lamp gx:g_low! 1.0 0.45 0.1
+## A plain cube, as a set of one.
+plain := u:c_ube 0.8 0.8 0.8 0.0 0.0 0.0
+left := plain gx:i_nstances! 1 8 r_eshape -1.6 0.5 -1.0 30.0 1.0 1.0 1.0 1.0
+## Five thin bars going back, in five colors, one set: made from a
+## glowing mesh (so glowing), then set brighter.
+bar := u:c_ube 0.05 0.05 0.05 0.0 0.0 0.0
+_ := bar gx:g_low! 0.3 0.3 0.3
+bars := 5 8 r_eshape 1.6 0.4 0.0 0.0 0.4 1.0 0.1 0.6  1.6 0.4 -2.0 0.0 0.4 0.1 0.9 1.0  1.6 0.4 -4.0 0.0 0.4 0.4 1.0 0.2  1.6 0.4 -6.0 0.0 0.4 1.0 0.9 0.1  1.6 0.4 -8.0 0.0 0.4 0.6 0.3 1.0
+neon := bar gx:i_nstances! bars
+_ := neon gx:g_low! 1.0 1.0 1.0
+
+_ := camera gx:e_ye! 0.0 1.2 3.5 0.0 -10.0
+_ := camera gx:f_og! 0.12
+_ := p_rint! "draw calls " c_at f_ormat (picture c_at camera) gx:r_ender! left c_at lamp c_at neon
+_ := picture gx:s_ave! "work/asks/glow.png"
+"done"

@@ -4,6 +4,8 @@
 // (diffuse light proportional to the cosine between the surface normal
 // and the light direction) plus a little ambient light, then faded
 // into fog with distance from the eye (fog.w is the density; 0 is none).
+// A mesh may give off light of its own (glow, linear r g b): added after
+// the lighting and before the fog, so it shows in the dark but fades in fog.
 
 struct Camera {
     mvp: mat4x4<f32>,
@@ -12,6 +14,7 @@ struct Camera {
     fog: vec4<f32>,
     right: vec4<f32>,
     up: vec4<f32>,
+    glow: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -54,7 +57,7 @@ const AMBIENT: f32 = 0.15;
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     let texel = textureSample(materials, materials_sampler, v.uv, v.layer).rgb;
     let diffuse = max(dot(normalize(v.normal), normalize(LIGHT)), 0.0);
-    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse);
+    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse) + camera.glow.rgb;
     let clear = exp(-camera.fog.w * distance(v.world, camera.eye.xyz));
     return vec4<f32>(mix(camera.fog.rgb, lit, clear), 1.0);
 }

@@ -15,6 +15,52 @@ pub struct Vertex {
     pub layer: u32,
 }
 
+/// Triangle indices: 16-bit while every index fits, 32-bit beyond
+/// (a mesh over 65,536 vertices).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Indices {
+    Short(Vec<u16>),
+    Long(Vec<u32>),
+}
+
+impl Indices {
+    /// The narrowest kind that holds every index of `all`.
+    pub fn fitting(all: Vec<u32>) -> Indices {
+        if all.iter().all(|&i| u16::try_from(i).is_ok()) {
+            Indices::Short(all.into_iter().map(|i| i as u16).collect())
+        } else {
+            Indices::Long(all)
+        }
+    }
+
+    /// How many indices.
+    pub fn len(&self) -> usize {
+        match self {
+            Indices::Short(v) => v.len(),
+            Indices::Long(v) => v.len(),
+        }
+    }
+
+    /// Whether there are none.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// The indices as bytes, for an index buffer.
+    pub fn bytes(&self) -> &[u8] {
+        match self {
+            Indices::Short(v) => bytemuck::cast_slice(v),
+            Indices::Long(v) => bytemuck::cast_slice(v),
+        }
+    }
+}
+
+impl From<Vec<u16>> for Indices {
+    fn from(v: Vec<u16>) -> Indices {
+        Indices::Short(v)
+    }
+}
+
 /// How a face's texture coordinates are laid: 0..1 across the face, or
 /// in world space at this many texture repeats a meter.
 #[derive(Clone, Copy, Debug, PartialEq)]
