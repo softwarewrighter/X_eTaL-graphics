@@ -1,0 +1,12 @@
+[package]
+name = "graphics-camera"
+description = "Cameras: the cube's view, a first-person eye, the shaders' uniforms"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+glam.workspace = true
+bytemuck.workspace = true

@@ -1,5 +1,6 @@
-//! Platform-specific window and event-loop setup (plan P6). Everything
-//! outside this module is the same on every platform; what differs is
+//! Platform-specific window and event-loop setup (plan P6), for the
+//! demos (graphics-demo re-exports it as `platform`). Everything
+//! outside this crate is the same on every platform; what differs is
 //! here, behind cfg, and `scripts/check-targets.sh` compiles it all.
 
 use graphics_core::{Backend, Error, Platform};

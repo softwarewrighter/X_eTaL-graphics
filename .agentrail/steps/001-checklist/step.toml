@@ -1,6 +1,6 @@
 number = 1
 slug = "checklist"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. The gate green again (Saga 5 step 0, the user's rule: sw-c..."
 role = "production"
 context_files = []

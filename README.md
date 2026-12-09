@@ -359,20 +359,27 @@ verified on which machine.
 ```
 crates/graphics-arrays   X_eTaL's arrays checked: meshes, levels, instance rows (no GPU)
 crates/graphics-bench    the benchmark lab: cases, environment, offscreen and window runs
+crates/graphics-camera   the cube's view, the first-person eye, the shaders' uniforms (glam; no GPU)
+crates/graphics-controls a window's keys held and mouse dragged, as numbers (no GPU)
 crates/graphics-core     backends, platforms, profiles, errors (no GPU)
+crates/graphics-driver   which Vulkan driver an adapter runs on (no GPU)
 crates/graphics-ids      resource ids for X_eTaL: kind and generation in an Int (no GPU)
 crates/graphics-image    sizes, row padding, image comparison, PNG goldens (no GPU)
 crates/graphics-instanced instances of a lit mesh in one draw, rows changed in place
-crates/graphics-math     camera matrices and meshes (glam; no GPU)
+crates/graphics-math     meshes, grids and levels (glam; no GPU)
 crates/graphics-metrics  frame timing, counters, JSON reports (no GPU)
 crates/graphics-ops      the operations X_eTaL drives: arrays in, checked Int ids back
+crates/graphics-platform per-platform window, event loop and driver setup
+crates/graphics-probe    adapters, features and limits as wgpu reports them
+crates/graphics-scene    scene names, their per-frame parameters, texture filters
 crates/graphics-scenes   each scene's pipeline, buffers and shader
+crates/graphics-size     an image size in pixels (no GPU)
 crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
-crates/graphics-demo     the window demos and per-platform window and driver code
+crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
 crates/graphics-web      the live demo: the renderer in a browser canvas (WebGPU)
-extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library)
+extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library, rust/input/: its windows' input)
 host/                    xetal-xg: xetal-x with graphics linked in, serving its windows
 demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published

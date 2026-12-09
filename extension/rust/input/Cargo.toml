@@ -1,0 +1,14 @@
+[package]
+name = "xetal-ext-graphics-input"
+version = "0.1.0"
+description = "A graphics window's surface, and what it hears as the events and controls an X_eTaL program reads"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
+
+[dependencies]
+graphics-ops = { path = "../../../crates/graphics-ops" }
+xetal-ext-ui = { path = "../../../work/extensions/crates/xetal-ext-ui" }
+# the version the root workspace uses (Cargo.toml), for the window's surface
+wgpu = "30.0.2"

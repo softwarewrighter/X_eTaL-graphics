@@ -8,6 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+graphics-controls.workspace = true
 graphics-arrays.workspace = true
 graphics-core.workspace = true
 graphics-ids.workspace = true

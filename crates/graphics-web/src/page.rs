@@ -42,38 +42,5 @@ pub fn device_size(css: (f64, f64), ratio: f64) -> (u32, u32) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_hash_picks_the_scene() {
-        assert_eq!(scene_from_hash("#cube"), Scene::Cube);
-        assert_eq!(scene_from_hash("#triangle"), Scene::Triangle);
-        assert_eq!(scene_from_hash(""), Scene::Triangle);
-        assert_eq!(scene_from_hash("#teapot"), Scene::Triangle);
-    }
-
-    #[test]
-    fn the_banner_names_the_scene_and_the_gpu() {
-        let f = wgpu::TextureFormat::Bgra8UnormSrgb;
-        assert_eq!(
-            banner(Scene::Cube, "", f),
-            "cube on webgpu (the browser's GPU), Bgra8UnormSrgb"
-        );
-        assert_eq!(
-            banner(Scene::Triangle, "Apple M1", f),
-            "triangle on webgpu (Apple M1), Bgra8UnormSrgb"
-        );
-    }
-
-    #[test]
-    fn device_pixels_follow_the_ratio_and_are_never_zero() {
-        assert_eq!(device_size((480.0, 360.0), 2.0), (960, 720));
-        assert_eq!(device_size((100.4, 0.0), 1.0), (100, 1));
-    }
-
-    #[test]
-    fn the_build_is_named() {
-        assert!(build_text().starts_with("Build ("));
-    }
-}
+#[path = "page_tests.rs"]
+mod tests;

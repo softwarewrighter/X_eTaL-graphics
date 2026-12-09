@@ -3,7 +3,7 @@
 
 use graphics_core::{Backend, Error, Platform};
 
-use crate::wgpu_backends;
+use crate::gpu_open::{instance, open};
 
 /// A device on the selected backend.
 pub struct Gpu {
@@ -11,7 +11,7 @@ pub struct Gpu {
     pub adapter: wgpu::Adapter,
     pub device: wgpu::Device,
     pub queue: wgpu::Queue,
-    backend: Backend,
+    pub(crate) backend: Backend,
 }
 
 /// A display connection wgpu may keep (winit's OwnedDisplayHandle).
@@ -68,35 +68,4 @@ impl Gpu {
     pub fn driver(&self) -> String {
         self.adapter.get_info().driver
     }
-}
-
-fn instance(backend: Backend, display: Option<Display>) -> wgpu::Instance {
-    let mut desc = match display {
-        Some(d) => wgpu::InstanceDescriptor::new_with_display_handle(d),
-        None => wgpu::InstanceDescriptor::new_without_display_handle(),
-    };
-    desc.backends = wgpu_backends(backend);
-    wgpu::Instance::new(desc)
-}
-
-async fn open(
-    instance: wgpu::Instance,
-    backend: Backend,
-    options: &wgpu::RequestAdapterOptions<'_, '_>,
-) -> Result<Gpu, Error> {
-    let adapter = instance
-        .request_adapter(options)
-        .await
-        .map_err(|_| Error::NoAdapter(backend))?;
-    let (device, queue) = adapter
-        .request_device(&wgpu::DeviceDescriptor::default())
-        .await
-        .map_err(|e| Error::Gpu(format!("cannot open a {backend} device: {e}")))?;
-    Ok(Gpu {
-        instance,
-        adapter,
-        device,
-        queue,
-        backend,
-    })
 }

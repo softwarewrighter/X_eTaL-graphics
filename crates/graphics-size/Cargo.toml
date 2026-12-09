@@ -1,0 +1,10 @@
+[package]
+name = "graphics-size"
+description = "An image size in pixels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]

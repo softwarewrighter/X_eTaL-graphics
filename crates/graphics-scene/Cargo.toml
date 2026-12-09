@@ -1,0 +1,11 @@
+[package]
+name = "graphics-scene"
+description = "Scene names, their per-frame parameters, and texture filters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-math.workspace = true

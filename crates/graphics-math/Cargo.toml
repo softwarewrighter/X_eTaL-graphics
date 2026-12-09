@@ -8,5 +8,6 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+graphics-camera.workspace = true
 glam.workspace = true
 bytemuck.workspace = true

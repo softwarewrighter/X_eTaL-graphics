@@ -1,0 +1,17 @@
+[package]
+name = "graphics-platform"
+description = "What each platform needs for demo windows and GPU drivers: window attributes, the event loop, the Vulkan loader on macOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-core.workspace = true
+winit.workspace = true
+
+# winit on Android needs an activity glue; native-activity until the
+# Android app (the platforms saga) chooses.
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { workspace = true, features = ["android-native-activity"] }

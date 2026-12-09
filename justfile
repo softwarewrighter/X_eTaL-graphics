@@ -118,6 +118,10 @@ bench-xtl driver="auto":
 compare-macos seconds="10":
     scripts/compare-macos.sh {{seconds}}
 
+# sw-checklist over this repository's own crates (work/'s pinned clones left out; docs/toolchain.md)
+checklist:
+    scripts/checklist.sh
+
 # Start a saga kept under sagas/NAME/ as the active agentrail saga, e.g. just start-saga platforms
 start-saga name:
     scripts/start-saga.sh {{name}}

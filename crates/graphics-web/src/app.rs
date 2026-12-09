@@ -11,7 +11,7 @@ use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 use web_time::Instant;
 
-use crate::{dom, page};
+use crate::{clock, dom, page};
 
 /// How fast the cube turns, as in the native demo.
 const DEGREES_PER_SECOND: f32 = 45.0;
@@ -35,7 +35,7 @@ struct Live {
 #[wasm_bindgen(start)]
 pub fn start() {
     dom::set_text("build", &page::build_text());
-    SCENE.set(page::scene_from_hash(&dom::hash()));
+    SCENE.set(page::scene_from_hash(&clock::hash()));
     wasm_bindgen_futures::spawn_local(async {
         if let Err(e) = run().await {
             dom::set_text("err", &e);
@@ -83,13 +83,13 @@ fn animate(mut live: Live) {
     *slot.borrow_mut() = Some(Closure::new(move || match draw(&mut live) {
         Ok(()) => {
             if let Some(f) = again.borrow().as_ref() {
-                dom::next_frame(f);
+                clock::next_frame(f);
             }
         }
         Err(e) => dom::set_text("err", &e),
     }));
     if let Some(f) = slot.borrow().as_ref() {
-        dom::next_frame(f);
+        clock::next_frame(f);
     }
 }
 

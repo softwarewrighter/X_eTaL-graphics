@@ -1,0 +1,10 @@
+[package]
+name = "graphics-controls"
+description = "A window's keys held and mouse dragged, as numbers a program reads"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]

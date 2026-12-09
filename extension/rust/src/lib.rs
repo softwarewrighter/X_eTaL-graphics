@@ -6,7 +6,6 @@
 //! may be shown in a window, which needs a host that serves the main
 //! thread with this package linked in (xetal-xg, host/).
 
-mod input;
 mod instances;
 mod make;
 mod setup;
@@ -19,6 +18,7 @@ use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
 use window::{controls, next, window};
+use xetal_ext_graphics_input as input;
 
 xetal_ext_sdk::xetal_extension! {
     name: "graphics",

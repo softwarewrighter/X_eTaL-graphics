@@ -8,6 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+graphics-probe.workspace = true
 graphics-core.workspace = true
 wgpu.workspace = true
 pollster.workspace = true

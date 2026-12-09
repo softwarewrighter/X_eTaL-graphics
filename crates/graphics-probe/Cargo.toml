@@ -1,0 +1,18 @@
+[package]
+name = "graphics-probe"
+description = "Adapters, features and limits as wgpu reports them, in graphics-core's terms"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-core.workspace = true
+wgpu.workspace = true
+pollster.workspace = true
+
+# Vulkan on macOS runs through a portability driver (KosmicKrisp or
+# MoltenVK), which wgpu enumerates only with this feature.
+[target.'cfg(target_os = "macos")'.dependencies]
+wgpu = { workspace = true, features = ["vulkan-portability"] }

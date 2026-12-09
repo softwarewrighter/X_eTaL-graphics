@@ -6,7 +6,7 @@ mod app;
 mod field;
 mod frame;
 mod input;
-pub mod platform;
 mod window;
 
 pub use app::{DemoOptions, run};
+pub use graphics_platform as platform;

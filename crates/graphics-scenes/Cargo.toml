@@ -8,6 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+graphics-scene.workspace = true
 wgpu.workspace = true
 bytemuck.workspace = true
 graphics-image.workspace = true

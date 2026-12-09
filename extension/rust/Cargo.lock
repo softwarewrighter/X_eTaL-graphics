@@ -580,11 +580,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-camera"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+]
+
+[[package]]
+name = "graphics-controls"
+version = "0.1.0"
+
+[[package]]
 name = "graphics-core"
 version = "0.1.0"
 dependencies = [
+ "graphics-driver",
  "serde",
 ]
+
+[[package]]
+name = "graphics-driver"
+version = "0.1.0"
 
 [[package]]
 name = "graphics-ids"
@@ -594,6 +611,7 @@ version = "0.1.0"
 name = "graphics-image"
 version = "0.1.0"
 dependencies = [
+ "graphics-size",
  "image",
 ]
 
@@ -617,6 +635,7 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "glam",
+ "graphics-camera",
 ]
 
 [[package]]
@@ -633,6 +652,7 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "graphics-arrays",
+ "graphics-controls",
  "graphics-core",
  "graphics-ids",
  "graphics-image",
@@ -646,6 +666,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-probe"
+version = "0.1.0"
+dependencies = [
+ "graphics-core",
+ "pollster",
+ "wgpu",
+]
+
+[[package]]
+name = "graphics-scene"
+version = "0.1.0"
+dependencies = [
+ "graphics-math",
+]
+
+[[package]]
 name = "graphics-scenes"
 version = "0.1.0"
 dependencies = [
@@ -653,9 +689,14 @@ dependencies = [
  "graphics-image",
  "graphics-math",
  "graphics-metrics",
+ "graphics-scene",
  "graphics-targets",
  "wgpu",
 ]
+
+[[package]]
+name = "graphics-size"
+version = "0.1.0"
 
 [[package]]
 name = "graphics-targets"
@@ -675,6 +716,7 @@ dependencies = [
  "graphics-instanced",
  "graphics-math",
  "graphics-metrics",
+ "graphics-probe",
  "graphics-scenes",
  "graphics-targets",
  "pollster",
@@ -2760,8 +2802,18 @@ dependencies = [
  "graphics-image",
  "graphics-ops",
  "wgpu",
+ "xetal-ext-graphics-input",
  "xetal-ext-loader",
  "xetal-ext-sdk",
+ "xetal-ext-ui",
+]
+
+[[package]]
+name = "xetal-ext-graphics-input"
+version = "0.1.0"
+dependencies = [
+ "graphics-ops",
+ "wgpu",
  "xetal-ext-ui",
 ]
 

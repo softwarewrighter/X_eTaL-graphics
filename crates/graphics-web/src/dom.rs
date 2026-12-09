@@ -6,7 +6,7 @@ use web_sys::{Document, HtmlCanvasElement, Window};
 
 use crate::page::device_size;
 
-fn window() -> Result<Window, String> {
+pub(crate) fn window() -> Result<Window, String> {
     web_sys::window().ok_or_else(|| "no window".to_string())
 }
 
@@ -49,18 +49,4 @@ pub fn fit(canvas: &HtmlCanvasElement) -> (u32, u32) {
         canvas.set_height(h);
     }
     (w, h)
-}
-
-/// Run `f` before the next repaint.
-pub fn next_frame(f: &Closure<dyn FnMut()>) {
-    if let Ok(w) = window() {
-        let _ = w.request_animation_frame(f.as_ref().unchecked_ref());
-    }
-}
-
-/// The page address's fragment (`#cube`), or empty.
-pub fn hash() -> String {
-    window()
-        .and_then(|w| w.location().hash().map_err(|_| String::new()))
-        .unwrap_or_default()
 }

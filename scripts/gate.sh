@@ -28,7 +28,7 @@ step host scripts/host.sh
 optional sw-markdown-checker -f "docs/*.md"
 optional sw-markdown-checker -f README.md
 optional sw-markdown-checker -f CHANGES.md
-optional sw-checklist .
+if command -v sw-checklist >/dev/null; then step sw-checklist scripts/checklist.sh; else echo "== sw-checklist: SKIP (not installed)"; fi
 if [ ${#failed[@]} -gt 0 ]; then
     echo "gate: FAILED: ${failed[*]}"; exit 1
 fi

@@ -72,3 +72,20 @@ toolchain first and then each sibling keeps them on one version.
 rustup show active-toolchain   # the version this directory uses, and why
 rustc --version
 ```
+
+## sw-checklist
+
+The gate's code-shape check is sw-checklist (Software Wrighter's
+conformance tool; installed with cargo, not built here): at most 7
+functions a module, 7 modules a crate (lib.rs counted), 50 lines a
+function, no `#[allow(clippy::...)]`, and the CLI binaries built in
+release. `just checklist` (scripts/checklist.sh) runs it over this
+repository's own crates: from the root for crates/ (where it finds
+target/release), and from host/ and extension/rust/ for theirs, each a
+workspace with its own target/. From the root it also walks the pinned
+clones in work/ (X_eTaL's and X_eTaL-extensions' crates, never changed
+here); their results are left out.
+
+Checked with sw-checklist 0.1.0 (installed 2026-12-08), which began
+counting lib.rs as a module and walking work/; the crates that went
+over were split into new crates (Saga 5 step 0, 2026-12-09).

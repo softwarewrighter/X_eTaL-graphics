@@ -430,7 +430,7 @@ target add` for Rust targets. Note each install in
 3. No silent backend fallback (P5): an unavailable backend is an
    error listing what is available.
 4. Everything compiles for every target (P6): platform code is
-   `cfg`-gated under `crates/graphics-demo/src/platform/`; run
+   `cfg`-gated in `crates/graphics-platform/`; run
    `scripts/check-targets.sh` before a commit that touches it.
 5. Rendering tests are headless offscreen renders compared with
    committed PNG goldens in `tests/golden/` under a tolerance (P7).

@@ -52,7 +52,7 @@ where it disagrees.
 - **P6 Hosts and portability.** macOS work is done on super.local;
   Linux, Windows and Android work on the Arch machine. Every step
   prompt names its host. All code compiles for every target:
-  platform code is `cfg`-gated under `crates/graphics-demo/src/platform/`,
+  platform code is `cfg`-gated in `crates/graphics-platform/`,
   and `scripts/check-targets.sh` runs `cargo check` for the other
   targets (`aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`,
   `x86_64-pc-windows-gnu`, `aarch64-linux-android`) where the host
@@ -571,7 +571,7 @@ the Arch machine.
 
 | #  | Step slug   | Host        | Delivers |
 | -- | ----------- | ----------- | -------- |
-| c  | checklist   | super.local | first (the user, 2026-12-09: sw-checklist errors before features): the gate checks only this repository's workspaces, and every crate and module of ours is brought within sw-checklist's limits, behavior unchanged |
+| c  | checklist   | super.local | done 2026-12-09 (agentrail step 1): the gate's sw-checklist runs scripts/checklist.sh (`just checklist`): crates/ from the root, host/ and extension/rust/ from their own directories, work/'s pinned clones left out; eight modules moved into new crates re-exported where they were (graphics-driver, graphics-size, graphics-camera, graphics-scene, graphics-probe, graphics-controls, graphics-platform, xetal-ext-graphics-input) and five modules split (first-person sight, grid collision, gpu opening, the web page's clock and tests, macOS loader tests); every test, golden and baseline unchanged; just gate passes in full. Proposed: first (the user, 2026-12-09: sw-checklist errors before features): the gate checks only this repository's workspaces, and every crate and module of ours is brought within sw-checklist's limits, behavior unchanged |
 | 0  | node-trees  | super.local | ask T2: a node tree made once (meshes, each with a parent and a rest transform as a T1 row), a frame's local transforms in one call (a row a node), composed in the renderer; a joint-angle form (axis, pivot, angle a joint) so a track drives a rig with no math in the program; try-forma's robot arm as a golden, from Rust and X_eTaL |
 | 1  | gltf        | super.local | ask T3: `gx:g_ltf! path` loads a GLB keeping its nodes as a node tree, its meshes once, names to indices, base color and emissive (T8); 32-bit indices (T5) for large meshes; Forma's GLBs as the test set |
 | 2  | materials   | super.local | ask T6: metallic, roughness and alpha a mesh or set (glTF's metal-roughness), translucent meshes drawn after the opaque ones, sorted; normal maps |

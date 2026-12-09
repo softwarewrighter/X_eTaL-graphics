@@ -8,6 +8,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+graphics-platform.workspace = true
 graphics-core.workspace = true
 graphics-image.workspace = true
 graphics-math.workspace = true
@@ -18,7 +19,3 @@ serde_json.workspace = true
 web-time.workspace = true
 pollster.workspace = true
 
-# winit on Android needs an activity glue; native-activity until the
-# Android app (the platforms saga) chooses.
-[target.'cfg(target_os = "android")'.dependencies]
-winit = { workspace = true, features = ["android-native-activity"] }

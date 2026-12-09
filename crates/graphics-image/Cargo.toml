@@ -8,4 +8,5 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+graphics-size.workspace = true
 image.workspace = true

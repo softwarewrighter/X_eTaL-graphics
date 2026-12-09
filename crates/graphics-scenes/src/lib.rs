@@ -5,15 +5,14 @@
 mod blit;
 mod lit;
 mod materials;
-mod scene;
 mod sprite_art;
 mod sprites;
 mod triangle;
 
 pub use blit::Blit;
+pub use graphics_scene::{FieldParams, Filter, Scene, SceneParams};
 pub use lit::LitMesh;
 pub use materials::{Materials, TEXTURE_SIDE};
-pub use scene::{FieldParams, Filter, Scene, SceneParams};
 pub use sprite_art::{SPRITE_KINDS, sprite_image, sprite_size};
 pub use sprites::Sprites;
 pub use triangle::Triangle;

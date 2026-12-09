@@ -7,13 +7,12 @@
 //! a window whose surface the host makes (docs/plan.md P12).
 
 mod camera;
-mod controls;
 mod create;
 mod graphics;
 mod instances;
 mod present;
 mod render;
 
-pub use controls::{CONTROL_KEYS, Controls};
 pub use graphics::{Graphics, Metrics};
 pub use graphics_arrays as arrays;
+pub use graphics_controls::{CONTROL_KEYS, Controls};

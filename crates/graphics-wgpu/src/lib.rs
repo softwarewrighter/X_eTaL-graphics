@@ -3,18 +3,18 @@
 //! device headless or for a window, one Renderer shared by offscreen
 //! targets (read back to RGBA8) and window surfaces.
 
-mod convert;
 mod gpu;
-mod probe;
+mod gpu_open;
 mod readback;
 mod render;
 mod surface;
 mod surface_config;
 
-pub use convert::{capabilities_of, features_of, key_limits_of};
 pub use gpu::{Display, Gpu};
+pub use graphics_probe::{
+    capabilities_of, features_of, key_limits_of, probe, probe_backends, wgpu_backends,
+};
 pub use graphics_scenes::{Blit, FieldParams, Filter, Scene, SceneParams};
-pub use probe::{probe, probe_backends, wgpu_backends};
 pub use readback::{Readback, extent, wait};
 pub use render::{CLEAR, DEPTH_FORMAT, FORMAT, Renderer, depth_view, render};
 pub use surface::{Frame, WindowSurface};
