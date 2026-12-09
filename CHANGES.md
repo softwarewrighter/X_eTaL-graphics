@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 11:24 `plan` try-forma's asks: steps 6a (32-bit indices, emissive color) and 6b (13-Float instance rows) added to Saga 3 (planned on super.local while step 6 ran on Arch); T2, T3, T4 and T6 to Saga 5's scope.
 - 11:21 `chore` record completion of the Arch benchmark step.
 - 08:55 `docs` record Arch instancing benchmarks and pinned X_eTaL demo verification on NVIDIA Vulkan.
 
