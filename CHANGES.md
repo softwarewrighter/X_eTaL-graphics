@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 11:38 `chore` agentrail: Saga 3 step 6a (forma-small-asks) complete.
 - 11:36 `feat` try-forma's asks T5 and T8 (Saga 3 step 6a): meshes over 65,536 vertices take 32-bit indices (16-bit kept while they fit); light given off, `gx:g_low! r g b` on a lit mesh, grid or set of instances (glTF's emissive), added after the lighting and before the fog, a set starting with its mesh's and multiplying it by each row's color; camera uniforms 192 to 208 bytes. Goldens mesh-69696 and glow-fog on Metal, KosmicKrisp and MoltenVK, drawn alike from Rust and from X_eTaL (host/tests/forma-asks.xtl); reg-rs graphics-types, host-ext-list and demo-02-transformations rebased; README.
 - 11:24 `plan` try-forma's asks: steps 6a (32-bit indices, emissive color) and 6b (13-Float instance rows) added to Saga 3 (planned on super.local while step 6 ran on Arch); T2, T3, T4 and T6 to Saga 5's scope.
 - 11:21 `chore` record completion of the Arch benchmark step.
