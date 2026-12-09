@@ -59,9 +59,18 @@
 ## (0 hides it), red green blue (0 to 1, multiplying the mesh's
 ## colors); their id.
 "i_nstances! : int float -> int"        ffi:b_ind< "graphics/instances"
+## mesh gx:t_ransforms! rows: the lit mesh drawn at many places in one
+## draw, each turned every way, an n by 13 matrix, a row each -- x y z
+## (meters), a rotation as a quaternion qx qy qz qw (made unit length
+## when drawn; 0 0 0 0 hides it), scales along the mesh's x y z (so a
+## unit box becomes any box), red green blue (0 to 1, multiplying the
+## mesh's colors); scaled, then turned, then moved, as glTF's nodes
+## are; their id.
+"t_ransforms! : int float -> int"       ffi:b_ind< "graphics/transforms"
 ## (set c_at first) gx:r_ows! rows: rows first onward (counted from 0,
 ## as mesh indices are) rewritten in place, an m by 8 matrix as for
-## gx:i_nstances!, so a frame sends only what moved; the set's id.
+## gx:i_nstances! (by 13 for gx:t_ransforms!), so a frame sends only
+## what moved; the set's id.
 "r_ows! : int float -> int"             ffi:b_ind< "graphics/instances_set"
 ## thing gx:g_low! red green blue: light a lit mesh, a grid or a set of
 ## instances gives off (glTF's emissive color), added after the lighting

@@ -10,7 +10,8 @@ graphics 0.1.0
   graphics/sprites : Num a => a -> Int    # sprites places (n by 3: x z kind; 0 lamp, 1 barrel, 2 plant): sprites standing on the floor; their id.
   graphics/sprites_set : (Num a, Num b) => a -> b -> Int    # id sprites_set places (n by 3): replace the sprites, keeping the id.
   graphics/instances : (Num a, Num b) => a -> b -> Int    # mesh instances rows (n by 8: x y z, yaw, scale, red green blue): the lit mesh drawn at each row's place in one draw; their id.
-  graphics/instances_set : (Num a, Num b) => a -> b -> Int    # (set first) instances_set rows (m by 8): rows first to first+m-1 (from 0) rewritten in place; the set's id.
+  graphics/transforms : (Num a, Num b) => a -> b -> Int    # mesh transforms rows (n by 13: x y z, a quaternion qx qy qz qw, scales sx sy sz, red green blue): the lit mesh drawn at each row's place, scaled, turned and moved, in one draw; their id.
+  graphics/instances_set : (Num a, Num b) => a -> b -> Int    # (set first) instances_set rows (m by 8, or by 13 for a set of transforms): rows first to first+m-1 (from 0) rewritten in place; the set's id.
   graphics/glow : (Num a, Num b) => a -> b -> Int    # id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.
   graphics/camera : Unit -> Int    # A camera (the cube's view, no fog); its id.
   graphics/orbit : (Num a, Num b) => a -> b -> Int    # camera orbit degrees: the cube's view, turned about the vertical.

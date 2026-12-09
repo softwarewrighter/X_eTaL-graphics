@@ -8,5 +8,6 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+bytemuck.workspace = true
 glam.workspace = true
 graphics-math.workspace = true

@@ -14,7 +14,7 @@ mod state;
 mod view;
 mod window;
 
-use instances::{glow, instances, instances_set};
+use instances::{glow, instances, instances_set, transforms};
 use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
@@ -35,7 +35,8 @@ xetal_ext_sdk::xetal_extension! {
         sprites: 1, "Num a => a -> Int", "sprites places (n by 3: x z kind; 0 lamp, 1 barrel, 2 plant): sprites standing on the floor; their id.";
         sprites_set: 2, "(Num a, Num b) => a -> b -> Int", "id sprites_set places (n by 3): replace the sprites, keeping the id.";
         instances: 2, "(Num a, Num b) => a -> b -> Int", "mesh instances rows (n by 8: x y z, yaw, scale, red green blue): the lit mesh drawn at each row's place in one draw; their id.";
-        instances_set: 2, "(Num a, Num b) => a -> b -> Int", "(set first) instances_set rows (m by 8): rows first to first+m-1 (from 0) rewritten in place; the set's id.";
+        transforms: 2, "(Num a, Num b) => a -> b -> Int", "mesh transforms rows (n by 13: x y z, a quaternion qx qy qz qw, scales sx sy sz, red green blue): the lit mesh drawn at each row's place, scaled, turned and moved, in one draw; their id.";
+        instances_set: 2, "(Num a, Num b) => a -> b -> Int", "(set first) instances_set rows (m by 8, or by 13 for a set of transforms): rows first to first+m-1 (from 0) rewritten in place; the set's id.";
         glow: 2, "(Num a, Num b) => a -> b -> Int", "id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";

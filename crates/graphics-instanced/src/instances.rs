@@ -1,13 +1,13 @@
 //! Instances: a lit mesh's buffers (shared), an instance buffer of
 //! rows, the camera uniforms and the materials' bind groups.
 
-use graphics_arrays::{InstanceRow, rows_at};
+use graphics_arrays::{Rows, row_bytes, rows_at};
 use graphics_math::CameraUniforms;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{Filter, LitMesh, Materials};
 use wgpu::util::DeviceExt;
 
-use crate::pipeline::pipeline;
+use crate::pipeline::{pipeline, row_buffer};
 
 pub struct Instances {
     pipeline: wgpu::RenderPipeline,
@@ -15,6 +15,8 @@ pub struct Instances {
     indices: (wgpu::Buffer, wgpu::IndexFormat),
     index_count: u32,
     rows: wgpu::Buffer,
+    /// Whether rows are full transforms (graphics-arrays' Rows::Full).
+    full: bool,
     /// Rows the buffer holds (at least 1).
     capacity: usize,
     count: usize,
@@ -28,24 +30,25 @@ pub struct Instances {
 
 impl Instances {
     /// `rows` instances of `mesh` for `format` targets, textured from
-    /// `materials`.
+    /// `materials`; the set keeps the rows' layout.
     pub fn new(
         (device, queue, format): (&wgpu::Device, &wgpu::Queue, wgpu::TextureFormat),
         mesh: &LitMesh,
         materials: &Materials,
-        rows: &[InstanceRow],
+        rows: &Rows,
     ) -> Self {
         let (vertices, indices, index_count) = mesh.geometry();
+        let full = matches!(rows, Rows::Full(_));
         // a buffer may not be empty: room for one unused row when none
         let capacity = rows.len().max(1);
-        let buffer = row_buffer(device, capacity);
-        queue.write_buffer(&buffer, 0, bytemuck::cast_slice(rows));
+        let buffer = row_buffer(device, capacity, full);
+        queue.write_buffer(&buffer, 0, rows.bytes());
         let uniforms = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("instances camera"),
             contents: bytemuck::bytes_of(&CameraUniforms::cube(0.0, 1.0)),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
-        let pipeline = pipeline(device, format);
+        let pipeline = pipeline(device, format, full);
         let layout = pipeline.get_bind_group_layout(0);
         let bind_groups = [Filter::Nearest, Filter::Linear]
             .map(|f| materials.bind(device, &layout, &uniforms, f));
@@ -55,6 +58,7 @@ impl Instances {
             indices,
             index_count,
             rows: buffer,
+            full,
             capacity,
             count: rows.len(),
             uniforms,
@@ -63,9 +67,10 @@ impl Instances {
         }
     }
 
-    /// How many instances there are.
-    pub fn count(&self) -> usize {
-        self.count
+    /// How many instances there are, and whether their rows are full
+    /// transforms.
+    pub fn count(&self) -> (usize, bool) {
+        (self.count, self.full)
     }
 
     /// Make the set `count` rows long. Rows kept are as they were; new
@@ -75,7 +80,7 @@ impl Instances {
         let grow = count > self.capacity;
         if grow {
             self.capacity = count.max(2 * self.capacity);
-            self.rows = row_buffer(device, self.capacity);
+            self.rows = row_buffer(device, self.capacity, self.full);
         }
         self.count = count;
         grow
@@ -83,15 +88,16 @@ impl Instances {
 
     /// Rewrite `rows` from row `first` (from 0) in place; the bytes
     /// written, or why the rows do not fit.
-    pub fn set(
-        &self,
-        queue: &wgpu::Queue,
-        first: i64,
-        rows: &[InstanceRow],
-    ) -> Result<u64, String> {
+    pub fn set(&self, queue: &wgpu::Queue, first: i64, rows: &Rows) -> Result<u64, String> {
+        if matches!(rows, Rows::Full(_)) != self.full {
+            return Err(format!(
+                "instance rows: this set's rows are {} Floats",
+                row_bytes(self.full) / 4
+            ));
+        }
         let at = rows_at(first, rows.len(), self.count)?;
-        let bytes: &[u8] = bytemuck::cast_slice(rows);
-        let offset = (at * size_of::<InstanceRow>()) as wgpu::BufferAddress;
+        let bytes = rows.bytes();
+        let offset = (at * row_bytes(self.full)) as wgpu::BufferAddress;
         queue.write_buffer(&self.rows, offset, bytes);
         Ok(bytes.len() as u64)
     }
@@ -126,14 +132,4 @@ impl Instances {
             bytes_uploaded: 0,
         }
     }
-}
-
-/// An instance buffer for `capacity` rows, written later.
-fn row_buffer(device: &wgpu::Device, capacity: usize) -> wgpu::Buffer {
-    device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("instances"),
-        size: (capacity * size_of::<InstanceRow>()) as wgpu::BufferAddress,
-        usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    })
 }

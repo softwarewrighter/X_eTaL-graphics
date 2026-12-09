@@ -1,5 +1,7 @@
 //! Sets of instances: a lit mesh drawn at many places in one draw, a
-//! row each (n by 8: x y z, yaw, scale, red green blue), rewritten in
+//! row each (n by 8: x y z, yaw, scale, red green blue; or n by 13
+//! with a full transform: x y z, a quaternion, three scales, red green
+//! blue), rewritten in
 //! place and in part; the light a lit mesh, a grid or a set gives off.
 
 use xetal_ext_sdk::{OwnedError, Value};
@@ -10,6 +12,12 @@ pub(crate) fn instances(args: &[Value]) -> Result<Value, OwnedError> {
     let mesh = id(&args[0])?;
     let rows = floats(&args[1])?;
     with(|g| g.instances_create(mesh, &rows)).map(Value::Int)
+}
+
+pub(crate) fn transforms(args: &[Value]) -> Result<Value, OwnedError> {
+    let mesh = id(&args[0])?;
+    let rows = floats(&args[1])?;
+    with(|g| g.transforms_create(mesh, &rows)).map(Value::Int)
 }
 
 pub(crate) fn instances_set(args: &[Value]) -> Result<Value, OwnedError> {

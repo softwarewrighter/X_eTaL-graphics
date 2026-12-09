@@ -369,7 +369,7 @@ docs/                    platforms, design notes
 `extension/` is the `graphics` package for X_eTaL programs: an
 `extension.toml` and an ABI V1 library built with X_eTaL-extensions'
 SDK. Its functions (`open`, `target`, `flat`, `mesh`, `grid`,
-`sprites`, `instances`, `glow`, `camera`, `eye`, `fog`, `render`, `save`, `metrics`,
+`sprites`, `instances`, `transforms`, `glow`, `camera`, `eye`, `fog`, `render`, `save`, `metrics`,
 `release`, ...) take numbers and numeric arrays and return Int ids;
 every mistake is an error with a message. Programs use them through
 the facade `extension/lib/Graphics.xtl` (`"gx:" u_se< "Graphics"`,
@@ -392,6 +392,16 @@ rows that moved:
 ```
 field := cube gx:i_nstances! rows      ## rows: an n by 8 matrix
 _ := (field c_at 40) gx:r_ows! part    ## rows 40 onward (from 0) rewritten
+```
+
+A set may instead give each copy a full transform, 13 Floats a row:
+x y z, a rotation as a quaternion (qx qy qz qw; 0 0 0 0 hides it),
+scales along the mesh's x y z, red green blue. Each copy is scaled,
+then turned, then moved, as glTF's nodes are, so one unit box makes
+boxes of every size and tilt in one draw:
+
+```
+city := box gx:t_ransforms! rows       ## rows: an n by 13 matrix
 ```
 
 A lit mesh, grid or set of instances may give off light of its own (as

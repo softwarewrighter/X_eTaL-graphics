@@ -62,6 +62,27 @@ whatever the count. Over the text bridge every row of 10,000 costs
 about 11.6 ms of a 16.7 ms frame, a tenth about 1.1 ms: an X_eTaL
 program moving many instances sends the rows that moved.
 
+### Full transforms
+
+Sets whose rows carry a full transform (`gx:t_ransforms!`, graphics-ops
+`transforms_create`: 13 Floats a row, x y z, a quaternion, three
+scales, r g b), on Metal, 2026-12-09, beside 8-Float rows measured in
+the same run:
+
+| 10,000 rows | 8 Floats, from X_eTaL | 13 Floats, from X_eTaL | 13 Floats, from Rust |
+| ----------- | --------------------- | ---------------------- | -------------------- |
+| make the set | 13.8 ms | 22.3 ms | 0.78 ms |
+| set every row | 12.6 ms | 21.0 ms | 0.18 ms |
+| set a tenth (1,000 rows) | 1.21 ms | 1.87 ms | 0.04 ms |
+| draw (the CPU's part) | 0.14 ms | 0.13 ms | 0.09 ms |
+
+A full row costs what its Floats cost: about 2.1 microseconds a row
+from X_eTaL, against 1.26 for 8 Floats (about 6.2 million Floats a
+second either way); the draw is the same one call. From Rust, 100,000
+full rows set every row in 2.3 ms (1.1 ms at 8 Floats). A city of about
+1,000 boxes made once from one unit-box mesh crosses in about 2 ms; a
+moving one of that size, every box every frame, in about 2 ms a frame.
+
 ### A moving field, frame by frame
 
 demos/03-instancing.xtl computes a field of cubes in X_eTaL each frame

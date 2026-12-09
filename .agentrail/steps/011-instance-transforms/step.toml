@@ -1,6 +1,6 @@
 number = 11
 slug = "instance-transforms"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Instances that turn every way (Saga 3 step 6b, the user's ..."
 role = "production"
 context_files = []

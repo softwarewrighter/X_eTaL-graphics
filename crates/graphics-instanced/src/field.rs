@@ -5,7 +5,7 @@
 use std::ops::Range;
 
 use glam::Vec3;
-use graphics_arrays::{field, field_eye, field_fog};
+use graphics_arrays::{Rows, field, field_eye, field_fog};
 use graphics_math::FirstPerson;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{FieldParams, Filter, LitMesh, Materials};
@@ -27,7 +27,7 @@ impl Field {
         fog: [f32; 3],
     ) -> Self {
         Field {
-            instances: Instances::new(gpu, cube, materials, &[]),
+            instances: Instances::new(gpu, cube, materials, &Rows::Yaw(Vec::new())),
             fog,
         }
     }
@@ -41,7 +41,7 @@ impl Field {
         aspect: f32,
     ) -> FrameCounters {
         let n = f.count;
-        let changed = self.instances.count() != n;
+        let changed = self.instances.count().0 != n;
         if changed {
             self.instances.resize(device, n);
         }
@@ -49,7 +49,7 @@ impl Field {
             (false, Some(k)) => tenth(n, k),
             _ => 0..n,
         };
-        let rows = field(n, f.time, which.clone());
+        let rows = Rows::Yaw(field(n, f.time, which.clone()));
         // the rows are within the field by construction
         let written = self.instances.set(queue, which.start as i64, &rows);
         let [x, y, z, yaw, pitch] = field_eye(n);

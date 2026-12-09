@@ -5,7 +5,10 @@
 // the mesh's), then seen through the camera and faded into fog. The set
 // may give off light (glow, linear r g b) times each instance's color,
 // added after the lighting and before the fog: neon of many colors from
-// one set.
+// one set. A set may instead give each instance a full transform
+// (vs_full): scaled along the mesh's axes, turned by a quaternion
+// (normalized here; 0 0 0 0 hides the instance), then moved, as glTF's
+// nodes are.
 
 struct Camera {
     mvp: mat4x4<f32>,
@@ -36,6 +39,13 @@ struct InstanceIn {
     @location(8) tint: vec3<f32>,
 };
 
+struct FullIn {
+    @location(5) place: vec3<f32>,
+    @location(6) turn: vec4<f32>,
+    @location(7) scale: vec3<f32>,
+    @location(8) tint: vec3<f32>,
+};
+
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) normal: vec3<f32>,
@@ -59,6 +69,32 @@ fn vs_main(v: VertexIn, i: InstanceIn) -> VertexOut {
     var out: VertexOut;
     out.clip = camera.mvp * vec4<f32>(placed, 1.0);
     out.normal = (camera.model * vec4<f32>(turned(v.normal, i.yaw), 0.0)).xyz;
+    out.color = v.color * i.tint;
+    out.uv = v.uv;
+    out.layer = v.layer;
+    out.world = (camera.model * vec4<f32>(placed, 1.0)).xyz;
+    out.glow = camera.glow.rgb * i.tint;
+    return out;
+}
+
+// v turned by the unit quaternion q.
+fn rotated(v: vec3<f32>, q: vec4<f32>) -> vec3<f32> {
+    let t = 2.0 * cross(q.xyz, v);
+    return v + q.w * t + cross(q.xyz, t);
+}
+
+@vertex
+fn vs_full(v: VertexIn, i: FullIn) -> VertexOut {
+    let size = length(i.turn);
+    let shown = size > 0.0;
+    let q = select(vec4<f32>(0.0, 0.0, 0.0, 1.0), i.turn / size, shown);
+    let scale = select(vec3<f32>(0.0), i.scale, shown);
+    let placed = i.place + rotated(scale * v.position, q);
+    // normals take the inverse scale, so stretched faces stay lit right
+    let normal = rotated(v.normal / max(scale, vec3<f32>(1e-6)), q);
+    var out: VertexOut;
+    out.clip = camera.mvp * vec4<f32>(placed, 1.0);
+    out.normal = (camera.model * vec4<f32>(normal, 0.0)).xyz;
     out.color = v.color * i.tint;
     out.uv = v.uv;
     out.layer = v.layer;

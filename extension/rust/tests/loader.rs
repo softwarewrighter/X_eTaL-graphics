@@ -100,6 +100,7 @@ fn the_package_declares_every_function_with_its_signature() {
                 "sprites",
                 "sprites_set",
                 "instances",
+                "transforms",
                 "instances_set",
                 "glow",
                 "camera",

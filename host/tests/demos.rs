@@ -222,3 +222,21 @@ fn a_large_mesh_and_glowing_ones_built_in_xetal_draw_their_goldens() {
     check("mesh-69696", backend, &at("wall"));
     check("glow-fog", backend, &at("glow"));
 }
+
+#[test]
+fn boxes_with_full_transforms_built_in_xetal_draw_the_city_golden() {
+    let dir = scratch("transforms");
+    let Some(out) = run_demo("../host/tests/transforms.xtl", &dir, "") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        ["draw calls 1", "draw calls 1", "done"],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/transforms/{name}.png"));
+    check("transforms-city", backend, &at("city"));
+    check("transforms-city", backend, &at("again"));
+}

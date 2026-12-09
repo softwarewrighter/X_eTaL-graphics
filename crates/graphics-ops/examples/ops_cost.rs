@@ -59,22 +59,46 @@ fn rows(n: usize) -> Vec<f64> {
 }
 
 /// Sets of 1, 10,000 and 100,000 cubes: made, every row set, a tenth
-/// of the rows set, and drawn.
-fn instances(g: &mut Graphics, camera: i64, target: i64) -> Result<(), String> {
+/// of the rows set, and drawn; rows of 8 Floats, or with `full` of 13
+/// (a quaternion and three scales in place of yaw and scale).
+fn instances(g: &mut Graphics, (camera, target): (i64, i64), full: bool) -> Result<(), String> {
     let mesh = cube(g)?;
+    let (width, kind) = if full {
+        (13, "transforms")
+    } else {
+        (8, "instances")
+    };
+    let make = |g: &mut Graphics, rows: &[f64]| {
+        if full {
+            g.transforms_create(mesh, rows)
+        } else {
+            g.instances_create(mesh, rows)
+        }
+    };
     for n in [1, 10_000, 100_000] {
-        let all = rows(n);
+        let all: Vec<f64> = if full {
+            rows(n)
+                .chunks(8)
+                .flat_map(|r| {
+                    [
+                        r[0], r[1], r[2], 0.0, 0.0, 0.0, 1.0, r[4], r[4], r[4], r[5], r[6], r[7],
+                    ]
+                })
+                .collect()
+        } else {
+            rows(n)
+        };
         let calls = if n == 1 { 500 } else { 20 };
         let made = per(calls, |_| {
-            if let Ok(id) = g.instances_create(mesh, &all) {
+            if let Ok(id) = make(g, &all) {
                 let _ = g.release(id);
             }
         });
-        let set = g.instances_create(mesh, &all)?;
+        let set = make(g, &all)?;
         let every = per(calls, |_| {
             let _ = g.instances_set(set, 0, &all);
         });
-        let tenth = &all[..all.len().div_ceil(10).next_multiple_of(8)];
+        let tenth = &all[..all.len().div_ceil(10).next_multiple_of(width)];
         let part = per(calls, |_| {
             let _ = g.instances_set(set, 0, tenth);
         });
@@ -82,8 +106,8 @@ fn instances(g: &mut Graphics, camera: i64, target: i64) -> Result<(), String> {
             let _ = g.scene_render(target, camera, &[set]);
         });
         println!(
-            "ms with {n} instances ({} Floats): make {made:.3}, set all {every:.3}, set a tenth {part:.3}, draw {draw:.3}",
-            8 * n
+            "ms with {n} {kind} ({} Floats): make {made:.3}, set all {every:.3}, set a tenth {part:.3}, draw {draw:.3}",
+            width * n
         );
         g.release(set)?;
     }
@@ -117,5 +141,6 @@ fn main() -> Result<(), String> {
         });
         println!("ms to place {n} sprites ({} Floats): {ms:.3}", 3 * n);
     }
-    instances(&mut g, camera, target)
+    instances(&mut g, (camera, target), false)?;
+    instances(&mut g, (camera, target), true)
 }

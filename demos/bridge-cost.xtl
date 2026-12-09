@@ -79,4 +79,24 @@ partMs := '{ k -> '{ i -> (set c_at 0) gx:r_ows! tenth } e_ach r_ange k } u:p_er
 _ := "ms to set a tenth (1,000 rows, 8,000 Floats): " u:s_how partMs
 drawMs := '{ k -> '{ i -> (picture c_at camera) gx:r_ender! set } e_ach r_ange k } u:p_er frames
 _ := "ms to draw 10,000 instances: " u:s_how drawMs
+
+### Full transforms (gx:t_ransforms!, 13 Floats a row: x y z, a
+## quaternion, three scales, r g b) at 10,000: made, every row and a
+## tenth rewritten, and drawn.
+
+u:f_ull := { n ->
+  x := f_loat (r_ange n) m_od 100
+  2 1 t_ranspose (13 c_at n) r_eshape x c_at ((5 * n) r_eshape 0.0) c_at (n r_eshape 1.0) c_at ((3 * n) r_eshape 1.0) c_at (3 * n) r_eshape 0.5
+}
+full := u:f_ull 10000
+fullTenth := u:f_ull 1000
+fullMakeMs := '{ k -> '{ i -> gx:r_elease! mesh gx:t_ransforms! full } e_ach r_ange k } u:p_er 20
+_ := "ms to make 10,000 transforms (130,000 Floats): " u:s_how fullMakeMs
+boxes := mesh gx:t_ransforms! full
+fullAllMs := '{ k -> '{ i -> (boxes c_at 0) gx:r_ows! full } e_ach r_ange k } u:p_er 20
+_ := "ms to set every transform of 10,000 (130,000 Floats): " u:s_how fullAllMs
+fullPartMs := '{ k -> '{ i -> (boxes c_at 0) gx:r_ows! fullTenth } e_ach r_ange k } u:p_er 50
+_ := "ms to set a tenth of the transforms (13,000 Floats): " u:s_how fullPartMs
+fullDrawMs := '{ k -> '{ i -> (picture c_at camera) gx:r_ender! boxes } e_ach r_ange k } u:p_er frames
+_ := "ms to draw 10,000 transforms: " u:s_how fullDrawMs
 "done"
