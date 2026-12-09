@@ -1,6 +1,6 @@
 number = 9
 slug = "bench-arch"
-status = "pending"
+status = "in-progress"
 description = "Host: Arch. The benchmark on Linux (Saga 3 step 6): `xetal-gfx bench` on Vulk..."
 role = "production"
 context_files = []

@@ -290,3 +290,26 @@ system libraries and did not import a MinGW runtime DLL.
 The Windows DX12 and Vulkan rows above remain unverified pending
 access to a Windows GPU desktop. The [Windows checklist](windows.md)
 covers adapter probes, offscreen goldens, and windowed frame timing.
+
+## Arch instancing and X_eTaL demos
+
+On 2026-12-09, large12 (Arch Linux, kernel 7.3.4-arch1-2, GeForce
+RTX 5060 Ti, NVIDIA 620.70.06) ran the pinned `xetal-xg` host on
+Vulkan. The five headless host tests passed, including triangle,
+transformations, instancing, maze, and in-place instance updates.
+The rendered images matched the existing goldens within the suite's
+tolerance. The tests exercised synthetic input and checked captured
+frames where the demo exposes them.
+
+The four demos also rendered in the Chrome Remote Desktop X11 session
+on NVIDIA Vulkan. The triangle and cube drew frames, the instancing
+demo accepted the 100,000-cube and partial-update controls, and the
+maze accepted movement and the drag-mode toggle. All four exited on
+`q`. A physical display was outside this run.
+
+The offscreen benchmark ran on NVIDIA Vulkan, Mesa GL (llvmpipe), and
+Mesa Vulkan (Lavapipe). At the same resolution, the GL adapter probe
+listed NVIDIA, but benchmark device creation failed with
+`Parent device is lost`. The direct GL triangle window selected
+llvmpipe in this X11 session. See [the benchmark report](bench.md#arch-linux)
+for the measured adapters, commands, and timings.

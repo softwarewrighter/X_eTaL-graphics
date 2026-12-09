@@ -161,3 +161,68 @@ second whatever the count, with frame times alternating between about
 compositor, not by the drawing. Window runs need the screen unshared
 (and preferably a display's refresh above what is being measured)
 before they say anything about the backends.
+
+## Arch Linux
+
+On 2026-12-09, large12 (Arch Linux, kernel 7.3.4-arch1-2) ran the
+offscreen suite at 960x720 with 4x MSAA, 10 warmup frames and 30
+measured frames per case. The executable was built from `6611d8d`.
+The Rust backends were measured in sequence.
+
+- NVIDIA Vulkan used the GeForce RTX 5060 Ti and driver 620.70.06.
+- GL used Mesa 26.2.7 llvmpipe with LLVM 23.1.4 and a surfaceless EGL
+  display. The default GL adapter probe in the X11 session listed
+  NVIDIA. Device creation for the benchmark failed with
+  `Parent device is lost`, so the table contains Mesa GL results.
+- Lavapipe used Mesa 26.3.1 with LLVM 23.1.5. Both Mesa runs
+  rendered on the CPU.
+
+```sh
+VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json just bench vulkan offscreen --frames 30
+env -u DISPLAY EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 \
+    __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
+    just bench gl offscreen --frames 30
+just bench lavapipe offscreen --frames 30
+VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json just bench-xtl vulkan
+```
+
+The X_eTaL host passed all five NVIDIA Vulkan headless golden tests.
+The four demos also rendered in the Chrome Remote Desktop X11
+session. Window verification and controls are recorded in
+[Platforms](platforms.md#arch-instancing-and-x_etal-demos).
+
+To reproduce the NVIDIA headless demo checks from the repository root:
+
+```sh
+just host build
+VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json \
+    cargo test --manifest-path host/Cargo.toml --test demos -- --nocapture
+```
+
+### Arch results
+
+Median milliseconds per frame for selected Rust cases. With 30
+samples the p99 in the JSON is sensitive to individual frames.
+
+| Case | NVIDIA Vulkan | Mesa GL | Lavapipe |
+| ---- | ------------- | ------- | -------- |
+| triangle | 0.084 | 2.898 | 3.212 |
+| cube | 0.096 | 3.310 | 3.737 |
+| maze | 0.120 | 7.425 | 8.521 |
+| instancing-10000-every | 0.847 | 37.838 | 50.864 |
+| instancing-100000-every | 4.917 | 211.502 | 214.659 |
+| instancing-100000-tenth | 2.492 | 204.789 | 214.786 |
+
+At 100,000 cubes, updating a tenth of the rows reduced the NVIDIA
+Rust median from 4.92 to 2.49 ms, while its p99 rose from
+5.60 to 38.89 ms in this sample. The X_eTaL run averaged
+715.9 ms with every row and 63.8 ms with a tenth. That run
+includes transform generation and the bridge, and waits for the
+GPU once per case. The two runners measure different work.
+
+Raw results for this host:
+
+- [NVIDIA Vulkan](../bench/results/20261209T170116Z-large12-vulkan-offscreen.json)
+- [Mesa GL](../bench/results/20261209T170119Z-large12-gl-offscreen.json)
+- [Lavapipe](../bench/results/20261209T170143Z-large12-lavapipe-offscreen.json)
+- [X_eTaL over NVIDIA Vulkan](../bench/results/20261209T165436Z-large12-vulkan-xtl.json)

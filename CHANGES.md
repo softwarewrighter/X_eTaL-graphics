@@ -21,6 +21,10 @@ TAG` gives its notes).
 | ------- | ------ | ---- | -------------------- | ---- |
 | (untagged) | main | since 2026-11-28 | -- (no X_eTaL yet) | everything below |
 
+## 2026-12-09
+
+- 08:55 `docs` record Arch instancing benchmarks and pinned X_eTaL demo verification on NVIDIA Vulkan.
+
 ## 2026-12-05
 
 - 08:07 `chore` agentrail: Saga 3 step 5 (bench-lab) complete.
