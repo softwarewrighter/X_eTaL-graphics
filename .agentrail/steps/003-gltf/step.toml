@@ -1,0 +1,8 @@
+number = 3
+slug = "gltf"
+status = "pending"
+description = "Host: super.local. glTF with its nodes (Saga 5 step 2, try-forma's ask T3). `..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T12:09:31"
+commits = []

@@ -1,0 +1,8 @@
+number = 5
+slug = "rooms"
+status = "pending"
+description = "Host: super.local. The Quake tier (Saga 5 step 4, `05-rooms`): rooms from glT..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T12:09:31"
+commits = []

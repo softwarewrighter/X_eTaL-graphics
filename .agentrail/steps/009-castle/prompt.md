@@ -1,0 +1,1 @@
+Host: super.local. The castle (Saga 5 step 8, `09-castle`): a Forma castle (castle_plains) with its trees instanced, lit, shadowed and fogged, walked through; TAA and decals if time allows; demo and goldens.

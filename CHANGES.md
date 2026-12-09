@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-09
 
+- 12:09 `plan` Saga 5 (realistic) approved and started (sagas/realistic/): the sw-checklist fix first (the user: checklist errors before features), then node trees (T2), glTF (T3, try-forma's GLBs as fixtures, allowed), materials (T6), rooms, shadows, HDR, skinning (T4), the castle, ray tracing, the Arch run, the retrospective.
 - 12:05 `chore` agentrail: Saga 3 step 7 (instancing-retro) complete; saga instancing archived.
 - 12:04 `docs` Saga 3 closed (step 7): docs/bench.md across both machines (Metal, KosmicKrisp, MoltenVK, NVIDIA Vulkan, llvmpipe GL, lavapipe; from X_eTaL and from Rust) with its open questions, a benchmark section in the README, the Saga 3 retrospective, and Saga 5's steps proposed for review (try-forma's T2 node trees and T3 glTF first, then materials, rooms, shadows, HDR, skinning, the castle, ray tracing, the Arch run).
 - 11:48 `chore` agentrail: Saga 3 step 6b (instance-transforms) complete.

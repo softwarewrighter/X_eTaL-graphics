@@ -1,0 +1,1 @@
+Host: Arch. Saga 5 on Linux (Saga 5 step 10): every Saga 5 golden and demo on NVIDIA Vulkan and lavapipe; the benchmark rerun at 120 frames with the CPU recorded in the environment (a field added to the schema on super.local first if not yet there); GL on NVIDIA looked at again; docs/platforms.md and docs/bench.md.

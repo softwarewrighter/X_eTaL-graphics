@@ -1,0 +1,1 @@
+Host: super.local. Skinning (Saga 5 step 7, try-forma's ask T4, `08-animation`): skinned meshes from glTF (JOINTS_0, WEIGHTS_0, inverse bind matrices) posed by the same rows as node trees, so a rigid rig and a skinned one animate alike; the goblin rig; goldens from Rust and X_eTaL.

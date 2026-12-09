@@ -1,0 +1,1 @@
+Host: super.local, then the M3 Pro and the Arch machine. Ray tracing where the GPU offers it (Saga 5 step 9; docs/plan.md, Ray tracing): rt-probe (the +rt profile flag, info, the calibration), ray-traced shadows and AO beside their raster forms, rt-bench on the M1 Ultra, the M3 Pro and the RTX; stops and says which host each part needs.

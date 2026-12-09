@@ -561,7 +561,7 @@ here from Saga 2b); the Blender-generated evolving-game assets; the
 castle scene (`09-castle`). Terrain moves to Saga 7. Optional ray
 tracing (below) follows shadow maps and SSAO, as their alternative.
 
-### Saga 5 steps  [PROPOSED 2026-12-09: for review]
+### Saga 5 steps  [APPROVED 2026-12-09; kept in sagas/realistic/, step numbers there one more, after step c]
 
 try-forma's asks (try-forma docs/graphics-asks.md) set the start: its
 models, rigs and castles are the first assets the tiers draw. T2 and
@@ -571,6 +571,7 @@ the Arch machine.
 
 | #  | Step slug   | Host        | Delivers |
 | -- | ----------- | ----------- | -------- |
+| c  | checklist   | super.local | first (the user, 2026-12-09: sw-checklist errors before features): the gate checks only this repository's workspaces, and every crate and module of ours is brought within sw-checklist's limits, behavior unchanged |
 | 0  | node-trees  | super.local | ask T2: a node tree made once (meshes, each with a parent and a rest transform as a T1 row), a frame's local transforms in one call (a row a node), composed in the renderer; a joint-angle form (axis, pivot, angle a joint) so a track drives a rig with no math in the program; try-forma's robot arm as a golden, from Rust and X_eTaL |
 | 1  | gltf        | super.local | ask T3: `gx:g_ltf! path` loads a GLB keeping its nodes as a node tree, its meshes once, names to indices, base color and emissive (T8); 32-bit indices (T5) for large meshes; Forma's GLBs as the test set |
 | 2  | materials   | super.local | ask T6: metallic, roughness and alpha a mesh or set (glTF's metal-roughness), translucent meshes drawn after the opaque ones, sorted; normal maps |

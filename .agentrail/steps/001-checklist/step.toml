@@ -1,0 +1,8 @@
+number = 1
+slug = "checklist"
+status = "pending"
+description = "Host: super.local. The gate green again (Saga 5 step 0, the user's rule: sw-c..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T12:09:31"
+commits = []

@@ -1,0 +1,1 @@
+Host: super.local. The Quake tier (Saga 5 step 4, `05-rooms`): rooms from glTF, a skybox, many moving point lights by clustered forward shading, particles; demos/05-rooms.xtl and `xetal-gfx demo rooms`; goldens and the benchmark's new cases.

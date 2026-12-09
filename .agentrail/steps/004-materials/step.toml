@@ -1,0 +1,8 @@
+number = 4
+slug = "materials"
+status = "pending"
+description = "Host: super.local. Materials (Saga 5 step 3, try-forma's ask T6): glTF's meta..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T12:09:31"
+commits = []
