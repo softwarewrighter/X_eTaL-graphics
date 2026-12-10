@@ -6,10 +6,10 @@
 //! message, never a panic. Targets are offscreen; one may be shown in
 //! a window whose surface the host makes (docs/plan.md P12).
 
-mod camera;
 mod create;
 mod graphics;
 mod instances;
+mod look;
 mod present;
 mod render;
 

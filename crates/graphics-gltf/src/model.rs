@@ -3,15 +3,16 @@
 
 use std::path::Path;
 
-use graphics_math::{Indices, Vertex};
+use graphics_math::{Indices, Surface, Vertex};
 
 /// A mesh: one or more primitives as one list of triangles.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModelMesh {
     pub vertices: Vec<Vertex>,
     pub indices: Indices,
-    /// The light it gives off (emissive times its strength).
-    pub glow: [f32; 3],
+    /// Its material: emissive (times its strength) as glow, metallic,
+    /// roughness, and alpha by its alpha mode.
+    pub surface: Surface,
 }
 
 /// A node: its name (empty if none), its parent (from 1, 0 for none),

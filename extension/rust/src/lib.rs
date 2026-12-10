@@ -12,7 +12,7 @@ mod setup;
 mod view;
 mod window;
 
-use instances::{glow, instances, instances_set, transforms};
+use instances::{glow, instances, instances_set, material, transforms};
 use make::{flat, grid, mesh, sprites, sprites_set, target};
 use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
@@ -43,6 +43,7 @@ xetal_ext_sdk::xetal_extension! {
         gltf: 1, "Char -> Int", "gltf path: the glTF 2.0 binary (GLB) at path as a tree, a node a glTF node (parents first) with its name and rest transform, each mesh loaded once, colored and lit by its materials (base color, emissive); its id. Textures and skins are not supported yet.";
         node: 2, "Num a => a -> Char -> Int", "tree node name: the first node of the tree with that name, counted from 1 as parents are.";
         rest: 1, "Num a => a -> Float", "rest tree: the tree's rest transforms, n by 13 (a local row a node), the rows a pose by rows starts from.";
+        material: 2, "(Num a, Num b) => a -> b -> Int", "id material metallic roughness [alpha]: glTF's metal-roughness for the lit mesh, grid or set of instances (each 0 to 1); below alpha 1 it is drawn blended, after the opaque things, the farthest first; the id.";
         glow: 2, "(Num a, Num b) => a -> b -> Int", "id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";

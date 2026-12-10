@@ -4,13 +4,12 @@
 use graphics_core::{Backend, Error};
 use graphics_ids::{IdError, Kind, Registry};
 use graphics_instanced::{Instances, Rig};
-use graphics_math::Grid;
+use graphics_math::{Camera, Grid};
 use graphics_metrics::FrameCounters;
 use graphics_rigs::Trees;
 use graphics_scenes::{LitMesh, Materials, Sprites, Triangle};
 use graphics_wgpu::{FORMAT, Gpu, capabilities_of};
 
-use crate::camera::Camera;
 use crate::render::Target;
 
 /// An error as the message X_eTaL sees.

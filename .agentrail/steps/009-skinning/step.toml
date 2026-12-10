@@ -1,7 +1,7 @@
 number = 9
-slug = "castle"
+slug = "skinning"
 status = "pending"
-description = "Host: super.local. The castle (Saga 5 step 8, `09-castle`): a Forma castle (c..."
+description = "Host: super.local. Skinning (Saga 5 step 7, try-forma's ask T4, `08-animation..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T12:09:31"

@@ -2,7 +2,8 @@
 //! row each (n by 8: x y z, yaw, scale, red green blue; or n by 13
 //! with a full transform: x y z, a quaternion, three scales, red green
 //! blue), rewritten in
-//! place and in part; the light a lit mesh, a grid or a set gives off.
+//! place and in part; the light a lit mesh, a grid or a set gives off,
+//! and its material.
 
 use xetal_ext_sdk::{OwnedError, Value};
 
@@ -36,5 +37,12 @@ pub(crate) fn glow(args: &[Value]) -> Result<Value, OwnedError> {
     let lit = id(&args[0])?;
     let rgb = floats(&args[1])?;
     with(|g| g.glow_set(lit, &rgb))?;
+    Ok(Value::Int(lit))
+}
+
+pub(crate) fn material(args: &[Value]) -> Result<Value, OwnedError> {
+    let lit = id(&args[0])?;
+    let values = floats(&args[1])?;
+    with(|g| g.material_set(lit, &values))?;
     Ok(Value::Int(lit))
 }

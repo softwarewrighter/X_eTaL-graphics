@@ -8,7 +8,8 @@
 // one set. A set may instead give each instance a full transform
 // (vs_full): scaled along the mesh's axes, turned by a quaternion
 // (normalized here; 0 0 0 0 hides the instance), then moved, as glTF's
-// nodes are.
+// nodes are. The set's surface (lib/shade.wgsl, appended) lights every
+// instance alike; a translucent set is blended, its instances unsorted.
 
 struct Camera {
     mvp: mat4x4<f32>,
@@ -18,6 +19,7 @@ struct Camera {
     right: vec4<f32>,
     up: vec4<f32>,
     glow: vec4<f32>,
+    surface: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -103,14 +105,11 @@ fn vs_full(v: VertexIn, i: FullIn) -> VertexOut {
     return out;
 }
 
-const LIGHT: vec3<f32> = vec3<f32>(0.4, 0.8, 0.6);
-const AMBIENT: f32 = 0.15;
-
 @fragment
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     let texel = textureSample(materials, materials_sampler, v.uv, v.layer).rgb;
-    let diffuse = max(dot(normalize(v.normal), normalize(LIGHT)), 0.0);
-    let lit = v.color * texel * (AMBIENT + (1.0 - AMBIENT) * diffuse) + v.glow;
+    let base = v.color * texel;
+    let lit = shade(base, v.normal, v.world, camera.eye.xyz, camera.surface) + v.glow;
     let clear = exp(-camera.fog.w * distance(v.world, camera.eye.xyz));
-    return vec4<f32>(mix(camera.fog.rgb, lit, clear), 1.0);
+    return vec4<f32>(mix(camera.fog.rgb, lit, clear), camera.surface.z);
 }

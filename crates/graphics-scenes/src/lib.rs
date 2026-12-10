@@ -35,3 +35,21 @@ pub fn depth_state(test: bool) -> wgpu::DepthStencilState {
         bias: Default::default(),
     }
 }
+
+/// The depth and color target of a lit pipeline: opaque (writing depth,
+/// replacing the color), or blended over what is behind (testing depth
+/// without writing it), as a translucent surface is drawn.
+pub fn surface_states(
+    format: wgpu::TextureFormat,
+    blend: bool,
+) -> (wgpu::DepthStencilState, wgpu::ColorTargetState) {
+    let depth = wgpu::DepthStencilState {
+        depth_write_enabled: Some(!blend),
+        ..depth_state(true)
+    };
+    let target = wgpu::ColorTargetState {
+        blend: blend.then_some(wgpu::BlendState::ALPHA_BLENDING),
+        ..format.into()
+    };
+    (depth, target)
+}

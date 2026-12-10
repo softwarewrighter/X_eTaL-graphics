@@ -378,6 +378,7 @@ crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
 crates/graphics-tree     node trees: parts carried by their parents, posed by rows or joint angles (no GPU)
 crates/graphics-gltf     glTF 2.0 binaries read into meshes and a node tree (no GPU)
 crates/graphics-rigs     node trees on the GPU: loaded from glTF, found by name
+crates/graphics-draw     a frame's things: their uniforms, the order they are drawn in
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
@@ -386,7 +387,7 @@ extension/               the graphics package for X_eTaL (extension.toml, rust/:
 host/                    xetal-xg: xetal-x with graphics linked in, serving its windows
 demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
-shaders/wgsl/            WGSL shaders (validated by naga in the tests)
+shaders/wgsl/            WGSL shaders (validated by naga in the tests; lib/: shared lighting)
 tests/golden/            golden images
 tests/fixtures/          models the tests load (forma/: try-forma's GLBs)
 reg/                     reg-rs goldens for the command line
@@ -470,6 +471,20 @@ _ := arm gx:p_ose! rows                ## after changing the waist's row
 
 Textures, skins and required extensions are not supported yet: such a
 file is refused with a message naming what it uses.
+
+A lit mesh, grid or set of instances may have a material, as glTF's
+metal-roughness: metallic and roughness, and an alpha below 1 for a
+translucent thing (each 0 to 1). With one it is lit as glTF lights it
+(a metal's color goes into its reflection; a smooth surface has a sharp
+highlight); without, it keeps the plain diffuse lighting. Translucent
+things are drawn after the opaque ones, the farthest first, whatever
+order they are given in (a set's instances are not sorted among
+themselves). Models from GLBs bring their materials with them.
+
+```
+_ := ball gx:m_aterial! 1.0 0.2        ## polished metal
+_ := pane gx:m_aterial! 0.0 0.5 0.5    ## half-transparent
+```
 
 A lit mesh, grid or set of instances may give off light of its own (as
 glTF's emissive color): added after the lighting and before the fog,

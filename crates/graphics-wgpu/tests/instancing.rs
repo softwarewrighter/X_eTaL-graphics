@@ -60,7 +60,7 @@ fn a_field_counts_every_row_then_a_tenth_and_draws_once() {
         gpu.queue.submit([encoder.finish()]);
         cost
     };
-    let camera = 208;
+    let camera = 224;
     let all = frame(params(100, 0.0));
     assert_eq!((all.draw_calls, all.bytes_uploaded), (1, 100 * 32 + camera));
     let mut tenth = params(100, 0.1);

@@ -65,14 +65,11 @@ impl Rig {
 
     /// Pose the tree (graphics-tree's Tree::pose: an angle a joint or a
     /// row a node) and rewrite every set's rows; the bytes written.
-    pub fn pose(&self, queue: &wgpu::Queue, values: &[f64]) -> Result<u64, String> {
+    pub fn pose(&mut self, queue: &wgpu::Queue, values: &[f64]) -> Result<u64, String> {
         let rows = self.tree.pose(values)?;
         let mut bytes = 0;
-        for (set, rows) in self
-            .sets
-            .iter()
-            .zip(split(&rows, &self.slots, self.sets.len()))
-        {
+        let split = split(&rows, &self.slots, self.sets.len());
+        for (set, rows) in self.sets.iter_mut().zip(split) {
             bytes += set.set(queue, 0, &Rows::Full(rows))?;
         }
         Ok(bytes)

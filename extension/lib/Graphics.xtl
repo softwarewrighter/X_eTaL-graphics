@@ -103,6 +103,16 @@
 ## node: the rows to change before posing by rows, so a program moves
 ## one node by name.
 "r_est! : int -> floats"                ffi:b_ind< "graphics/rest"
+## thing gx:m_aterial! metallic roughness alpha: how a lit mesh, a grid
+## or a set of instances answers the light from now on, as glTF's
+## metal-roughness material (each 0 to 1; alpha may be left out, 1):
+## 0 metallic a dielectric (paint, stone), 1 a metal, whose color goes
+## into its reflection; 0 roughness a mirror's sharp highlight, 1 a
+## broad dull one. Below alpha 1 it is drawn blended over what is behind,
+## after the opaque things and the farthest first (a set's instances are
+## not sorted among themselves). Without a material a thing is lit
+## plainly (diffuse). The thing's id.
+"m_aterial! : int float -> int"         ffi:b_ind< "graphics/material"
 ## thing gx:g_low! red green blue: light a lit mesh, a grid or a set of
 ## instances gives off (glTF's emissive color), added after the lighting
 ## and before the fog, so it shows in the dark and fades in fog; a set's

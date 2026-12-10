@@ -1,6 +1,6 @@
 number = 4
 slug = "materials"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Materials (Saga 5 step 3, try-forma's ask T6): glTF's meta..."
 role = "production"
 context_files = []

@@ -2,15 +2,16 @@
 //! rows, the camera uniforms and the materials' bind groups.
 
 use graphics_arrays::{Rows, row_bytes, rows_at};
-use graphics_math::CameraUniforms;
+use graphics_math::{CameraUniforms, Surface};
 use graphics_metrics::FrameCounters;
 use graphics_scenes::{Filter, LitMesh, Materials};
 use wgpu::util::DeviceExt;
 
-use crate::pipeline::{pipeline, row_buffer};
+use crate::pipeline::{pipelines, row_buffer};
 
 pub struct Instances {
-    pipeline: wgpu::RenderPipeline,
+    /// Opaque, then blended (for a translucent surface).
+    pipelines: [wgpu::RenderPipeline; 2],
     vertices: wgpu::Buffer,
     indices: (wgpu::Buffer, wgpu::IndexFormat),
     index_count: u32,
@@ -21,9 +22,13 @@ pub struct Instances {
     capacity: usize,
     count: usize,
     uniforms: wgpu::Buffer,
-    /// Light each instance gives off (linear r g b, times its color):
-    /// at first the mesh's.
-    pub glow: [f32; 3],
+    /// How every instance answers the light (its glow times each row's
+    /// color): at first the mesh's.
+    pub surface: Surface,
+    /// Where translucent sets are sorted from: the mean of the rows'
+    /// places, plus the mesh's center (kept when a write covers every row).
+    pub center: [f32; 3],
+    mesh_center: [f32; 3],
     /// One bind group a filter: nearest, linear.
     bind_groups: [wgpu::BindGroup; 2],
 }
@@ -48,12 +53,11 @@ impl Instances {
             contents: bytemuck::bytes_of(&CameraUniforms::cube(0.0, 1.0)),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
-        let pipeline = pipeline(device, format, full);
-        let layout = pipeline.get_bind_group_layout(0);
+        let (pipelines, layout) = pipelines(device, format, full);
         let bind_groups = [Filter::Nearest, Filter::Linear]
             .map(|f| materials.bind(device, &layout, &uniforms, f));
         Instances {
-            pipeline,
+            pipelines,
             vertices,
             indices,
             index_count,
@@ -62,7 +66,9 @@ impl Instances {
             capacity,
             count: rows.len(),
             uniforms,
-            glow: mesh.glow,
+            surface: mesh.surface,
+            center: center(rows, mesh.center),
+            mesh_center: mesh.center,
             bind_groups,
         }
     }
@@ -88,7 +94,7 @@ impl Instances {
 
     /// Rewrite `rows` from row `first` (from 0) in place; the bytes
     /// written, or why the rows do not fit.
-    pub fn set(&self, queue: &wgpu::Queue, first: i64, rows: &Rows) -> Result<u64, String> {
+    pub fn set(&mut self, queue: &wgpu::Queue, first: i64, rows: &Rows) -> Result<u64, String> {
         if matches!(rows, Rows::Full(_)) != self.full {
             return Err(format!(
                 "instance rows: this set's rows are {} Floats",
@@ -99,12 +105,15 @@ impl Instances {
         let bytes = rows.bytes();
         let offset = (at * row_bytes(self.full)) as wgpu::BufferAddress;
         queue.write_buffer(&self.rows, offset, bytes);
+        if at == 0 && rows.len() == self.count {
+            self.center = center(rows, self.mesh_center);
+        }
         Ok(bytes.len() as u64)
     }
 
     /// Upload the camera (before the pass).
     pub fn update(&self, queue: &wgpu::Queue, camera: &CameraUniforms) -> FrameCounters {
-        let camera = camera.with_glow(self.glow);
+        let camera = camera.with_surface(&self.surface);
         queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&camera));
         FrameCounters {
             draw_calls: 0,
@@ -117,7 +126,7 @@ impl Instances {
         if self.count == 0 {
             return FrameCounters::default();
         }
-        pass.set_pipeline(&self.pipeline);
+        pass.set_pipeline(&self.pipelines[usize::from(self.surface.translucent())]);
         pass.set_bind_group(
             0,
             &self.bind_groups[(filter == Filter::Linear) as usize],
@@ -132,4 +141,18 @@ impl Instances {
             bytes_uploaded: 0,
         }
     }
+}
+
+/// The mean of `rows`' places (x y z, the first three Floats of either
+/// layout), moved by the mesh's own center `mesh`.
+fn center(rows: &Rows, mesh: [f32; 3]) -> [f32; 3] {
+    let places: Vec<[f32; 3]> = match rows {
+        Rows::Yaw(r) => r.iter().map(|r| [r[0], r[1], r[2]]).collect(),
+        Rows::Full(r) => r.iter().map(|r| [r[0], r[1], r[2]]).collect(),
+    };
+    let n = places.len().max(1) as f32;
+    let sum = places
+        .iter()
+        .fold([0.0; 3], |a, p| [0, 1, 2].map(|i| a[i] + p[i]));
+    [0, 1, 2].map(|i| sum[i] / n + mesh[i])
 }

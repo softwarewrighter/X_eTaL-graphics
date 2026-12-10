@@ -1,5 +1,5 @@
 //! A drawable tree from a glTF model: a lit mesh a model mesh (with its
-//! glow), and the model's nodes as a node tree with their names.
+//! surface), and the model's nodes as a node tree with their names.
 
 use graphics_gltf::Model;
 use graphics_instanced::Rig;
@@ -26,7 +26,7 @@ pub fn rig_from(
         .map(|m| {
             let mut mesh =
                 LitMesh::new((device, format), "gltf", (m.vertices, m.indices), materials);
-            mesh.glow = m.glow;
+            mesh.surface = m.surface;
             mesh
         })
         .collect();

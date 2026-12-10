@@ -107,6 +107,7 @@ fn the_package_declares_every_function_with_its_signature() {
                 "gltf",
                 "node",
                 "rest",
+                "material",
                 "glow",
                 "camera",
                 "orbit",

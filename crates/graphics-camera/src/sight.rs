@@ -29,6 +29,7 @@ impl FirstPerson {
             right: self.right().extend(0.0).to_array(),
             up: [0.0, 1.0, 0.0, 0.0],
             glow: [0.0; 4],
+            surface: [0.0, 1.0, 1.0, 0.0],
         }
     }
 }

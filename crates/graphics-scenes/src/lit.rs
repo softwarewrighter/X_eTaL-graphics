@@ -1,23 +1,30 @@
 //! Lit meshes (the cube, the walk scene's level): indexed geometry, a
 //! uniform buffer with the camera, the materials' textures, a depth
-//! test, Lambert shading.
+//! test, shaded by its surface (diffuse when plain, metal-roughness with
+//! a material); drawn blended, without writing depth, when translucent.
 
-use graphics_math::{CameraUniforms, Indices, Vertex};
+use graphics_math::{CameraUniforms, Indices, Surface, Vertex};
 use graphics_metrics::FrameCounters;
 use wgpu::util::DeviceExt;
 
-use crate::{Filter, Materials, depth_state};
+use crate::{Filter, Materials, surface_states};
 
-const SHADER: &str = include_str!("../../../shaders/wgsl/lit.wgsl");
+const SHADER: &str = concat!(
+    include_str!("../../../shaders/wgsl/lit.wgsl"),
+    include_str!("../../../shaders/wgsl/lib/shade.wgsl")
+);
 
 pub struct LitMesh {
-    pipeline: wgpu::RenderPipeline,
+    /// Opaque, then blended (for a translucent surface).
+    pipelines: [wgpu::RenderPipeline; 2],
     vertices: wgpu::Buffer,
     indices: (wgpu::Buffer, wgpu::IndexFormat),
     index_count: u32,
     uniforms: wgpu::Buffer,
-    /// Light the mesh gives off (linear r g b), added after the lighting.
-    pub glow: [f32; 3],
+    /// How it answers the light: glow, material, alpha.
+    pub surface: Surface,
+    /// The mean of its vertices: where translucent meshes are sorted from.
+    pub center: [f32; 3],
     /// One bind group a filter: nearest, linear.
     bind_groups: [wgpu::BindGroup; 2],
 }
@@ -47,17 +54,28 @@ impl LitMesh {
         let initial = CameraUniforms::cube(0.0, 1.0);
         let usage = wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST;
         let uniforms = buffer(bytemuck::bytes_of(&initial), usage);
-        let pipeline = pipeline(device, format);
-        let layout = pipeline.get_bind_group_layout(0);
+        // one layout, shared by both pipelines and the bind groups
+        let layout = Materials::layout(device);
+        let shared = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("lit mesh"),
+            bind_group_layouts: &[Some(&layout)],
+            immediate_size: 0,
+        });
+        let pipelines = [false, true].map(|blend| pipeline(device, format, &shared, blend));
         let bind_groups = [Filter::Nearest, Filter::Linear]
             .map(|filter| materials.bind(device, &layout, &uniforms, filter));
+        let n = mesh.len().max(1) as f32;
+        let sum = mesh
+            .iter()
+            .fold([0.0; 3], |a, v| [0, 1, 2].map(|i| a[i] + v.position[i]));
         LitMesh {
-            pipeline,
+            pipelines,
             vertices,
             indices,
             index_count: index_list.len() as u32,
             uniforms,
-            glow: [0.0; 3],
+            surface: Surface::default(),
+            center: sum.map(|c| c / n),
             bind_groups,
         }
     }
@@ -74,7 +92,7 @@ impl LitMesh {
 
     /// Upload the camera (before the pass).
     pub fn update(&self, queue: &wgpu::Queue, camera: &CameraUniforms) -> FrameCounters {
-        let camera = camera.with_glow(self.glow);
+        let camera = camera.with_surface(&self.surface);
         queue.write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&camera));
         FrameCounters {
             draw_calls: 0,
@@ -85,7 +103,7 @@ impl LitMesh {
     /// Record the draw into an open render pass, textures sampled by
     /// `filter`.
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>, filter: Filter) -> FrameCounters {
-        pass.set_pipeline(&self.pipeline);
+        pass.set_pipeline(&self.pipelines[usize::from(self.surface.translucent())]);
         let group = match filter {
             Filter::Nearest => &self.bind_groups[0],
             Filter::Linear => &self.bind_groups[1],
@@ -109,38 +127,46 @@ fn index_format(indices: &Indices) -> wgpu::IndexFormat {
     }
 }
 
-fn pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderPipeline {
+/// The lit pipeline with `layout`, opaque or blended over what is
+/// behind without writing depth.
+fn pipeline(
+    device: &wgpu::Device,
+    format: wgpu::TextureFormat,
+    layout: &wgpu::PipelineLayout,
+    blend: bool,
+) -> wgpu::RenderPipeline {
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("lit.wgsl"),
         source: wgpu::ShaderSource::Wgsl(SHADER.into()),
     });
-    let layout = wgpu::VertexBufferLayout {
+    let vertex_layout = wgpu::VertexBufferLayout {
         array_stride: size_of::<Vertex>() as wgpu::BufferAddress,
         step_mode: wgpu::VertexStepMode::Vertex,
         attributes: &wgpu::vertex_attr_array![
             0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Uint32
         ],
     };
+    let (depth, target) = surface_states(format, blend);
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("lit mesh"),
-        layout: None,
+        layout: Some(layout),
         vertex: wgpu::VertexState {
             module: &module,
             entry_point: Some("vs_main"),
             compilation_options: Default::default(),
-            buffers: &[Some(layout)],
+            buffers: &[Some(vertex_layout)],
         },
         primitive: wgpu::PrimitiveState {
             cull_mode: Some(wgpu::Face::Back),
             ..Default::default()
         },
-        depth_stencil: Some(depth_state(true)),
+        depth_stencil: Some(depth),
         multisample: graphics_targets::multisample(),
         fragment: Some(wgpu::FragmentState {
             module: &module,
             entry_point: Some("fs_main"),
             compilation_options: Default::default(),
-            targets: &[Some(format.into())],
+            targets: &[Some(target)],
         }),
         multiview_mask: None,
         cache: None,

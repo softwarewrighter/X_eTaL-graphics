@@ -83,7 +83,7 @@ fn the_transformations_demo_turns_the_cube_and_reads_its_metrics_back() {
         [
             "frames 2",
             "draw calls a frame 1.0",
-            "bytes uploaded a frame 208.0",
+            "bytes uploaded a frame 224.0",
             "done"
         ],
         "{out}"
@@ -300,4 +300,22 @@ fn forma_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
     check("gltf-arm-turned", backend, &at("turned"));
     check("gltf-goblin", backend, &at("goblin"));
     check("gltf-castle", backend, &at("castle"));
+}
+
+#[test]
+fn materials_set_in_xetal_draw_the_materials_goldens() {
+    let dir = scratch("materials");
+    let Some(out) = run_copy("materials.xtl", &dir) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        ["spheres draw calls 20", "glass draw calls 3", "done"],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/materials/{name}.png"));
+    check("materials-spheres", backend, &at("spheres"));
+    check("materials-glass", backend, &at("glass"));
 }

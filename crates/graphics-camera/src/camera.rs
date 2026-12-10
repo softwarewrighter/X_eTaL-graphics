@@ -4,6 +4,8 @@ use bytemuck::{Pod, Zeroable};
 use glam::camera::rh::{proj, view};
 use glam::{Mat4, Vec3};
 
+use crate::Surface;
+
 /// Where the camera looks at the cube from.
 const EYE: Vec3 = Vec3::new(0.0, 1.1, 2.6);
 /// Vertical field of view in degrees.
@@ -51,6 +53,9 @@ pub struct CameraUniforms {
     /// Light the drawn thing gives off (r g b; w unused), added after
     /// the lighting and before the fog.
     pub glow: [f32; 4],
+    /// Its surface: metallic, roughness, alpha, and 1 for metal-roughness
+    /// shading (0: diffuse, as plain surfaces are lit).
+    pub surface: [f32; 4],
 }
 
 impl CameraUniforms {
@@ -63,6 +68,7 @@ impl CameraUniforms {
             right: [1.0, 0.0, 0.0, 0.0],
             up: [0.0, 1.0, 0.0, 0.0],
             glow: [0.0; 4],
+            surface: [0.0, 1.0, 1.0, 0.0],
         }
     }
 
@@ -75,10 +81,17 @@ impl CameraUniforms {
         }
     }
 
-    /// The same, giving off `glow` (linear r g b).
-    pub fn with_glow(self, glow: [f32; 3]) -> Self {
+    /// The same, for a thing of surface `s`: its glow and material.
+    pub fn with_surface(self, s: &Surface) -> Self {
+        let [r, g, b] = s.glow;
         CameraUniforms {
-            glow: [glow[0], glow[1], glow[2], 0.0],
+            glow: [r, g, b, 0.0],
+            surface: [
+                s.metallic,
+                s.roughness,
+                s.alpha,
+                f32::from(u8::from(s.shaded)),
+            ],
             ..self
         }
     }

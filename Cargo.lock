@@ -769,6 +769,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-draw"
+version = "0.1.0"
+dependencies = [
+ "graphics-instanced",
+ "graphics-math",
+ "graphics-metrics",
+ "graphics-scenes",
+ "wgpu",
+]
+
+[[package]]
 name = "graphics-driver"
 version = "0.1.0"
 
@@ -848,6 +859,7 @@ dependencies = [
  "graphics-arrays",
  "graphics-controls",
  "graphics-core",
+ "graphics-draw",
  "graphics-ids",
  "graphics-image",
  "graphics-instanced",

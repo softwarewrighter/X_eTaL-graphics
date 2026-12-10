@@ -1,8 +1,8 @@
 //! A glTF mesh read: its primitives' triangles as one list, colored by
-//! their materials' base colors (linear, as the targets expect), giving
-//! off their emissive light.
+//! their materials' base colors (linear, as the targets expect), its
+//! surface their metal-roughness, alpha and emissive light.
 
-use graphics_math::{Indices, Vertex};
+use graphics_math::{Indices, Surface, Vertex};
 
 use crate::ModelMesh;
 
@@ -10,7 +10,7 @@ use crate::ModelMesh;
 pub(crate) fn read(mesh: &gltf::Mesh, blob: &[u8]) -> Result<ModelMesh, String> {
     let name = format!("mesh {} ({})", mesh.index(), mesh.name().unwrap_or(""));
     let (mut vertices, mut indices) = (Vec::new(), Vec::new());
-    let mut glows = Vec::new();
+    let mut surfaces = Vec::new();
     for p in mesh.primitives() {
         if p.mode() != gltf::mesh::Mode::Triangles {
             return Err(format!(
@@ -41,23 +41,40 @@ pub(crate) fn read(mesh: &gltf::Mesh, blob: &[u8]) -> Result<ModelMesh, String> 
             Some(list) => indices.extend(list.into_u32().map(|i| first + i)),
             None => indices.extend(first..first + count),
         }
-        glows.push(glow(&material));
+        surfaces.push(surface(&material));
     }
-    let glow = glows.first().copied().unwrap_or_default();
-    if glows.iter().any(|g| *g != glow) {
+    let surface = surfaces.first().copied().unwrap_or_default();
+    if surfaces.iter().any(|s| *s != surface) {
         return Err(format!(
-            "{name}: its primitives glow differently, which is not supported yet"
+            "{name}: its primitives' materials differ beyond their colors, which is not supported yet"
         ));
     }
     Ok(ModelMesh {
         vertices,
         indices: Indices::fitting(indices),
-        glow,
+        surface,
     })
 }
 
-/// The light a material gives off: emissive, times its strength.
-fn glow(material: &gltf::Material) -> [f32; 3] {
+/// A material's surface: emissive times its strength as glow, metallic,
+/// roughness, and alpha as its alpha mode reads it (opaque: 1; mask: 1
+/// or 0 at the cutoff; blend: the base color's alpha).
+fn surface(material: &gltf::Material) -> Surface {
     let strength = material.emissive_strength().unwrap_or(1.0);
-    material.emissive_factor().map(|c| c * strength)
+    let pbr = material.pbr_metallic_roughness();
+    let a = pbr.base_color_factor()[3];
+    let alpha = match material.alpha_mode() {
+        gltf::material::AlphaMode::Opaque => 1.0,
+        gltf::material::AlphaMode::Mask => {
+            f32::from(u8::from(a >= material.alpha_cutoff().unwrap_or(0.5)))
+        }
+        gltf::material::AlphaMode::Blend => a,
+    };
+    Surface {
+        glow: material.emissive_factor().map(|c| c * strength),
+        metallic: pbr.metallic_factor(),
+        roughness: pbr.roughness_factor(),
+        alpha,
+        shaded: true,
+    }
 }

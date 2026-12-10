@@ -57,6 +57,38 @@ impl Materials {
 
     /// A bind group for the lit-mesh shader: the camera `uniforms`, the
     /// textures, and the sampler for `filter`.
+    /// The layout `bind`'s groups have, for pipelines that share it:
+    /// the camera uniforms (binding 0), the texture array (1) and its
+    /// sampler (2), as lit.wgsl and instanced.wgsl declare them.
+    pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+        let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility,
+            ty,
+            count: None,
+        };
+        let both = wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT;
+        let uniform = wgpu::BindingType::Buffer {
+            ty: wgpu::BufferBindingType::Uniform,
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        };
+        let texture = wgpu::BindingType::Texture {
+            sample_type: wgpu::TextureSampleType::Float { filterable: true },
+            view_dimension: wgpu::TextureViewDimension::D2Array,
+            multisampled: false,
+        };
+        let sampler = wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering);
+        device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("lit"),
+            entries: &[
+                entry(0, both, uniform),
+                entry(1, wgpu::ShaderStages::FRAGMENT, texture),
+                entry(2, wgpu::ShaderStages::FRAGMENT, sampler),
+            ],
+        })
+    }
+
     pub fn bind(
         &self,
         device: &wgpu::Device,

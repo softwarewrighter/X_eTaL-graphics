@@ -1,0 +1,70 @@
+## try-forma's ask T6 from X_eTaL: graphics-ops' materials goldens.
+## Twenty spheres of glTF's metal-roughness, metallic across (0 to 1)
+## and roughness down (0.1 to 0.9), a set each
+## (work/materials/spheres.png); then translucent panes over an opaque
+## box, given nearest first and drawn farthest first
+## (work/materials/glass.png).
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+## A sphere of radius 0.5, white: 17 rings of 33 vertices (pole to pole,
+## the first of each ring repeated at its end), two triangles a quad.
+theta := (3.141592653589793 / 16.0) * f_loat (r_ange 17) - 1
+phi := (6.283185307179586 / 32.0) * f_loat (r_ange 33) - 1
+nx := r_avel (s_in theta) '* t_able c_os phi
+ny := r_avel (c_os theta) '* t_able 33 r_eshape 1.0
+nz := r_avel (s_in theta) '* t_able s_in phi
+z := 561 r_eshape 0.0
+o := 561 r_eshape 1.0
+columns := (0.5 * nx) c_at (0.5 * ny) c_at (0.5 * nz) c_at nx c_at ny c_at nz c_at o c_at o c_at o c_at z c_at z c_at z
+vertices := 2 1 t_ranspose 12 561 r_eshape columns
+corners := r_avel (33 * (r_ange 16) - 1) '+ t_able (r_ange 32) - 1
+ball := vertices gx:m_esh! r_avel corners '+ t_able 0 1 33 1 34 33
+
+## Sphere k (0 to 19): column k mod 5, row k div 5, 1.2 m apart, gold.
+roughs := 0.1 0.35 0.6 0.9
+u:s_phere := { k ->
+  m := k m_od 5
+  r := f_loor (f_loat k) / 5.0
+  place := (1.2 * f_loat m - 2) c_at (1.8 - 1.2 * f_loat r) c_at 0.0 0.0 0.0 0.0 1.0 1.0 1.0 1.0 0.9 0.6 0.25
+  set := ball gx:t_ransforms! 1 13 r_eshape place
+  set gx:m_aterial! (0.25 * f_loat m) c_at (r + 1) s_elect roughs
+}
+spheres := '{ k -> u:s_phere k } e_ach (r_ange 20) - 1
+
+picture := gx:t_arget! 320 240
+u:l_ook := { e -> (gx:c_amera! @) gx:e_ye! e }
+ballEye := u:l_ook 0.0 0.0 5.5 0.0 0.0
+ballCalls := (picture c_at ballEye) gx:r_ender! spheres
+_ := picture gx:s_ave! "work/materials/spheres.png"
+_ := p_rint! "spheres draw calls " c_at f_ormat ballCalls
+
+## A unit box, white all over, as demos/02-transformations.xtl builds
+## the cube.
+normals := f_loat 6 3 r_eshape 1 0 0  -1 0 0  0 1 0  0 -1 0  0 0 1  0 0 -1
+ups := f_loat 6 3 r_eshape 0 1 0  0 1 0  0 0 1  0 0 1  0 1 0  0 1 0
+sides := f_loat 6 3 r_eshape 0 0 -1  0 0 1  -1 0 0  1 0 0  1 0 0  -1 0 0
+across := -1.0 1.0 1.0 -1.0
+along := -1.0 -1.0 1.0 1.0
+u:p_erCorner := { m -> 24 3 r_eshape 2 1 3 t_ranspose 4 6 3 r_eshape m }
+faces := (4 6 3 r_eshape normals) + (across '* t_able sides) + along '* t_able ups
+positions := 24 3 r_eshape 2 1 3 t_ranspose 0.5 * faces
+uvs := 24 2 r_eshape 2 1 t_ranspose 2 4 r_eshape ((across + 1) / 2) c_at (1 - along) / 2
+boxVertices := positions c_at_2 (u:p_erCorner normals) c_at_2 (24 3 r_eshape 1.0) c_at_2 uvs c_at_2 24 1 r_eshape 0.0
+box := boxVertices gx:m_esh! r_avel (4 * (r_ange 6) - 1) '+ t_able 0 1 2 0 2 3
+
+## A blue pane, a green one behind it (both half opaque) and a red box
+## behind both; given nearest first.
+blue := box gx:t_ransforms! 1 13 r_eshape -0.4 1.5 -1.0 0.0 0.0 0.0 1.0 2.0 1.4 0.05 0.1 0.2 1.0
+green := box gx:t_ransforms! 1 13 r_eshape 0.4 1.5 -2.5 0.0 0.0 0.0 1.0 2.0 1.4 0.05 0.1 0.9 0.2
+red := box gx:t_ransforms! 1 13 r_eshape 0.0 1.5 -4.5 0.0 0.0 0.0 1.0 1.6 1.6 1.6 1.0 0.1 0.1
+_ := blue gx:m_aterial! 0.0 0.5 0.5
+_ := green gx:m_aterial! 0.0 0.5 0.5
+glassEye := u:l_ook 0.0 1.5 2.0 0.0 0.0
+calls := (picture c_at glassEye) gx:r_ender! blue c_at green c_at red
+_ := picture gx:s_ave! "work/materials/glass.png"
+_ := p_rint! "glass draw calls " c_at f_ormat calls
+"done"

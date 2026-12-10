@@ -89,5 +89,9 @@ fn first_person_uniforms_carry_the_eye_and_the_billboard_axes_and_fog_is_opt_in(
 fn glow_rides_with_the_camera_and_starts_at_none() {
     let u = graphics_math::CameraUniforms::cube(0.0, 1.0);
     assert_eq!(u.glow, [0.0; 4]);
-    assert_eq!(u.with_glow([1.0, 0.5, 0.25]).glow, [1.0, 0.5, 0.25, 0.0]);
+    let s = graphics_math::Surface {
+        glow: [1.0, 0.5, 0.25],
+        ..Default::default()
+    };
+    assert_eq!(u.with_surface(&s).glow, [1.0, 0.5, 0.25, 0.0]);
 }

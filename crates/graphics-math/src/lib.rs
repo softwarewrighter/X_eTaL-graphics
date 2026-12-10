@@ -10,7 +10,8 @@ mod mesh;
 
 pub use blocks::{Block, Material, TEXELS_PER_METER, blocks_mesh, walk_blocks};
 pub use graphics_camera::{
-    CameraUniforms, FirstPerson, PITCH_LIMIT_DEG, Walk, cube_model, look_at, mvp, perspective,
+    Camera, CameraUniforms, FirstPerson, PITCH_LIMIT_DEG, Surface, View, Walk, cube_model,
+    draw_order, look_at, mvp, perspective,
 };
 pub use grid::{CELL, Grid, WALL_HEIGHT};
 pub use grid_mesh::grid_mesh;

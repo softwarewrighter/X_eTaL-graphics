@@ -28,8 +28,8 @@ fn a_case_measures_its_frames_with_one_draw_each() {
     let report = offscreen(&gpu, &mut renderer, *field, (Size::new(64, 48), 20)).unwrap();
     assert_eq!(report.timing.frames, 20);
     assert_eq!(report.draw_calls_per_frame, 1.0);
-    // the camera (208 bytes) and a tenth of 100 rows (10 by 32 bytes)
-    assert_eq!(report.bytes_uploaded_per_frame, 208.0 + 320.0);
+    // the camera (224 bytes) and a tenth of 100 rows (10 by 32 bytes)
+    assert_eq!(report.bytes_uploaded_per_frame, 224.0 + 320.0);
     assert!(report.timing.mean_ms > 0.0);
 }
 

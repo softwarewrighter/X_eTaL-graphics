@@ -1,0 +1,15 @@
+[package]
+name = "graphics-draw"
+description = "One frame's things: what each needs, their uniforms, the order they are drawn in"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+graphics-instanced.workspace = true
+graphics-math.workspace = true
+graphics-metrics.workspace = true
+graphics-scenes.workspace = true

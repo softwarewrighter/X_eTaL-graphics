@@ -46,7 +46,11 @@ fn the_robot_arm_keeps_its_nodes_names_and_shared_meshes() {
     // the joint grey of its material, linear as glTF gives it
     let grey = &arm.meshes[pins[0].unwrap()];
     assert_eq!(grey.vertices[0].color, [0.07323897, 0.08353512, 0.10048152]);
-    assert_eq!(grey.glow, [0.0; 3]);
+    assert_eq!(grey.surface.glow, [0.0; 3]);
+    // its metal-roughness material, opaque
+    let s = grey.surface;
+    assert!(s.shaded && !s.translucent());
+    assert_eq!((s.metallic, s.roughness), (0.7, 0.35));
     assert_eq!(arm.nodes[at("robot_arm_rig")].mesh, None);
 }
 
@@ -55,11 +59,46 @@ fn the_goblins_eyes_glow_by_their_emissive_strength() {
     let goblin = load(&fixture("goblin_rig.glb")).unwrap();
     assert_eq!((goblin.nodes.len(), goblin.meshes.len()), (30, 14));
     let eyes = goblin.nodes.iter().find(|n| n.name == "eyes").unwrap();
-    let glow = goblin.meshes[eyes.mesh.unwrap()].glow;
+    let glow = goblin.meshes[eyes.mesh.unwrap()].surface.glow;
     let want = [0.7874123 * 1.5, 0.4479884 * 1.5, 0.010022826 * 1.5];
     for (g, w) in glow.iter().zip(want) {
         assert!((g - w).abs() < 1e-5, "{glow:?}");
     }
+}
+
+#[test]
+fn the_castles_sea_is_translucent_and_its_stone_opaque() {
+    let castle = load(&fixture("castle_coast.glb")).unwrap();
+    let translucent: Vec<f32> = castle
+        .meshes
+        .iter()
+        .filter(|m| m.surface.translucent())
+        .map(|m| m.surface.alpha)
+        .collect();
+    assert_eq!(
+        translucent,
+        [0.55],
+        "only the sea (alphaMode BLEND, alpha 0.55)"
+    );
+}
+
+#[test]
+fn alpha_follows_the_alpha_mode() {
+    // OPAQUE ignores alpha; MASK keeps what reaches the cutoff
+    let alpha = |mode: &str, cutoff: f64| {
+        let m = parse(&edited(|j| {
+            j["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"] =
+                serde_json::json!([0.5, 0.5, 0.5, 0.4]);
+            j["materials"][0]["alphaMode"] = serde_json::json!(mode);
+            j["materials"][0]["alphaCutoff"] = serde_json::json!(cutoff);
+        }))
+        .unwrap();
+        m.meshes[0].surface.alpha
+    };
+    assert_eq!(alpha("OPAQUE", 0.5), 1.0);
+    assert_eq!(alpha("BLEND", 0.5), 0.4);
+    assert_eq!(alpha("MASK", 0.5), 0.0);
+    assert_eq!(alpha("MASK", 0.3), 1.0);
 }
 
 #[test]
