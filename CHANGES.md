@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-10
 
+- 15:20 `chore` agentrail: Saga 5 step 5 (rooms) complete.
 - 15:18 `feat` The rooms (Saga 5 step 4, the Quake tier): levels/rooms.map and the GLB made from it (`just rooms-glb`), many moving point lights by clustered forward shading (graphics-clusters, graphics-lights, lib/lights.wgsl; the sun's strength set with the lights), a sky and particle sprays (graphics-effects), `gx:l_ights!`, `r_elight!`, `s_un!`, `s_ky!`, `s_pray!`, `a_t!` (graphics-stage), `xetal-gfx demo rooms` and demos/05-rooms.xtl; goldens rooms-start, rooms-courtyard, rooms-1024 on Metal, KosmicKrisp, MoltenVK from Rust, the operations and X_eTaL; bench cases rooms-16, -256, -1024.
 - 13:31 `chore` agentrail: Saga 5 step 4 (materials) complete.
 - 13:30 `feat` Materials (Saga 5 step 3, try-forma's ask T6): glTF's metal-roughness for lit meshes, grids and sets (`gx:m_aterial!`, read from GLBs), lit with GGX in shaders/wgsl/lib/shade.wgsl; translucent things drawn blended after the opaque ones, farthest first (new crate graphics-draw); goldens materials-spheres and materials-glass from Rust and X_eTaL on Metal, KosmicKrisp, MoltenVK; the gltf goldens reblessed; camera uniforms 208 to 224 bytes; textures and normal maps moved to a new step.

@@ -1,8 +1,9 @@
 number = 5
 slug = "rooms"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. The Quake tier (Saga 5 step 4, `05-rooms`): rooms from glT..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T12:09:31"
-commits = []
+completed_at = "2026-12-10T15:18:24"
+commits = ["745544ac9a5dd0810a07da3807b268896dad11c9"]
