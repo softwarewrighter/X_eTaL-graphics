@@ -23,6 +23,7 @@ TAG` gives its notes).
 
 ## 2026-12-10
 
+- 13:31 `chore` agentrail: Saga 5 step 4 (materials) complete.
 - 13:30 `feat` Materials (Saga 5 step 3, try-forma's ask T6): glTF's metal-roughness for lit meshes, grids and sets (`gx:m_aterial!`, read from GLBs), lit with GGX in shaders/wgsl/lib/shade.wgsl; translucent things drawn blended after the opaque ones, farthest first (new crate graphics-draw); goldens materials-spheres and materials-glass from Rust and X_eTaL on Metal, KosmicKrisp, MoltenVK; the gltf goldens reblessed; camera uniforms 208 to 224 bytes; textures and normal maps moved to a new step.
 
 ## 2026-12-09
