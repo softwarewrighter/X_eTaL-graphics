@@ -5,4 +5,4 @@ mod filter;
 mod scene;
 
 pub use filter::Filter;
-pub use scene::{FieldParams, Scene, SceneParams};
+pub use scene::{FieldParams, RoomsParams, Scene, SceneParams};

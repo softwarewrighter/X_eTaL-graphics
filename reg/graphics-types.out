@@ -18,6 +18,12 @@ l:n_ode! : Num a => a -> Char -> Int
 l:r_est! : Num a => a -> Float
 l:m_aterial! : (Num a, Num b) => a -> b -> Int
 l:g_low! : (Num a, Num b) => a -> b -> Int
+l:l_ights! : Num a => a -> Int
+l:r_elight! : (Num a, Num b) => a -> b -> Int
+l:s_un! : (Num a, Num b) => a -> b -> Int
+l:s_ky! : Num a => a -> Int
+l:s_pray! : Num a => a -> Int
+l:a_t! : (Num a, Num b) => a -> b -> Int
 l:c_amera! : Unit -> Int
 l:o_rbit! : (Num a, Num b) => a -> b -> Int
 l:e_ye! : (Num a, Num b) => a -> b -> Int

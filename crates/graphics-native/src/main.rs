@@ -100,6 +100,7 @@ fn run_render(
             filter,
             camera: scene.start().unwrap_or_default(),
             field: Default::default(),
+            rooms: Default::default(),
         },
     )?;
     save_png(&image, out).map_err(Error::Gpu)?;

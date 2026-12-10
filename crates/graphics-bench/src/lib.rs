@@ -11,7 +11,7 @@ mod results;
 mod run;
 mod window;
 
-pub use cases::{COUNTS, Case, Rows, cases};
+pub use cases::{COUNTS, Case, ROOM_LIGHTS, Rows, cases};
 pub use environment::{Environment, Setup, hostname};
 pub use offscreen::offscreen;
 pub use results::{BENCH_SCHEMA, BenchFile, CaseResult};

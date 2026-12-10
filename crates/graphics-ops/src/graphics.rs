@@ -6,8 +6,8 @@ use graphics_ids::{IdError, Kind, Registry};
 use graphics_instanced::{Instances, Rig};
 use graphics_math::{Camera, Grid};
 use graphics_metrics::FrameCounters;
-use graphics_rigs::Trees;
 use graphics_scenes::{LitMesh, Materials, Sprites, Triangle};
+use graphics_stage::{Stage, Staging};
 use graphics_wgpu::{FORMAT, Gpu, capabilities_of};
 
 use crate::render::Target;
@@ -48,6 +48,8 @@ pub struct Graphics {
     pub(crate) instances: Registry<Instances>,
     pub(crate) trees: Registry<Rig>,
     pub(crate) cameras: Registry<Camera>,
+    /// Lights, skies and sprays.
+    pub(crate) stage: Stage,
     pub(crate) frames: u64,
     pub(crate) last: FrameCounters,
     /// Bytes written since the last frame, counted in the next.
@@ -60,6 +62,7 @@ impl Graphics {
     pub fn open(backend: &str) -> Result<Graphics, Error> {
         let gpu = Gpu::new(backend.parse::<Backend>()?)?;
         let materials = Materials::new(&gpu.device, &gpu.queue);
+        let stage = Stage::new(&gpu.device);
         Ok(Graphics {
             gpu,
             materials,
@@ -70,6 +73,7 @@ impl Graphics {
             instances: Registry::new(Kind::Instances),
             trees: Registry::new(Kind::Tree),
             cameras: Registry::new(Kind::Camera),
+            stage,
             frames: 0,
             last: FrameCounters::default(),
             pending: 0,
@@ -103,13 +107,12 @@ impl Graphics {
         }
     }
 
-    /// The trees, with the GPU they are made on: load one from a GLB,
-    /// find a node by name, read back rest rows (graphics-rigs' Trees).
-    pub fn trees(&mut self) -> Trees<'_> {
-        Trees {
+    /// The lights, skies and sprays, with the GPU they are made on:
+    /// make and change them (graphics-stage's Staging).
+    pub fn staging(&mut self) -> Staging<'_> {
+        Staging {
             gpu: (&self.gpu.device, &self.gpu.queue, FORMAT),
-            materials: &self.materials,
-            rigs: &mut self.trees,
+            stage: &mut self.stage,
         }
     }
 
@@ -124,6 +127,9 @@ impl Graphics {
             Some(Kind::Camera) => self.cameras.release(id).map(drop),
             Some(Kind::Instances) => self.instances.release(id).map(drop),
             Some(Kind::Tree) => self.trees.release(id).map(drop),
+            Some(Kind::Lights | Kind::Sky | Kind::Spray) => {
+                self.stage.release(id).unwrap_or(Err(IdError::Unknown(id)))
+            }
             Some(Kind::Texture) => Err(IdError::Unknown(id)),
         };
         gone.map_err(|e| e.to_string())

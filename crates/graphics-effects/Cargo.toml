@@ -1,0 +1,17 @@
+[package]
+name = "graphics-effects"
+description = "A sky drawn behind everything, and sprays of particles worked out for any time and drawn as glowing spots"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+graphics-camera.workspace = true
+graphics-metrics.workspace = true
+graphics-scenes.workspace = true
+graphics-targets.workspace = true

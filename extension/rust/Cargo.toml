@@ -11,7 +11,7 @@ repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
 # X_eTaL-extensions in work/ (scripts/pins.sh), which the root workspace
 # must build without.
 [workspace]
-members = [".", "input", "state", "trees"]
+members = [".", "input", "stage", "state", "trees"]
 
 [lib]
 name = "xetal_ext_graphics"
@@ -21,6 +21,7 @@ crate-type = ["cdylib", "rlib"]
 graphics-ops = { path = "../../crates/graphics-ops" }
 graphics-image = { path = "../../crates/graphics-image" }
 xetal-ext-graphics-input = { path = "input" }
+xetal-ext-graphics-stage = { path = "stage" }
 xetal-ext-graphics-state = { path = "state" }
 xetal-ext-graphics-trees = { path = "trees" }
 xetal-ext-sdk = { path = "../../work/extensions/crates/xetal-ext-sdk" }

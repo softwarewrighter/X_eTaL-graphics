@@ -3,6 +3,7 @@
 //! test, shaded by its surface (diffuse when plain, metal-roughness with
 //! a material); drawn blended, without writing depth, when translucent.
 
+use graphics_lights::Lights;
 use graphics_math::{CameraUniforms, Indices, Surface, Vertex};
 use graphics_metrics::FrameCounters;
 use wgpu::util::DeviceExt;
@@ -11,7 +12,8 @@ use crate::{Filter, Materials, surface_states};
 
 const SHADER: &str = concat!(
     include_str!("../../../shaders/wgsl/lit.wgsl"),
-    include_str!("../../../shaders/wgsl/lib/shade.wgsl")
+    include_str!("../../../shaders/wgsl/lib/shade.wgsl"),
+    include_str!("../../../shaders/wgsl/lib/lights.wgsl")
 );
 
 pub struct LitMesh {
@@ -58,7 +60,7 @@ impl LitMesh {
         let layout = Materials::layout(device);
         let shared = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("lit mesh"),
-            bind_group_layouts: &[Some(&layout)],
+            bind_group_layouts: &[Some(&layout), Some(&Lights::layout(device))],
             immediate_size: 0,
         });
         let pipelines = [false, true].map(|blend| pipeline(device, format, &shared, blend));

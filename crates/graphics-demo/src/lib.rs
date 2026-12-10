@@ -6,6 +6,7 @@ mod app;
 mod field;
 mod frame;
 mod input;
+mod rooms;
 mod window;
 
 pub use app::{DemoOptions, run};

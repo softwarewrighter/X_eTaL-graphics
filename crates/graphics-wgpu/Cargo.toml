@@ -18,6 +18,8 @@ bytemuck.workspace = true
 graphics-math.workspace = true
 graphics-scenes.workspace = true
 graphics-instanced.workspace = true
+graphics-lights.workspace = true
+graphics-room-scene.workspace = true
 graphics-metrics.workspace = true
 
 [dev-dependencies]

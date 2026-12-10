@@ -1,0 +1,17 @@
+[package]
+name = "graphics-rooms"
+description = "The rooms scene's makings: its map, its meshes written as a GLB, its moving lights and its sprays (no GPU)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+glam.workspace = true
+serde_json.workspace = true
+graphics-clusters.workspace = true
+
+[dev-dependencies]
+graphics-gltf.workspace = true
+graphics-math.workspace = true

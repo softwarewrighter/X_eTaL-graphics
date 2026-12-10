@@ -3,12 +3,14 @@
 //! or a full transform (x y z, a quaternion, three scales, r g b).
 
 use graphics_arrays::row_bytes;
+use graphics_lights::Lights;
 use graphics_math::Vertex;
 use graphics_scenes::{Materials, surface_states};
 
 const SHADER: &str = concat!(
     include_str!("../../../shaders/wgsl/instanced.wgsl"),
-    include_str!("../../../shaders/wgsl/lib/shade.wgsl")
+    include_str!("../../../shaders/wgsl/lib/shade.wgsl"),
+    include_str!("../../../shaders/wgsl/lib/lights.wgsl")
 );
 
 /// A lit mesh's vertex (lit.wgsl's layout).
@@ -33,7 +35,7 @@ pub(crate) fn pipelines(
     let layout = Materials::layout(device);
     let shared = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("instanced"),
-        bind_group_layouts: &[Some(&layout)],
+        bind_group_layouts: &[Some(&layout), Some(&Lights::layout(device))],
         immediate_size: 0,
     });
     let both = [false, true].map(|blend| pipeline(device, (format, &shared), full, blend));

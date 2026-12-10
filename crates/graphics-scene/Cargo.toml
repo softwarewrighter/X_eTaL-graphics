@@ -9,3 +9,5 @@ repository.workspace = true
 
 [dependencies]
 graphics-math.workspace = true
+graphics-rooms.workspace = true
+glam.workspace = true

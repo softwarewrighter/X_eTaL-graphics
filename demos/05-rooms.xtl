@@ -1,0 +1,193 @@
+## 05 rooms: the Quake tier. levels/rooms.glb (made from
+## levels/rooms.map by `just rooms-glb`) loaded as a tree, under a sky,
+## lit by moving point lights through clustered forward shading and by
+## the braziers, with fire rising from the braziers and water thrown up
+## by the fountain. The lights' places are worked out here each frame
+## from the time (as crates/graphics-rooms works them out), and sent as
+## one array; the sprays are moved to the time. Two views at 2 seconds
+## are drawn offscreen and saved as work/demos/05-rooms-start.png and
+## work/demos/05-rooms-courtyard.png; then, in a window, the mouse
+## turns the view (drag) and the keys walk (w a s d or the arrows),
+## stopping at walls, pillars and braziers, and 1 to 4 pick 16, 64, 256
+## or 1,024 moving lights. Stop with q, Escape or closing the window.
+## Run from the repository's root: just xg demos/05-rooms.xtl
+## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,key 3,frame,key q" xetal-xg demos/05-rooms.xtl
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+### The map, a character a cell (crates/graphics-rooms says what each
+## means): `#` and `B` walls, `.` floor under the roof, `_` floor open
+## to the sky, `~` the pool, `o` a pillar, `t` a brazier, `f` the
+## fountain, `^ > v <` the start facing north, east, south or west.
+
+text := []N_GET "levels/rooms.map"
+cells := m_ix (text != f_irst "\n") p_artition text
+depth := 1 s_elect s_hape cells
+width := 2 s_elect s_hape cells
+
+## Cells are 2 meters square; cell k (from 0, row by row) has its
+## middle at these x and z.
+size := 2.0
+u:m_iddle := { k -> size * 0.5 + f_loat (k m_od width) c_at f_loor (f_loat k) / f_loat width }
+
+## In the way of a walker: walls, pillars, braziers, the fountain.
+blocked := ("#Botf" i_ndexOf r_avel cells) <= 5
+torches := (w_here (r_avel cells) = f_irst "t") - 1
+fountains := (w_here (r_avel cells) = f_irst "f") - 1
+
+## The start: its cell's middle, at eye height (1.6 m), facing its arrow.
+first := (f_irst w_here r_avel cells m_ember? "^>v<") - 1
+start := u:m_iddle first
+facing := 90.0 * f_loat ("^>v<" i_ndexOf (first + 1) s_elect r_avel cells) - 1
+
+### The lights: n moving ones at t seconds, each about a place of its
+## own (spread evenly over the map), bobbing, in six colors, dimmer
+## past 64; then a steady one over each brazier. Rows of x y z radius
+## r g b.
+
+u:s_teady := { k ->
+  m := u:m_iddle k
+  (1 s_elect m) c_at 1.0 c_at (2 s_elect m) c_at 6.0 2.5 1.4 0.6
+}
+steady := r_avel m_ix '{ k -> u:s_teady k } m_ap torches
+u:l_ights := { p ->
+  n := f_loor 1 s_elect p
+  t := 2 s_elect p
+  k := f_loat (r_ange n) - 1
+  uu := 0.5 + k * 0.6180339887
+  u := uu - f_loat f_loor uu
+  vv := 0.5 + k * 0.7548776662
+  v := vv - f_loat f_loor vv
+  x := (size * 1.0 + u * f_loat width - 2) + 1.2 * s_in (t * 0.5 + 0.3 * u) + 6.283185307179586 * v
+  z := (size * 1.0 + v * f_loat depth - 2) + 1.2 * c_os (t * 0.4 + 0.3 * v) + 6.283185307179586 * u
+  y := 1.2 + 0.6 * s_in (0.7 * t) + k
+  strength := 2.0 * e_xp 0.75 * l_og 64.0 / 64.0 m_ax f_loat n
+  c := 1 + ((r_ange n) - 1) m_od 6
+  r := strength * c s_elect 1.0 1.0 0.2 0.9 0.35 0.3
+  g := strength * c s_elect 0.85 0.45 0.8 0.25 1.0 0.4
+  b := strength * c s_elect 0.6 0.15 1.0 0.8 0.35 1.0
+  reach := n r_eshape 2.5
+  moving := r_avel 2 1 t_ranspose (7 c_at n) r_eshape x c_at y c_at z c_at reach c_at r c_at g c_at b
+  moving c_at steady
+}
+
+### The sprays: fire over each brazier, water from the fountain. Rows
+## of x y z, rate, life, speed, spread, gravity, size, r g b alpha.
+
+u:f_ire := { k ->
+  m := u:m_iddle k
+  gx:s_pray! (1 s_elect m) c_at 0.75 c_at (2 s_elect m) c_at 60.0 0.8 0.8 0.35 -1.5 0.18 1.0 0.45 0.12 0.7
+}
+u:w_ater := { k ->
+  m := u:m_iddle k
+  gx:s_pray! (1 s_elect m) c_at 0.6 c_at (2 s_elect m) c_at 120.0 1.4 3.2 0.15 6.0 0.08 0.35 0.55 0.8 0.6
+}
+sprays := ('{ k -> u:f_ire k } e_ach torches) c_at '{ k -> u:w_ater k } e_ach fountains
+
+### The scene: the rooms, the lights (the sun dimmed: the rooms are
+## roofed and nothing casts a shadow yet), the sky, the sprays.
+
+rooms := gx:g_ltf! "levels/rooms.glb"
+lights := gx:l_ights! u:l_ights 64.0 2.0
+_ := lights gx:s_un! 0.15
+sky := gx:s_ky! 0.12 0.25 0.6 0.6 0.7 0.82 0.3 0.27 0.24
+items := rooms c_at lights c_at sky c_at sprays
+camera := gx:c_amera! @
+
+## Everything moving at n lights and t seconds.
+u:a_t := { p ->
+  _ := lights gx:r_elight! u:l_ights p
+  t := 2 s_elect p
+  '{ s -> s gx:a_t! t } e_ach sprays
+}
+
+### Offscreen, at 2 seconds: from the start, and into the courtyard.
+
+picture := gx:t_arget! 320 180
+_ := u:a_t 64.0 2.0
+_ := camera gx:e_ye! (1 s_elect start) c_at 1.6 c_at (2 s_elect start) c_at facing c_at 0.0
+_ := (picture c_at camera) gx:r_ender! items
+_ := picture gx:s_ave! "work/demos/05-rooms-start.png"
+_ := camera gx:e_ye! 7.0 1.6 15.0 180.0 12.0
+_ := (picture c_at camera) gx:r_ender! items
+_ := picture gx:s_ave! "work/demos/05-rooms-courtyard.png"
+
+### Walking: a body 0.3 m from its middle to each side, 4 m a second at
+## 60 frames a second, turning 0.12 degrees a pixel dragged (the drag
+## grabs the view, as panorama viewers do).
+
+## Whether a body at x z overlaps something in the way: the cells
+## under its corners.
+u:w_all := { p ->
+  xs := f_loor ((1 s_elect p) + -0.3 0.3) / size
+  zs := f_loor ((2 s_elect p) + -0.3 0.3) / size
+  at := 1 + r_avel (width * zs) '+ t_able xs
+  ('+ r_/ at s_elect blocked) > 0
+}
+
+## The pose x z yaw pitch moved by the controls (drag x y, then w a s
+## d space shift and the arrows left right up down held): turned, then
+## walked along the ground, x then z, each stopping in the way.
+u:w_alk := { v ->
+  k := 4 d_rop v
+  yaw := (3 s_elect v) - 0.12 * 1 s_elect k
+  pitch := -89.0 m_ax 89.0 m_in (4 s_elect v) + 0.12 * 2 s_elect k
+  ahead := (1.0 m_in (3 s_elect k) + 11 s_elect k) - 1.0 m_in (5 s_elect k) + 12 s_elect k
+  right := (1.0 m_in (6 s_elect k) + 10 s_elect k) - 1.0 m_in (4 s_elect k) + 9 s_elect k
+  step := (4.0 / 60.0) / 1.0 m_ax s_qrt (ahead * ahead) + right * right
+  turn := yaw * 3.141592653589793 / 180.0
+  dx := step * (ahead * s_in turn) + right * c_os turn
+  dz := step * (right * s_in turn) - ahead * c_os turn
+  x := 1 s_elect v
+  z := 2 s_elect v
+  x1 := x + dx * f_loat 1 - u:w_all (x + dx) c_at z
+  z1 := z + dz * f_loat 1 - u:w_all x1 c_at z + dz
+  x1 c_at z1 c_at yaw c_at pitch
+}
+
+### In a window: on every "frame", walk, move everything to its time
+## (2 seconds on, at 60 frames a second) and draw; 1 to 4 pick the
+## moving lights; stop on close, q or Escape.
+
+window := "05 rooms" gx:w_indow! 960 540
+
+u:s_top := { event ->
+  ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
+}
+
+## How many moving lights key `event` picks; 0 for other keys.
+u:p_ick := { event ->
+  picked := ((event m_atch "key 1") c_at (event m_atch "key 2") c_at (event m_atch "key 3") c_at event m_atch "key 4") > 0
+  '+ r_/ (f_loat picked) * 16.0 64.0 256.0 1024.0
+}
+
+## The state: stopped (0 or 1), frames drawn, moving lights, then the
+## pose x z yaw pitch.
+u:s_witch := { state n ->
+  _ := p_rint! (f_ormat f_loor n) c_at " moving lights"
+  (2 t_ake state) c_at n c_at 3 d_rop state
+}
+u:s_tep := { state ->
+  (1 s_elect state) > 0 ? state
+  event := gx:n_ext! window
+  u:s_top event ? 1.0 c_at 1 d_rop state
+  picked := u:p_ick event
+  picked > 0.0 ? state u:s_witch picked
+  (event m_atch "frame") = 0 ? state
+  controls := gx:c_ontrols! window
+  pose := u:w_alk (3 d_rop state) c_at controls
+  _ := u:a_t (3 s_elect state) c_at 2.0 + (2 s_elect state) / 60.0
+  _ := camera gx:e_ye! (1 s_elect pose) c_at 1.6 c_at 1 d_rop pose
+  _ := (window c_at camera) gx:r_ender! items
+  0.0 c_at (1.0 + 2 s_elect state) c_at (3 s_elect state) c_at pose
+}
+
+final := 100000 'u:s_tep p_ower 0.0 0.0 64.0 c_at start c_at facing c_at 0.0
+_ := p_rint! "frames " c_at f_ormat f_loor 2 s_elect final
+_ := p_rint! "lights " c_at f_ormat f_loor 3 s_elect final
+_ := p_rint! "at " c_at f_ormat 3 d_rop final
+_ := gx:r_elease! window
+"done"

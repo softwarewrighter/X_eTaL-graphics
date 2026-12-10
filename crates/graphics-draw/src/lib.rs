@@ -6,4 +6,4 @@
 
 mod item;
 
-pub use item::{Item, ordered};
+pub use item::{Item, ordered, update_all};

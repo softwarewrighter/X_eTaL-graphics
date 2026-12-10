@@ -1,0 +1,16 @@
+[package]
+name = "graphics-lights"
+description = "A frame's point lights on the GPU: the lights and their cluster lists, bound for every lit shader"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+graphics-camera.workspace = true
+graphics-clusters.workspace = true
+graphics-metrics.workspace = true

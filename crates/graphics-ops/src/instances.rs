@@ -4,6 +4,7 @@
 //! posed a frame at a time.
 
 use graphics_instanced::{Instances, Rig};
+use graphics_rigs::Trees;
 use graphics_tree::Tree;
 use graphics_wgpu::FORMAT;
 
@@ -12,6 +13,16 @@ use crate::{Graphics, arrays};
 use arrays::Rows;
 
 impl Graphics {
+    /// The trees, with the GPU they are made on: load one from a GLB,
+    /// find a node by name, read back rest rows (graphics-rigs' Trees).
+    pub fn trees(&mut self) -> Trees<'_> {
+        Trees {
+            gpu: (&self.gpu.device, &self.gpu.queue, FORMAT),
+            materials: &self.materials,
+            rigs: &mut self.trees,
+        }
+    }
+
     /// Instances of the lit mesh `mesh`, a row each (none is allowed).
     pub fn instances_create(&mut self, mesh: i64, rows: &[f64]) -> Result<i64, String> {
         self.make_instances(mesh, Rows::parse(rows, false)?)

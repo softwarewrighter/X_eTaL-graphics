@@ -1,6 +1,6 @@
 number = 5
 slug = "rooms"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. The Quake tier (Saga 5 step 4, `05-rooms`): rooms from glT..."
 role = "production"
 context_files = []

@@ -1,0 +1,15 @@
+[package]
+name = "graphics-stage"
+description = "Lights, skies and sprays as the operations keep them: made from rows of Floats, changed and released by id"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+graphics-clusters.workspace = true
+graphics-effects.workspace = true
+graphics-ids.workspace = true
+graphics-lights.workspace = true

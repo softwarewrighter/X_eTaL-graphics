@@ -120,6 +120,35 @@
 ## none; the thing's id.
 "g_low! : int float -> int"             ffi:b_ind< "graphics/glow"
 
+## gx:l_ights! rows: a set of point lights, a row each (n by 7: x y z
+## radius r g b; meters, linear color, its strength included; none is
+## allowed). Each fades to nothing at its radius. Listed among a
+## frame's items (at most one set a frame), it lights every lit mesh,
+## grid, set and tree of the frame, by clustered forward shading: the
+## view is cut into clusters and a pixel shades with its cluster's
+## lights only, so hundreds of lights cost little more than a few.
+"l_ights! : float -> int"               ffi:b_ind< "graphics/lights"
+## set gx:r_elight! rows: the set's lights replaced (as many as given),
+## as moving lights are each frame. The set's id.
+"r_elight! : int float -> int"          ffi:b_ind< "graphics/relight"
+## set gx:s_un! strength: how strong the sun is in frames the set
+## lights (1 full, as with no lights; 0 none: rooms lit by their own
+## lights, nothing casting shadows yet). The set's id.
+"s_un! : int float -> int"              ffi:b_ind< "graphics/sun"
+## gx:s_ky! colors: a sky drawn behind everything, fading from the
+## zenith's color overhead to the horizon's and down to the ground's
+## (9 Floats, linear r g b each), with the sun where the light comes
+## from. Its id; list it among a frame's items.
+"s_ky! : float -> int"                  ffi:b_ind< "graphics/sky"
+## gx:s_pray! emitter: particles (13 Floats: x y z, rate a second, life
+## in seconds, speed, spread 0 straight up to 1 anywhere above, gravity
+## (below 0 lifts), size in meters, r g b alpha), drawn as soft spots
+## added to what is behind (fire, sparks, water). Its id, at time 0.
+"s_pray! : float -> int"                ffi:b_ind< "graphics/spray"
+## spray gx:a_t! seconds: the spray as it is that long after it
+## started; the same time draws the same particles. Its id.
+"a_t! : int float -> int"               ffi:b_ind< "graphics/at"
+
 ## gx:c_amera! @: a camera, at first the cube's view with no fog; its id.
 "c_amera! : unit -> int"                ffi:b_ind< "graphics/camera"
 ## camera gx:o_rbit! degrees: the turning cube's view -- an object at the
@@ -136,8 +165,11 @@
 "f_og! : int float -> int"              ffi:b_ind< "graphics/fog"
 
 ## (target c_at camera) gx:r_ender! items: clear the target and draw the
-## items -- meshes, grids, sprites, instances, trees -- in order, lit
-## ones through the camera (0: none, for flat items only); the draw calls made.
+## items -- meshes, grids, sprites, instances, trees, skies, sprays --
+## skies first, then the opaque ones in order, the translucent ones the
+## farthest first, sprays last; lit ones through the camera (0: none,
+## for flat items only) and by the set of lights listed among them, if
+## one is; the draw calls made.
 "r_ender! : int int -> int"             ffi:b_ind< "graphics/render"
 ## target gx:s_ave! path: the target's last frame as a PNG file; 1.
 "s_ave! : int text -> int"              ffi:b_ind< "graphics/save"

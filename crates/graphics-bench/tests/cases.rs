@@ -1,22 +1,33 @@
 //! The cases the bench runs and the JSON it writes.
 
-use graphics_bench::{BENCH_SCHEMA, BenchFile, COUNTS, CaseResult, Environment, Rows, cases};
+use graphics_bench::{
+    BENCH_SCHEMA, BenchFile, COUNTS, CaseResult, Environment, ROOM_LIGHTS, Rows, cases,
+};
 use graphics_wgpu::Scene;
 
 #[test]
-fn the_cases_are_the_scenes_then_the_field_at_each_count_and_rows() {
+fn the_cases_are_the_scenes_the_field_at_each_count_and_rows_then_the_rooms() {
     let names: Vec<String> = cases().iter().map(|c| c.name()).collect();
-    assert_eq!(names.len(), 3 + 2 * COUNTS.len());
+    assert_eq!(names.len(), 3 + 2 * COUNTS.len() + ROOM_LIGHTS.len());
     assert_eq!(
         &names[..4],
         ["triangle", "cube", "maze", "instancing-100-every"]
     );
-    assert_eq!(names.last().unwrap(), "instancing-100000-tenth");
-    assert!(
-        cases()
-            .iter()
-            .all(|c| (c.scene == Scene::Instancing) == (c.count > 0))
+    assert_eq!(names[2 + 2 * COUNTS.len()], "instancing-100000-tenth");
+    assert_eq!(
+        &names[3 + 2 * COUNTS.len()..],
+        ["rooms-16", "rooms-256", "rooms-1024"]
     );
+    let counted = |s: Scene| matches!(s, Scene::Instancing | Scene::Rooms);
+    assert!(cases().iter().all(|c| counted(c.scene) == (c.count > 0)));
+}
+
+#[test]
+fn a_rooms_case_moves_its_lights_with_the_frames() {
+    let rooms = *cases().last().unwrap();
+    assert_eq!(rooms.params(0).rooms.lights, 1024);
+    assert_eq!(rooms.params(90).rooms.time, 1.5);
+    assert_eq!(rooms.params(0).camera, Scene::Rooms.start().unwrap());
 }
 
 #[test]

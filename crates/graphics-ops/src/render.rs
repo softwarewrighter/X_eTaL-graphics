@@ -4,9 +4,11 @@
 //! request.
 
 use graphics_core::Error;
-use graphics_draw::{Item, ordered};
+use graphics_draw::{Item, ordered, update_all};
 use graphics_ids::{IdError, Kind};
 use graphics_image::{Rgba8, Size};
+use graphics_lights::Lights;
+use graphics_math::CameraUniforms;
 use graphics_metrics::FrameCounters;
 use graphics_scenes::Filter;
 use graphics_wgpu::{CLEAR, FORMAT, Gpu, Readback, depth_view, extent};
@@ -66,37 +68,68 @@ impl Graphics {
     /// farthest first; lit ones seen through `camera` (0: none, for flat
     /// items).
     pub fn scene_render(&mut self, target: i64, camera: i64, items: &[i64]) -> Result<(), String> {
-        let t = self.targets.get(target).map_err(|e| e.to_string())?;
+        let text = |e: IdError| e.to_string();
+        let size = self.targets.get(target).map_err(text)?.size;
         let camera = match camera {
             0 => None,
-            id => Some(self.cameras.get(id).map_err(|e| e.to_string())?),
+            id => Some(*self.cameras.get(id).map_err(text)?),
         };
+        let aspect = size.width as f32 / size.height as f32;
+        let background = [CLEAR.r, CLEAR.g, CLEAR.b].map(|c| c as f32);
+        let uniforms = camera.map(|c| c.uniforms(aspect, background));
+        let (lights, sent) = self.frame_lights(items, uniforms.as_ref())?;
         let mut drawn = Vec::new();
         for &id in items {
             drawn.extend(self.item(id)?);
         }
-        let aspect = t.size.width as f32 / t.size.height as f32;
-        let background = [CLEAR.r, CLEAR.g, CLEAR.b].map(|c| c as f32);
-        let uniforms = camera.map(|c| c.uniforms(aspect, background));
         let mut cost = FrameCounters {
             draw_calls: 0,
-            bytes_uploaded: self.pending,
+            bytes_uploaded: self.pending + sent,
         };
-        for item in &drawn {
-            let (Some(what), u) = (item.needs_camera(), uniforms) else {
-                continue;
-            };
-            let u = u.ok_or_else(|| format!("a {what} needs a camera (camera id 0 is none)"))?;
-            cost.bytes_uploaded += item.update(&self.gpu.queue, &u).bytes_uploaded;
-        }
+        cost.bytes_uploaded += update_all(&drawn, &self.gpu.queue, uniforms.as_ref())?;
+        let lights = match lights {
+            Some(id) => self.stage.lights.get(id).map_err(text)?,
+            None => &self.stage.none,
+        };
         let eye = uniforms.map_or([0.0; 3], |u| [u.eye[0], u.eye[1], u.eye[2]]);
+        let t = self.targets.get(target).map_err(text)?;
         let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
-        cost.draw_calls = draw(&mut encoder, t, &ordered(&drawn, eye));
+        cost.draw_calls = draw(&mut encoder, t, (&ordered(&drawn, eye), lights));
         self.gpu.queue.submit([encoder.finish()]);
         self.frames += 1;
         self.pending = 0;
         self.last = cost;
         self.show(target)
+    }
+
+    /// The set of lights `items` lists (at most one), its cluster lists
+    /// made for `camera`: its id and the bytes sent.
+    fn frame_lights(
+        &mut self,
+        items: &[i64],
+        camera: Option<&CameraUniforms>,
+    ) -> Result<(Option<i64>, u64), String> {
+        let listed: Vec<i64> = items
+            .iter()
+            .copied()
+            .filter(|&id| Kind::of(id) == Some(Kind::Lights))
+            .collect();
+        let id = match listed[..] {
+            [] => return Ok((None, 0)),
+            [id] => id,
+            _ => {
+                return Err(format!(
+                    "a frame lists at most one set of lights ({} listed)",
+                    listed.len()
+                ));
+            }
+        };
+        let camera = camera.ok_or("a set of lights needs a camera (camera id 0 is none)")?;
+        let lights = self.stage.lights.get_mut(id).map_err(|e| e.to_string())?;
+        let sent = lights
+            .update(&self.gpu.device, &self.gpu.queue, camera)
+            .bytes_uploaded;
+        Ok((Some(id), sent))
     }
 
     /// The pixels of `target`'s last frame.
@@ -126,14 +159,23 @@ impl Graphics {
                 "set of instances",
             )]),
             Some(Kind::Tree) => Ok(Item::tree(self.trees.get(id).map_err(text)?)),
+            // the frame's lights, bound rather than drawn
+            Some(Kind::Lights) => Ok(Vec::new()),
+            Some(Kind::Sky) => Ok(vec![Item::Sky(self.stage.skies.get(id).map_err(text)?)]),
+            Some(Kind::Spray) => Ok(vec![Item::Spray(self.stage.sprays.get(id).map_err(text)?)]),
             Some(kind) => Err(format!("id {id} is a {kind}, which cannot be drawn")),
             None => Err(text(IdError::NotAnId(id))),
         }
     }
 }
 
-/// One pass: clear, then each item; the draw calls it made.
-fn draw(encoder: &mut wgpu::CommandEncoder, t: &Target, items: &[&Item<'_>]) -> u32 {
+/// One pass: clear, bind the lights, then each item; the draw calls it
+/// made.
+fn draw(
+    encoder: &mut wgpu::CommandEncoder,
+    t: &Target,
+    (items, lights): (&[&Item<'_>], &Lights),
+) -> u32 {
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("operations pass"),
         color_attachments: &[Some(graphics_targets::color(&t.samples, &t.view, CLEAR))],
@@ -147,6 +189,7 @@ fn draw(encoder: &mut wgpu::CommandEncoder, t: &Target, items: &[&Item<'_>]) -> 
         }),
         ..Default::default()
     });
+    lights.bind(&mut pass);
     let filter = Filter::Linear;
     items
         .iter()

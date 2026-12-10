@@ -10,7 +10,7 @@ mod sprites;
 mod triangle;
 
 pub use blit::Blit;
-pub use graphics_scene::{FieldParams, Filter, Scene, SceneParams};
+pub use graphics_scene::{FieldParams, Filter, RoomsParams, Scene, SceneParams};
 pub use lit::LitMesh;
 pub use materials::{Materials, TEXTURE_SIDE};
 pub use sprite_art::{SPRITE_KINDS, sprite_image, sprite_size};

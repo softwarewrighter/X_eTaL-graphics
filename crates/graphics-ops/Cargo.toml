@@ -15,8 +15,10 @@ graphics-ids.workspace = true
 graphics-image.workspace = true
 graphics-targets.workspace = true
 graphics-instanced.workspace = true
+graphics-lights.workspace = true
 graphics-tree.workspace = true
 graphics-rigs.workspace = true
+graphics-stage.workspace = true
 graphics-draw.workspace = true
 graphics-math.workspace = true
 graphics-metrics.workspace = true
@@ -24,3 +26,7 @@ graphics-scenes.workspace = true
 graphics-wgpu.workspace = true
 glam.workspace = true
 wgpu.workspace = true
+
+[dev-dependencies]
+graphics-room-scene.workspace = true
+graphics-rooms.workspace = true

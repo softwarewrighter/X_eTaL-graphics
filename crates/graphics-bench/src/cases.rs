@@ -1,13 +1,17 @@
-//! What is measured: the scenes at their starts, and the instancing
-//! field at each count, every row sent a frame or a tenth of them.
+//! What is measured: the scenes at their starts, the instancing field
+//! at each count (every row sent a frame or a tenth of them), and the
+//! rooms with more and more moving lights.
 
 use std::fmt;
 use std::str::FromStr;
 
-use graphics_wgpu::{FieldParams, Filter, Scene, SceneParams};
+use graphics_wgpu::{FieldParams, Filter, RoomsParams, Scene, SceneParams};
 
 /// The instancing field's counts, as the demo's keys 1 to 4 pick them.
 pub const COUNTS: [usize; 4] = [100, 1000, 10_000, 100_000];
+
+/// The rooms' moving lights, a case each.
+pub const ROOM_LIGHTS: [usize; 3] = [16, 256, 1024];
 
 /// Which rows of the field are sent a frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,7 +21,8 @@ pub enum Rows {
 }
 
 /// One measured case: a scene, and for the instancing field its count
-/// and rows (count 0 for scenes without instances).
+/// and rows, for the rooms their moving lights (count 0 for the other
+/// scenes).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Case {
     pub scene: Scene,
@@ -25,8 +30,9 @@ pub struct Case {
     pub rows: Rows,
 }
 
-/// Every case, in the order they run: triangle, cube, maze, then the
-/// field from 100 to 100,000 cubes, every row then a tenth.
+/// Every case, in the order they run: triangle, cube, maze, the field
+/// from 100 to 100,000 cubes (every row then a tenth), then the rooms
+/// from 16 to 1,024 moving lights.
 pub fn cases() -> Vec<Case> {
     let still = |scene| Case {
         scene,
@@ -40,24 +46,33 @@ pub fn cases() -> Vec<Case> {
             rows,
         })
     });
+    let rooms = ROOM_LIGHTS.into_iter().map(|count| Case {
+        scene: Scene::Rooms,
+        count,
+        rows: Rows::Every,
+    });
     [Scene::Triangle, Scene::Cube, Scene::Maze]
         .map(still)
         .into_iter()
         .chain(field)
+        .chain(rooms)
         .collect()
 }
 
 impl Case {
-    /// Its name in results: the scene's, or instancing-COUNT-ROWS.
+    /// Its name in results: the scene's, instancing-COUNT-ROWS or
+    /// rooms-LIGHTS.
     pub fn name(&self) -> String {
         match self.scene {
             Scene::Instancing => format!("instancing-{}-{}", self.count, self.rows),
+            Scene::Rooms => format!("rooms-{}", self.count),
             scene => scene.to_string(),
         }
     }
 
     /// What frame `frame` draws, at 60 frames a second: the cube
-    /// turning, the field moving (its tenth changing each frame).
+    /// turning, the field moving (its tenth changing each frame), the
+    /// rooms' lights and sprays moving.
     pub fn params(&self, frame: u64) -> SceneParams {
         let seconds = frame as f64 / 60.0;
         let tenth = (self.rows == Rows::Tenth).then_some((frame % 10) as usize);
@@ -69,6 +84,10 @@ impl Case {
                 count: self.count.max(1),
                 time: seconds,
                 tenth,
+            },
+            rooms: RoomsParams {
+                lights: self.count,
+                time: seconds,
             },
         }
     }

@@ -6,7 +6,7 @@ use web_time::Instant;
 
 use graphics_core::Error;
 use graphics_image::save_png;
-use graphics_wgpu::{Frame, SceneParams};
+use graphics_wgpu::{Frame, RoomsParams, SceneParams};
 use winit::event::{ElementState, KeyEvent};
 use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::{Key, NamedKey};
@@ -37,6 +37,10 @@ impl App {
             camera: self.camera,
             filter: self.options.filter,
             field: field_at(self.field, self.frames, elapsed.as_secs_f64()),
+            rooms: RoomsParams {
+                time: elapsed.as_secs_f64(),
+                ..self.rooms
+            },
         };
         self.frames += 1;
         let Some(s) = &mut self.state else { return };

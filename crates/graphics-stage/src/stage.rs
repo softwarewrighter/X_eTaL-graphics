@@ -1,0 +1,36 @@
+//! The lights, skies and sprays of an open graphics, and the empty set
+//! of lights a frame without any binds.
+
+use graphics_effects::{Sky, Spray};
+use graphics_ids::{IdError, Kind, Registry};
+use graphics_lights::Lights;
+
+pub struct Stage {
+    pub lights: Registry<Lights>,
+    pub skies: Registry<Sky>,
+    pub sprays: Registry<Spray>,
+    /// No lights: bound when a frame lists none.
+    pub none: Lights,
+}
+
+impl Stage {
+    pub fn new(device: &wgpu::Device) -> Stage {
+        Stage {
+            lights: Registry::new(Kind::Lights),
+            skies: Registry::new(Kind::Sky),
+            sprays: Registry::new(Kind::Spray),
+            none: Lights::new(device),
+        }
+    }
+
+    /// Free `id` if it names a set of lights, a sky or a spray (None if
+    /// it names something else).
+    pub fn release(&mut self, id: i64) -> Option<Result<(), IdError>> {
+        match Kind::of(id)? {
+            Kind::Lights => Some(self.lights.release(id).map(drop)),
+            Kind::Sky => Some(self.skies.release(id).map(drop)),
+            Kind::Spray => Some(self.sprays.release(id).map(drop)),
+            _ => None,
+        }
+    }
+}

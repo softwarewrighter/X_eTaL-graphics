@@ -66,6 +66,10 @@ fn how_to_quit(scene: graphics_wgpu::Scene) -> &'static str {
         return "1 to 4: 100, 1000, 10000 or 100000 cubes; m: every row a frame or a tenth; \
                 Escape or close the window to quit";
     }
+    if scene == graphics_wgpu::Scene::Rooms {
+        return "1 to 4: 16, 64, 256 or 1024 moving lights; WASD or arrows move, the mouse \
+                looks; click to grab the cursor, Escape releases it, Escape again quits";
+    }
     match scene.start() {
         Some(_) => {
             "WASD or arrows move, Space and Shift rise and sink, the mouse looks; \
@@ -126,6 +130,7 @@ mod tests {
         assert!(how_to_quit(Scene::Walk).contains("WASD"));
         assert!(!how_to_quit(Scene::Cube).contains("WASD"));
         assert!(how_to_quit(Scene::Instancing).contains("1 to 4"));
+        assert!(how_to_quit(Scene::Rooms).contains("moving lights"));
     }
 
     #[test]

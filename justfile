@@ -73,6 +73,10 @@ info backend="auto": build
 render scene out size="512x512" backend="auto": build
     {{gfx}} --backend {{backend}} render {{scene}} --out {{out}} --size {{size}}
 
+# Write levels/rooms.glb from levels/rooms.map (the rooms scene's meshes)
+rooms-glb:
+    scripts/rooms-glb.sh
+
 # Rewrite the golden images from this host's renders (review the diff before committing)
 bless:
     XETAL_GFX_BLESS=1 cargo test -p graphics-wgpu --test offscreen

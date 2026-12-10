@@ -9,7 +9,9 @@ use graphics_metrics::FrameCounters;
 use crate::Gpu;
 use crate::readback::{Readback, extent};
 use graphics_instanced::Field;
+use graphics_lights::Lights;
 use graphics_math::{CameraUniforms, blocks_mesh, cube_mesh, grid_mesh, walk_blocks};
+use graphics_room_scene::RoomScene;
 use graphics_scenes::{LitMesh, Materials, Scene, SceneParams, Sprites, Triangle};
 use graphics_targets::Multisampled;
 
@@ -45,6 +47,11 @@ pub struct Renderer {
     maze: LitMesh,
     maze_sprites: Sprites,
     field: Field,
+    /// No point lights (the lit shaders' group 1).
+    lights: Lights,
+    /// The rooms scene (built from tested files in levels/; None only
+    /// if they were broken).
+    rooms: Option<RoomScene>,
     /// The samples each pass draws into, resolved into its target.
     samples: Multisampled,
     /// The color format the scenes' pipelines render to.
@@ -70,6 +77,8 @@ impl Renderer {
             walk: LitMesh::new(target, "walk", walk, &materials),
             maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
             maze_sprites: Sprites::new((&gpu.device, &gpu.queue, format), &sprites),
+            lights: Lights::new(&gpu.device),
+            rooms: RoomScene::new((&gpu.device, &gpu.queue, format), &materials).ok(),
             samples: Multisampled::new(format),
             format,
         }
@@ -85,6 +94,9 @@ impl Renderer {
         (color, depth, size): (&wgpu::TextureView, &wgpu::TextureView, Size),
         encoder: &mut wgpu::CommandEncoder,
     ) -> FrameCounters {
+        if scene == Scene::Rooms {
+            return self.encode_rooms(gpu, params, (color, depth, size), encoder);
+        }
         let aspect = size.width as f32 / size.height as f32;
         let first_person = params.camera.uniforms(aspect);
         let lit = match scene {
@@ -92,7 +104,7 @@ impl Renderer {
             Scene::Cube => Some((&self.cube, CameraUniforms::cube(params.angle_deg, aspect))),
             Scene::Walk => Some((&self.walk, first_person)),
             Scene::Maze => Some((&self.maze, first_person.with_fog(FOG, MAZE_FOG))),
-            Scene::Instancing => None,
+            Scene::Instancing | Scene::Rooms => None,
         };
         let sprites = (scene == Scene::Maze).then_some(&self.maze_sprites);
         let mut uploaded = match scene {
@@ -110,6 +122,7 @@ impl Renderer {
         }
         let samples = self.samples.view(&gpu.device, size);
         let mut pass = begin(encoder, (&samples, color), depth);
+        self.lights.bind(&mut pass);
         let mut draw_calls = match (&lit, scene) {
             (Some((mesh, _)), _) => mesh.draw(&mut pass, params.filter).draw_calls,
             (None, Scene::Instancing) => self.field.draw(&mut pass, params.filter).draw_calls,
@@ -121,6 +134,31 @@ impl Renderer {
         FrameCounters {
             draw_calls,
             bytes_uploaded: uploaded,
+        }
+    }
+
+    /// The rooms scene at `params`' time with its lights, as `encode`.
+    fn encode_rooms(
+        &mut self,
+        gpu: &Gpu,
+        params: SceneParams,
+        (color, depth, size): (&wgpu::TextureView, &wgpu::TextureView, Size),
+        encoder: &mut wgpu::CommandEncoder,
+    ) -> FrameCounters {
+        let camera = params
+            .camera
+            .uniforms(size.width as f32 / size.height as f32);
+        let Some(rooms) = &mut self.rooms else {
+            return FrameCounters::default();
+        };
+        let moved = (params.rooms.lights, params.rooms.time);
+        let sent = rooms.update((&gpu.device, &gpu.queue), moved, &camera);
+        let samples = self.samples.view(&gpu.device, size);
+        let mut pass = begin(encoder, (&samples, color), depth);
+        let eye = [camera.eye[0], camera.eye[1], camera.eye[2]];
+        FrameCounters {
+            draw_calls: rooms.draw(&mut pass, eye, params.filter),
+            bytes_uploaded: sent,
         }
     }
 

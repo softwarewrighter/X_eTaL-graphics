@@ -1,0 +1,20 @@
+[package]
+name = "graphics-room-scene"
+description = "The rooms scene on the GPU: levels/rooms.glb under a sky, lit by many moving point lights, with fire and a fountain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+graphics-draw.workspace = true
+graphics-effects.workspace = true
+graphics-gltf.workspace = true
+graphics-instanced.workspace = true
+graphics-lights.workspace = true
+graphics-math.workspace = true
+graphics-rigs.workspace = true
+graphics-rooms.workspace = true
+graphics-scenes.workspace = true

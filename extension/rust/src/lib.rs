@@ -18,6 +18,7 @@ use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
 use window::{controls, next, window};
 use xetal_ext_graphics_input as input;
+use xetal_ext_graphics_stage::{at, lights, relight, sky, spray, sun};
 use xetal_ext_graphics_state as state;
 use xetal_ext_graphics_trees::{gltf, node, pose, rest, tree};
 
@@ -45,11 +46,17 @@ xetal_ext_sdk::xetal_extension! {
         rest: 1, "Num a => a -> Float", "rest tree: the tree's rest transforms, n by 13 (a local row a node), the rows a pose by rows starts from.";
         material: 2, "(Num a, Num b) => a -> b -> Int", "id material metallic roughness [alpha]: glTF's metal-roughness for the lit mesh, grid or set of instances (each 0 to 1); below alpha 1 it is drawn blended, after the opaque things, the farthest first; the id.";
         glow: 2, "(Num a, Num b) => a -> b -> Int", "id glow r g b: light the lit mesh, grid or set of instances gives off (a set's times each row's color), added after lighting and before fog; 0 0 0 none; the id.";
+        lights: 1, "Num a => a -> Int", "lights rows (n by 7: x y z radius r g b; none is allowed): a set of point lights, each fading to nothing at its radius (meters); a frame drawn with it in its items is lit by them through clustered forward shading (at most one set a frame); its id.";
+        relight: 2, "(Num a, Num b) => a -> b -> Int", "set relight rows (n by 7): the set's lights replaced (as many as given); the set's id.";
+        sun: 2, "(Num a, Num b) => a -> b -> Int", "set sun strength: how strong the sun is in frames lit by the set (1 full, as without lights; 0 out); the set's id.";
+        sky: 1, "Num a => a -> Int", "sky colors (9: zenith, horizon, ground, r g b each, linear): a sky drawn behind everything, with the sun where the lights' sun is; its id.";
+        spray: 1, "Num a => a -> Int", "spray emitter (13: x y z rate life speed spread gravity size r g b alpha): particles born at the rate (a second), living life seconds, thrown at the speed within the spread (0 straight up, 1 anywhere above), pulled down by gravity (below 0, lifted), growing from the size, fading from alpha; drawn added to what is behind, at time 0; its id.";
+        at: 2, "(Num a, Num b) => a -> b -> Int", "spray at seconds: the spray as it is that long after it started (the same time draws the same particles); its id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";
         eye: 2, "(Num a, Num b) => a -> b -> Int", "camera eye x y z yaw pitch: a first-person camera (meters, degrees).";
         fog: 2, "(Num a, Num b) => a -> b -> Int", "camera fog density: fog toward the background (0 none).";
-        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances, trees) in order; the draw calls made.";
+        render: 2, "(Num a, Num b) => a -> b -> Int", "(target camera) render items: clear the target and draw the items (meshes, grids, sprites, instances, trees, skies, sprays; a set of lights lights them) in order; the draw calls made.";
         save: 2, "Num a => a -> Char -> Int", "target save path: the target's last frame as a PNG.";
         window: 2, "Num a => Char -> a -> Int", "title window width height: a target shown in a window that size (points); its id. Release it to close.";
         next: 1, "Num a => a -> Char", "window next: the next event (frame, key NAME, click left|right X Y, resize W H, close), waiting at most until the next frame.";

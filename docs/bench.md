@@ -15,6 +15,7 @@ runs from different machines and drivers can be laid side by side.
 | maze | the maze from its start, walls and sprites |
 | instancing-N-every | the field of N cubes (100, 1,000, 10,000, 100,000), every row computed and sent |
 | instancing-N-tenth | the same field, a tenth of the rows sent a frame (a different tenth each frame) |
+| rooms-N | the rooms from their start, under the sky, with N moving point lights (16, 256, 1,024) and the braziers', fire and the fountain moving; the lights' cluster lists made and sent each frame |
 
 The field is the instancing demo's: each cube's row (place, turn,
 size, color) is computed on the CPU each frame and copied to the GPU,
@@ -95,6 +96,27 @@ just bench-xtl vulkan          # clones X_eTaL and X_eTaL-extensions at their pi
 built from. Times are milliseconds a frame.
 
 ## What was found
+
+### The rooms (2026-12-10)
+
+super.local, 960x720, 4 samples a pixel, offscreen (Rust; mean ms a
+frame, each waited for). The rest of the cases were run too; their
+numbers are in the JSON beside these (bench/results/20261210T*).
+
+| Case | Metal | Vulkan, KosmicKrisp | Vulkan, MoltenVK | Bytes a frame |
+| ---- | ----: | ----: | ----: | ----: |
+| rooms-16 | 1.17 | 1.14 | 1.76 | 53,537 |
+| rooms-256 | 2.73 | 2.64 | 2.96 | 287,290 |
+| rooms-1024 | 6.40 | 6.86 | 6.32 | 1,033,576 |
+
+- 1,024 moving lights still draw at about 150 frames a second on all
+  three drivers; 64 times the lights cost about 5.5 times the frame.
+- Most of what is sent is the clusters' light lists, made on the CPU
+  each frame (16 x 9 x 24 clusters); at 1,024 lights that is about
+  1 MB a frame. Making the lists on the GPU (a compute pass) is where
+  to look if more lights are wanted.
+
+### The field and the first scenes (2026-12-05)
 
 super.local (Mac Studio, Apple M1 Ultra, macOS 27.2), 2026-12-05,
 commit 02364e2, 960x720, 4 samples a pixel. The screen was being shared

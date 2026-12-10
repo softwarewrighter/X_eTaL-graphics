@@ -319,3 +319,38 @@ fn materials_set_in_xetal_draw_the_materials_goldens() {
     check("materials-spheres", backend, &at("spheres"));
     check("materials-glass", backend, &at("glass"));
 }
+
+#[test]
+fn the_rooms_demo_draws_the_goldens_picks_lights_and_walks() {
+    let dir = scratch("05-rooms");
+    std::os::unix::fs::symlink(root().join("levels"), dir.join("levels")).unwrap();
+    // on the backend XETAL_GFX_BACKEND names, as the Rust goldens take it
+    let backend = std::env::var("XETAL_GFX_BACKEND").unwrap_or_else(|_| "auto".into());
+    let program = std::fs::read_to_string(root().join("demos/05-rooms.xtl"))
+        .unwrap()
+        .replace("gx:o_pen! \"auto\"", &format!("gx:o_pen! \"{backend}\""));
+    let copy = dir.join("05-rooms.xtl");
+    std::fs::write(&copy, program).unwrap();
+    // A frame; 256 moving lights; a step east; then 1,024 and a frame.
+    let events = "frame,key 3,frame,keydown w,frame,keyup w,key 4,frame,key q";
+    let Some(out) = run_demo(copy.to_str().unwrap(), &dir, events) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..6],
+        [
+            "256 moving lights",
+            "1024 moving lights",
+            "frames 4",
+            "lights 1024",
+            "at 3.066666666666667 9.0 90.0 0.0"
+        ],
+        "{out}"
+    );
+    for name in ["start", "courtyard"] {
+        let path = dir.join(format!("work/demos/05-rooms-{name}.png"));
+        check(&format!("rooms-{name}"), backend, &path);
+    }
+}

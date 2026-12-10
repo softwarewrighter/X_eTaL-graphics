@@ -4,12 +4,16 @@
 use std::fmt;
 use std::str::FromStr;
 
+use glam::Vec3;
 use graphics_math::{FirstPerson, Level};
+use graphics_rooms::RoomMap;
 
 use crate::Filter;
 
 /// The maze scene's map (an original level).
 const MAZE: &str = include_str!("../../../levels/maze.map");
+/// The rooms scene's map (levels/rooms.glb is made from it).
+const ROOMS: &str = include_str!("../../../levels/rooms.map");
 
 /// A scene the renderer can draw.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +26,9 @@ pub enum Scene {
     Maze,
     /// A field of cubes, bobbing and turning, drawn instanced.
     Instancing,
+    /// Rooms from glTF under a sky, lit by many moving point lights,
+    /// with fire and a fountain, walked through in first person.
+    Rooms,
 }
 
 /// What changes a scene from frame to frame.
@@ -35,6 +42,25 @@ pub struct SceneParams {
     pub filter: Filter,
     /// The instancing scene's field.
     pub field: FieldParams,
+    /// The rooms scene's lights and time.
+    pub rooms: RoomsParams,
+}
+
+/// The rooms scene's moving lights (the braziers' are always there),
+/// and the seconds since they started moving.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RoomsParams {
+    pub lights: usize,
+    pub time: f64,
+}
+
+impl Default for RoomsParams {
+    fn default() -> Self {
+        RoomsParams {
+            lights: 64,
+            time: 0.0,
+        }
+    }
 }
 
 /// The instancing scene's field (graphics-arrays' `field`): how many
@@ -59,12 +85,13 @@ impl Default for FieldParams {
 }
 
 impl Scene {
-    pub const ALL: [Scene; 5] = [
+    pub const ALL: [Scene; 6] = [
         Scene::Triangle,
         Scene::Cube,
         Scene::Walk,
         Scene::Maze,
         Scene::Instancing,
+        Scene::Rooms,
     ];
 
     pub fn name(self) -> &'static str {
@@ -74,6 +101,7 @@ impl Scene {
             Scene::Walk => "walk",
             Scene::Maze => "maze",
             Scene::Instancing => "instancing",
+            Scene::Rooms => "rooms",
         }
     }
 
@@ -82,6 +110,10 @@ impl Scene {
         match self {
             Scene::Walk => Some(FirstPerson::default()),
             Scene::Maze => Scene::Maze.level().map(|level| level.start),
+            Scene::Rooms => RoomMap::parse(ROOMS).ok().map(|m| {
+                let (at, yaw) = m.start;
+                FirstPerson::new(Vec3::from_array(at), yaw, 0.0)
+            }),
             Scene::Triangle | Scene::Cube | Scene::Instancing => None,
         }
     }
@@ -90,6 +122,7 @@ impl Scene {
     pub fn level(self) -> Option<Level> {
         match self {
             Scene::Maze => Level::parse(MAZE).ok(),
+            Scene::Rooms => Level::parse(&RoomMap::parse(ROOMS).ok()?.level_text()).ok(),
             _ => None,
         }
     }

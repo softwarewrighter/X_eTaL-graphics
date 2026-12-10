@@ -630,6 +630,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-clusters"
+version = "0.1.0"
+dependencies = [
+ "glam",
+]
+
+[[package]]
 name = "graphics-controls"
 version = "0.1.0"
 
@@ -645,6 +652,7 @@ dependencies = [
 name = "graphics-draw"
 version = "0.1.0"
 dependencies = [
+ "graphics-effects",
  "graphics-instanced",
  "graphics-math",
  "graphics-metrics",
@@ -655,6 +663,19 @@ dependencies = [
 [[package]]
 name = "graphics-driver"
 version = "0.1.0"
+
+[[package]]
+name = "graphics-effects"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "graphics-camera",
+ "graphics-metrics",
+ "graphics-scenes",
+ "graphics-targets",
+ "wgpu",
+]
 
 [[package]]
 name = "graphics-gltf"
@@ -683,11 +704,24 @@ dependencies = [
  "bytemuck",
  "glam",
  "graphics-arrays",
+ "graphics-lights",
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
  "graphics-targets",
  "graphics-tree",
+ "wgpu",
+]
+
+[[package]]
+name = "graphics-lights"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "graphics-camera",
+ "graphics-clusters",
+ "graphics-metrics",
  "wgpu",
 ]
 
@@ -720,10 +754,12 @@ dependencies = [
  "graphics-ids",
  "graphics-image",
  "graphics-instanced",
+ "graphics-lights",
  "graphics-math",
  "graphics-metrics",
  "graphics-rigs",
  "graphics-scenes",
+ "graphics-stage",
  "graphics-targets",
  "graphics-tree",
  "graphics-wgpu",
@@ -752,10 +788,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-room-scene"
+version = "0.1.0"
+dependencies = [
+ "graphics-draw",
+ "graphics-effects",
+ "graphics-gltf",
+ "graphics-instanced",
+ "graphics-lights",
+ "graphics-math",
+ "graphics-rigs",
+ "graphics-rooms",
+ "graphics-scenes",
+ "wgpu",
+]
+
+[[package]]
+name = "graphics-rooms"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "graphics-clusters",
+ "serde_json",
+]
+
+[[package]]
 name = "graphics-scene"
 version = "0.1.0"
 dependencies = [
+ "glam",
  "graphics-math",
+ "graphics-rooms",
 ]
 
 [[package]]
@@ -764,6 +827,7 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "graphics-image",
+ "graphics-lights",
  "graphics-math",
  "graphics-metrics",
  "graphics-scene",
@@ -774,6 +838,17 @@ dependencies = [
 [[package]]
 name = "graphics-size"
 version = "0.1.0"
+
+[[package]]
+name = "graphics-stage"
+version = "0.1.0"
+dependencies = [
+ "graphics-clusters",
+ "graphics-effects",
+ "graphics-ids",
+ "graphics-lights",
+ "wgpu",
+]
 
 [[package]]
 name = "graphics-targets"
@@ -799,9 +874,11 @@ dependencies = [
  "graphics-core",
  "graphics-image",
  "graphics-instanced",
+ "graphics-lights",
  "graphics-math",
  "graphics-metrics",
  "graphics-probe",
+ "graphics-room-scene",
  "graphics-scenes",
  "graphics-targets",
  "pollster",
@@ -2919,6 +2996,7 @@ dependencies = [
  "graphics-ops",
  "wgpu",
  "xetal-ext-graphics-input",
+ "xetal-ext-graphics-stage",
  "xetal-ext-graphics-state",
  "xetal-ext-graphics-trees",
  "xetal-ext-loader",
@@ -2933,6 +3011,15 @@ dependencies = [
  "graphics-ops",
  "wgpu",
  "xetal-ext-ui",
+]
+
+[[package]]
+name = "xetal-ext-graphics-stage"
+version = "0.1.0"
+dependencies = [
+ "graphics-ops",
+ "xetal-ext-graphics-state",
+ "xetal-ext-sdk",
 ]
 
 [[package]]

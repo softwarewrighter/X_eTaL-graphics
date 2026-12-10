@@ -1,0 +1,13 @@
+[package]
+name = "xetal-ext-graphics-stage"
+version = "0.1.0"
+description = "The graphics extension's point lights, skies and sprays"
+edition = "2024"
+license = "MIT"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-graphics"
+
+[dependencies]
+graphics-ops = { path = "../../../crates/graphics-ops" }
+xetal-ext-graphics-state = { path = "../state" }
+xetal-ext-sdk = { path = "../../../work/extensions/crates/xetal-ext-sdk" }

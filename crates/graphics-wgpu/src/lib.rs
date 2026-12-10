@@ -14,7 +14,7 @@ pub use gpu::{Display, Gpu};
 pub use graphics_probe::{
     capabilities_of, features_of, key_limits_of, probe, probe_backends, wgpu_backends,
 };
-pub use graphics_scenes::{Blit, FieldParams, Filter, Scene, SceneParams};
+pub use graphics_scenes::{Blit, FieldParams, Filter, RoomsParams, Scene, SceneParams};
 pub use readback::{Readback, extent, wait};
 pub use render::{CLEAR, DEPTH_FORMAT, FORMAT, Renderer, depth_view, render};
 pub use surface::{Frame, WindowSurface};
