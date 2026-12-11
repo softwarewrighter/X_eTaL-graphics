@@ -37,7 +37,7 @@ fn main() -> ExitCode {
     xetal_grid::set_ascii(cli.ascii);
     xetal_grid::set_boxed(cli.boxed);
     xetal_system::set_flags(cli.cfg.clone());
-    let command = cli::command(cli.command, cli.script);
+    let command = cli::command(cli.command, cli.script, cli.script_args);
     cli::install_store(cli.draw, cli.events, &command, registry);
     // The program runs on a thread of its own; this (the main) thread
     // serves its windows, and does nothing unless it opens one.

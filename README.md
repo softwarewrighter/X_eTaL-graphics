@@ -423,7 +423,8 @@ X_eTaL-extensions at the commits in `XETAL_COMMIT` and
 just pins             # clone both at their pinned commits into work/
 just extension        # check and test the package (loaded both ways)
 just extension build  # the shared library only
-just xetal-x          # xetal-x, the host, from the pins (prints its path)
+just xetal-x          # xetal-x, the host, from the pins (only on the extensions' own X_eTaL)
+just repin-xetal      # move XETAL_COMMIT to X_eTaL's main (it may run ahead of the extensions' pin)
 ```
 
 Many copies of one mesh go in one call and draw in one draw, a row

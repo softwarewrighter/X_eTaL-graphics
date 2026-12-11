@@ -12,6 +12,14 @@ bcdd3530 (the same commit is XETAL_COMMIT here). `just pins` clones
 both into work/ and builds the extension SDK and loader; `just pins
 --check` (in the gate) checks that the two pins pair.
 
+Since 2026-12-11 (the user's go): XETAL_COMMIT is c8b09e7a, ahead of
+the extensions' bcdd3530, for `d_ata<`, `.xtln` and `[]ARGS`
+(try-forma's ask T7). `just pins --check` holds that the extensions'
+X_eTaL is ours or an ancestor of it; their SDK and loader build on
+ours, their host xetal-x does not (its main.rs predates X_eTaL's
+`Run { args }` and `Drawing::new(.., script)`), so xetal-xg stands in
+for it. `just repin-xetal` moves the pin again.
+
 Paths below are in X_eTaL-extensions at ecf574e4 unless marked
 X_eTaL.
 
@@ -137,6 +145,9 @@ evaluator's public Rust types change" for every crate built on
 X_eTaL's crates (docs/xetal-asks.md:28); a graphics host built on
 xetal-ext-values or xetal-store is one. X_eTaL has not taken E14 in
 yet (X_eTaL asks.toml lists E1-E8).
+
+Found since (2026-12-11): the pins no longer pair; see "Pins" above.
+When X_eTaL-extensions moves its own pin, xetal-x builds again.
 
 - **Ask G5** (X_eTaL-extensions): count a downstream host (this
   repository) among E14's crates, and say in CHANGES.md when a pin

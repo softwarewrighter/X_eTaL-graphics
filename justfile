@@ -25,11 +25,15 @@ build-windows:
 pins *args="":
     scripts/pins.sh {{args}}
 
+# Move XETAL_COMMIT to a newer X_eTaL: ../X_eTaL's origin/main, or the ref given (just repin-xetal REF)
+repin-xetal *args="":
+    scripts/repin-xetal.sh {{args}}
+
 # The graphics extension package: pins, fmt, clippy, its loader tests (just extension build: the library only)
 extension *args="":
     scripts/extension.sh {{args}}
 
-# Build xetal-x (X_eTaL-extensions' host) from the pins; prints its path
+# Build xetal-x (X_eTaL-extensions' host) from the pins; prints its path (only while XETAL_COMMIT is the extensions' own)
 xetal-x:
     scripts/xetal-x.sh
 

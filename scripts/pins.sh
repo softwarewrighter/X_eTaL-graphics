@@ -6,7 +6,9 @@
 #                            there, as its scripts/xetal.sh does), check they pair
 #                            and are unedited, and build the extension SDK and loader
 #   scripts/pins.sh --check  check the pins only (for the gate): both name real
-#                            commits, and the pinned extensions pin our XETAL_COMMIT;
+#                            commits, and the X_eTaL the pinned extensions pin is
+#                            XETAL_COMMIT or an ancestor of it (ours may run ahead:
+#                            the extensions' SDK and loader must still build on it);
 #                            skips when ../X_eTaL-extensions is not checked out
 # Clones come from the sibling checkouts (../X_eTaL, ../X_eTaL-extensions) when
 # they hold the commit, else from GitHub. The pinned copies are never edited:
@@ -20,6 +22,18 @@ xetal_pin=$(cat XETAL_COMMIT)
 # the commit a pinned checkout of extensions pins X_eTaL at
 paired() { git -C "$1" show "$ext_pin:XETAL_COMMIT" | tr -d '[:space:]'; }
 
+# ahead REPO WANT: XETAL_COMMIT is WANT (the extensions' X_eTaL) or after it
+ahead() {
+    git -C "$1" cat-file -e "$xetal_pin^{commit}" 2>/dev/null || {
+        echo "pins: XETAL_COMMIT $xetal_pin is not in $1 (git -C $1 fetch)" >&2
+        exit 1
+    }
+    git -C "$1" merge-base --is-ancestor "$2" "$xetal_pin" || {
+        echo "pins: extensions $ext_pin pins X_eTaL $2, which XETAL_COMMIT $xetal_pin is not at or after" >&2
+        exit 1
+    }
+}
+
 if [ "${1:-}" = --check ]; then
     sibling=../X_eTaL-extensions
     if [ ! -d "$sibling/.git" ]; then
@@ -31,11 +45,9 @@ if [ "${1:-}" = --check ]; then
         exit 1
     }
     want=$(paired "$sibling")
-    [ "$want" = "$xetal_pin" ] || {
-        echo "pins: extensions $ext_pin pins X_eTaL $want, XETAL_COMMIT says $xetal_pin" >&2
-        exit 1
-    }
-    echo "pins: ok (extensions ${ext_pin:0:8} pins X_eTaL ${xetal_pin:0:8})"
+    [ -d ../X_eTaL/.git ] || { echo "pins: SKIP (no ../X_eTaL checkout)"; exit 0; }
+    ahead ../X_eTaL "$want"
+    echo "pins: ok (extensions ${ext_pin:0:8} pins X_eTaL ${want:0:8}; ours ${xetal_pin:0:8})"
     exit 0
 fi
 
@@ -48,6 +60,9 @@ clone_at() {
         git clone -q "$from" "$dir"
     fi
     git -C "$dir" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$dir" fetch -q "$url"
+    # Cargo.lock is rewritten by a build when XETAL_COMMIT runs ahead of
+    # the extensions' own pin; it is put back, never counted as an edit
+    git -C "$dir" checkout -q -- Cargo.lock 2>/dev/null || true
     git -C "$dir" checkout -q --detach "$commit"
     [ -z "$(git -C "$dir" status --porcelain)" ] || {
         echo "pins: $dir has edits; pinned copies are never edited" >&2
@@ -60,9 +75,8 @@ clone_at work/extensions ../X_eTaL-extensions https://github.com/softwarewrighte
 mkdir -p work/extensions/work
 clone_at work/extensions/work/xetal ../X_eTaL https://github.com/softwarewrighter/X_eTaL.git "$xetal_pin"
 want=$(paired work/extensions)
-[ "$want" = "$xetal_pin" ] || {
-    echo "pins: extensions $ext_pin pins X_eTaL $want, XETAL_COMMIT says $xetal_pin" >&2
-    exit 1
-}
+git -C work/extensions/work/xetal cat-file -e "$want^{commit}" 2>/dev/null ||
+    git -C work/extensions/work/xetal fetch -q https://github.com/softwarewrighter/X_eTaL.git
+ahead work/extensions/work/xetal "$want"
 (cd work/extensions && cargo check -q -p xetal-ext-sdk -p xetal-ext-loader)
 echo "pins: ok: work/extensions at ${ext_pin:0:8}, its work/xetal at ${xetal_pin:0:8}; SDK and loader build"

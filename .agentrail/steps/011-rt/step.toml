@@ -1,8 +1,0 @@
-number = 11
-slug = "rt"
-status = "pending"
-description = "Host: super.local, then the M3 Pro and the Arch machine. Ray tracing where th..."
-role = "production"
-context_files = []
-created_at = "2026-12-09T12:09:31"
-commits = []

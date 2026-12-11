@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-11
+
+- 14:14 `build` X_eTaL repinned to c8b09e7a, ahead of X_eTaL-extensions' bcdd3530 (try-forma's ask T7): `d_ata<`, `.xtln` and `[]ARGS` in xetal-xg (host/tests/args.rs); the pin check is an ancestor check; `just repin-xetal`; the facade's types pinned through xetal-xg.
+
 Every commit, newest first, grouped by day in Pacific time, as committed.
 
 Categories: `feat` new capability, `fix` a bug or wrong behavior,
