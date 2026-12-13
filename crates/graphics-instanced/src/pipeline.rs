@@ -3,7 +3,6 @@
 //! or a full transform (x y z, a quaternion, three scales, r g b).
 
 use graphics_arrays::row_bytes;
-use graphics_lights::Lights;
 use graphics_math::Vertex;
 use graphics_scenes::{Materials, surface_states};
 
@@ -14,14 +13,14 @@ const SHADER: &str = concat!(
 );
 
 /// A lit mesh's vertex (lit.wgsl's layout).
-const VERTEX: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
+pub const VERTEX: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
     0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Uint32
 ];
 /// A row: x y z, yaw, scale, r g b.
-const YAW: [wgpu::VertexAttribute; 4] =
+pub const YAW: [wgpu::VertexAttribute; 4] =
     wgpu::vertex_attr_array![5 => Float32x3, 6 => Float32, 7 => Float32, 8 => Float32x3];
 /// A full-transform row: x y z, a quaternion, three scales, r g b.
-const TRANSFORM: [wgpu::VertexAttribute; 4] =
+pub const TRANSFORM: [wgpu::VertexAttribute; 4] =
     wgpu::vertex_attr_array![5 => Float32x3, 6 => Float32x4, 7 => Float32x3, 8 => Float32x3];
 
 /// The opaque and blended pipelines for rows of the layout `full`
@@ -35,7 +34,7 @@ pub(crate) fn pipelines(
     let layout = Materials::layout(device);
     let shared = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("instanced"),
-        bind_group_layouts: &[Some(&layout), Some(&Lights::layout(device))],
+        bind_group_layouts: &[Some(&layout), Some(&graphics_lights::layout(device))],
         immediate_size: 0,
     });
     let both = [false, true].map(|blend| pipeline(device, (format, &shared), full, blend));

@@ -1,7 +1,8 @@
 //! The rooms scene offscreen (levels/rooms.glb under a sky, lit by
 //! moving point lights through clustered forward shading, fire and a
-//! fountain): fixed views at fixed times against their goldens, and the
-//! same time drawing the same picture.
+//! fountain; the sun and the braziers' lights casting shadows): fixed
+//! views at fixed times against their goldens, the shadows where the
+//! sun puts them, and the same time drawing the same picture.
 
 mod common;
 
@@ -15,7 +16,11 @@ fn draw(camera: FirstPerson, lights: usize, time: f64) -> Option<(Rgba8, &'stati
     let gpu = gpu()?;
     let params = SceneParams {
         camera,
-        rooms: RoomsParams { lights, time },
+        rooms: RoomsParams {
+            lights,
+            time,
+            shadows: true,
+        },
         ..Default::default()
     };
     let img = render(&gpu, Scene::Rooms, Size::new(320, 180), params).unwrap();
@@ -72,4 +77,31 @@ fn the_same_time_draws_the_same_picture_and_time_moves_it() {
     let (c, _) = draw(start(), 64, 3.0).unwrap();
     assert!(a.data == b.data, "the same time drew differently");
     assert!(a.data != c.data, "the lights did not move");
+}
+
+#[test]
+fn the_sun_casts_the_walls_and_fountain_onto_the_courtyard() {
+    // above the doorway, looking down at the courtyard, braziers alone
+    let view = FirstPerson::new(Vec3::new(7.0, 2.3, 15.5), 180.0, -40.0);
+    let Some((img, _)) = draw(view, 0, 2.0) else {
+        return;
+    };
+    let light = |x: u32, y: u32| {
+        let at = ((y * img.size.width + x) * 4) as usize;
+        img.data[at..at + 3]
+            .iter()
+            .map(|&c| u32::from(c))
+            .sum::<u32>()
+    };
+    check("rooms-shadows", view, 0, 2.0);
+    // the floor along the east wall and the pool beside the fountain,
+    // in their shadows, against the sunlit floor by the doorway
+    let sun = light(160, 110);
+    for (x, y) in [(10, 45), (160, 50)] {
+        let shade = light(x, y);
+        assert!(
+            shade * 3 < sun * 2,
+            "({x}, {y}): shadow {shade}, sunlit {sun}"
+        );
+    }
 }

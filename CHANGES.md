@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- 19:17 `feat` Shadows: the sun's three cascades and up to 8 lights' six faces as depth maps (graphics-cascades, graphics-lights' ShadowMaps, graphics-shadows, lib/lights.wgsl), `gx:s_hadows!`; the rooms at the full sun with the braziers' lights casting and the wall cells capped; goldens rooms-start, -courtyard, -1024 re-blessed, rooms-shadows new, on Metal, KosmicKrisp, MoltenVK from Rust, the operations and X_eTaL; bench case rooms-256-unshadowed; demo key h.
 - 17:00 `chore` agentrail: Saga 5 step 7 (extensions-repin) complete.
 - 17:00 `build` EXTENSIONS_COMMIT to X_eTaL-extensions a94d3824, which pins X_eTaL c8b09e7a as we do: the pins pair again; xetal-x builds and pins the facade's types again.
 

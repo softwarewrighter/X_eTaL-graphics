@@ -1,39 +1,26 @@
 //! The lights' buffers and bind group: set, updated for a camera each
-//! frame, bound before lit things draw.
+//! frame, bound before lit things draw; and their shadow maps.
 
-use bytemuck::{Pod, Zeroable};
-use glam::Mat4;
+use bytemuck::Zeroable;
+use glam::{Mat4, Vec3};
 use graphics_camera::CameraUniforms;
-use graphics_clusters::{CLUSTERS, PointLight, SLICES, TILES_X, TILES_Y, Z_FAR, Z_NEAR, assign};
+use graphics_cascades::{faces, sun_cascades};
+use graphics_clusters::{CLUSTERS, PointLight, assign};
 use graphics_metrics::FrameCounters;
 
-use crate::buffers::{buffer, group};
+use crate::buffers::{buffer, group, write};
+use crate::frame::{Frame, Light, frame, lights};
+use crate::maps::{MOST_CASTERS, SUN_SIZE, ShadowMaps};
 
-/// What lights.wgsl reads first: the view-projection the clusters were
-/// made for, the light count and the grid, how slices deepen.
-#[repr(C)]
-#[derive(Clone, Copy, Pod, Zeroable)]
-struct Frame {
-    view_projection: [[f32; 4]; 4],
-    /// lights, tiles across, tiles up, slices
-    count: [u32; 4],
-    /// the nearest slice's depth, slices per natural log of depth, how
-    /// much the sun is dimmed (0 not at all, 1 out)
-    depth: [f32; 4],
-}
-
-/// One light as lights.wgsl reads it: x y z radius, r g b 0.
-#[repr(C)]
-#[derive(Clone, Copy, Pod, Zeroable)]
-struct Light {
-    place: [f32; 4],
-    color: [f32; 4],
-}
+/// Toward the sun, as lib/shade.wgsl and the sky have it.
+pub const SUN: [f32; 3] = [0.4, 0.8, 0.6];
 
 pub struct Lights {
     list: Vec<PointLight>,
     /// How strong the sun is with these lights (1 full, 0 out).
     pub sun: f32,
+    /// What casts shadows, and the maps they are drawn into.
+    pub maps: ShadowMaps,
     frame: wgpu::Buffer,
     lights: wgpu::Buffer,
     ranges: wgpu::Buffer,
@@ -42,32 +29,7 @@ pub struct Lights {
 }
 
 impl Lights {
-    /// The layout lit pipelines take as group 1: the frame (0), the
-    /// lights (1), the clusters' ranges (2) and light numbers (3).
-    pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
-        let entry = |binding, ty| wgpu::BindGroupLayoutEntry {
-            binding,
-            visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Buffer {
-                ty,
-                has_dynamic_offset: false,
-                min_binding_size: None,
-            },
-            count: None,
-        };
-        let read = wgpu::BufferBindingType::Storage { read_only: true };
-        device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("lights"),
-            entries: &[
-                entry(0, wgpu::BufferBindingType::Uniform),
-                entry(1, read),
-                entry(2, read),
-                entry(3, read),
-            ],
-        })
-    }
-
-    /// No lights (a lit shader adds nothing).
+    /// No lights and no shadows (a lit shader adds nothing).
     pub fn new(device: &wgpu::Device) -> Self {
         let storage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;
         let frame = buffer(
@@ -78,10 +40,12 @@ impl Lights {
         let lights = buffer(device, bytemuck::bytes_of(&Light::zeroed()), storage);
         let ranges = buffer(device, &vec![0u8; CLUSTERS * 8], storage);
         let indices = buffer(device, &[0u8; 4], storage);
-        let group = group(device, [&frame, &lights, &ranges, &indices]);
+        let maps = ShadowMaps::new(device, false, 0);
+        let group = group(device, [&frame, &lights, &ranges, &indices], &maps);
         Lights {
             list: Vec::new(),
             sun: 1.0,
+            maps,
             frame,
             lights,
             ranges,
@@ -97,16 +61,13 @@ impl Lights {
         queue: &wgpu::Queue,
         list: Vec<PointLight>,
     ) -> u64 {
-        let gpu: Vec<Light> = list
-            .iter()
-            .map(|l| Light {
-                place: [l.position[0], l.position[1], l.position[2], l.radius],
-                color: [l.color[0], l.color[1], l.color[2], 0.0],
-            })
-            .collect();
+        let gpu = lights(&list);
         self.list = list;
         let bytes: &[u8] = bytemuck::cast_slice(&gpu);
-        self.write(device, queue, bytes, Slot::Lights)
+        if write((device, queue), &mut self.lights, bytes) {
+            self.regroup(device);
+        }
+        bytes.len() as u64
     }
 
     /// How many lights there are.
@@ -114,46 +75,50 @@ impl Lights {
         self.list.len()
     }
 
-    /// Make and send the clusters' lists for `camera` (before the pass);
-    /// nothing with no lights.
+    /// Whether the sun casts shadows, and how many of the lights do (the
+    /// first ones; at most MOST_CASTERS): new maps for them.
+    pub fn shadows(&mut self, device: &wgpu::Device, sun: bool, casters: usize) {
+        self.maps = ShadowMaps::new(device, sun, casters.min(MOST_CASTERS));
+        self.regroup(device);
+    }
+
+    /// Make and send the clusters' lists and the shadows' matrices for
+    /// `camera` (before the passes); nothing with no lights or shadows.
     pub fn update(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         camera: &CameraUniforms,
     ) -> FrameCounters {
-        if self.list.is_empty() {
+        if self.list.is_empty() && !self.maps.sun {
             return FrameCounters::default();
         }
         let model = Mat4::from_cols_array_2d(&camera.model);
         let vp = Mat4::from_cols_array_2d(&camera.mvp) * model.inverse();
-        let clustered = assign(&self.list, vp);
-        let frame = Frame {
-            view_projection: vp.to_cols_array_2d(),
-            count: [
-                self.list.len() as u32,
-                TILES_X as u32,
-                TILES_Y as u32,
-                SLICES as u32,
-            ],
-            depth: [
-                Z_NEAR,
-                SLICES as f32 / (Z_FAR / Z_NEAR).ln(),
-                1.0 - self.sun,
-                0.0,
-            ],
-        };
+        let sun = self
+            .maps
+            .sun
+            .then(|| sun_cascades(vp, Vec3::from(SUN), SUN_SIZE));
+        let casters = self.maps.casters.min(self.list.len());
+        let faces: Vec<Mat4> = self.list[..casters]
+            .iter()
+            .flat_map(|l| faces(Vec3::from(l.position), l.radius))
+            .collect();
+        let frame = frame((self.list.len(), vp), (self.sun, sun.as_ref()), casters);
         queue.write_buffer(&self.frame, 0, bytemuck::bytes_of(&frame));
-        queue.write_buffer(&self.ranges, 0, bytemuck::cast_slice(&clustered.ranges));
-        let indices = self.write(
-            device,
-            queue,
-            bytemuck::cast_slice(&clustered.indices),
-            Slot::Indices,
-        );
+        let mut sent = size_of::<Frame>() as u64 + self.maps.write(queue, sun.as_ref(), &faces);
+        if !self.list.is_empty() {
+            let clustered = assign(&self.list, vp);
+            queue.write_buffer(&self.ranges, 0, bytemuck::cast_slice(&clustered.ranges));
+            let numbers: &[u8] = bytemuck::cast_slice(&clustered.indices);
+            if write((device, queue), &mut self.indices, numbers) {
+                self.regroup(device);
+            }
+            sent += (CLUSTERS * 8 + numbers.len()) as u64;
+        }
         FrameCounters {
             draw_calls: 0,
-            bytes_uploaded: (size_of::<Frame>() + CLUSTERS * 8) as u64 + indices,
+            bytes_uploaded: sent,
         }
     }
 
@@ -162,39 +127,8 @@ impl Lights {
         pass.set_bind_group(1, &self.group, &[]);
     }
 
-    /// Write `bytes` to the lights or the light numbers, the buffer (and
-    /// the bind group) remade larger when they do not fit; the bytes.
-    fn write(
-        &mut self,
-        device: &wgpu::Device,
-        queue: &wgpu::Queue,
-        bytes: &[u8],
-        slot: Slot,
-    ) -> u64 {
-        let target = match slot {
-            Slot::Lights => &mut self.lights,
-            Slot::Indices => &mut self.indices,
-        };
-        if bytes.len() as u64 > target.size() {
-            let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;
-            *target = buffer(device, &vec![0u8; bytes.len().next_power_of_two()], usage);
-            self.group = group(
-                device,
-                [&self.frame, &self.lights, &self.ranges, &self.indices],
-            );
-        }
-        let target = match slot {
-            Slot::Lights => &self.lights,
-            Slot::Indices => &self.indices,
-        };
-        if !bytes.is_empty() {
-            queue.write_buffer(target, 0, bytes);
-        }
-        bytes.len() as u64
+    fn regroup(&mut self, device: &wgpu::Device) {
+        let buffers = [&self.frame, &self.lights, &self.ranges, &self.indices];
+        self.group = group(device, buffers, &self.maps);
     }
-}
-
-enum Slot {
-    Lights,
-    Indices,
 }

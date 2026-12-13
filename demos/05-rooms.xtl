@@ -1,7 +1,8 @@
 ## 05 rooms: the Quake tier. levels/rooms.glb (made from
 ## levels/rooms.map by `just rooms-glb`) loaded as a tree, under a sky,
-## lit by moving point lights through clustered forward shading and by
-## the braziers, with fire rising from the braziers and water thrown up
+## lit by the sun and by moving point lights through clustered forward
+## shading and by the braziers, the sun and the braziers' lights casting
+## shadows, with fire rising from the braziers and water thrown up
 ## by the fountain. The lights' places are worked out here each frame
 ## from the time (as crates/graphics-rooms works them out), and sent as
 ## one array; the sprays are moved to the time. Two views at 2 seconds
@@ -43,10 +44,10 @@ first := (f_irst w_here r_avel cells m_ember? "^>v<") - 1
 start := u:m_iddle first
 facing := 90.0 * f_loat ("^>v<" i_ndexOf (first + 1) s_elect r_avel cells) - 1
 
-### The lights: n moving ones at t seconds, each about a place of its
+### The lights: a steady one over each brazier (first: they cast
+## shadows), then n moving ones at t seconds, each about a place of its
 ## own (spread evenly over the map), bobbing, in six colors, dimmer
-## past 64; then a steady one over each brazier. Rows of x y z radius
-## r g b.
+## past 64. Rows of x y z radius r g b.
 
 u:s_teady := { k ->
   m := u:m_iddle k
@@ -71,7 +72,7 @@ u:l_ights := { p ->
   b := strength * c s_elect 0.6 0.15 1.0 0.8 0.35 1.0
   reach := n r_eshape 2.5
   moving := r_avel 2 1 t_ranspose (7 c_at n) r_eshape x c_at y c_at z c_at reach c_at r c_at g c_at b
-  moving c_at steady
+  steady c_at moving
 }
 
 ### The sprays: fire over each brazier, water from the fountain. Rows
@@ -87,12 +88,12 @@ u:w_ater := { k ->
 }
 sprays := ('{ k -> u:f_ire k } e_ach torches) c_at '{ k -> u:w_ater k } e_ach fountains
 
-### The scene: the rooms, the lights (the sun dimmed: the rooms are
-## roofed and nothing casts a shadow yet), the sky, the sprays.
+### The scene: the rooms, the lights (the sun and the braziers' lights
+## casting shadows, so the roofs keep the sun out), the sky, the sprays.
 
 rooms := gx:g_ltf! "levels/rooms.glb"
 lights := gx:l_ights! u:l_ights 64.0 2.0
-_ := lights gx:s_un! 0.15
+_ := lights gx:s_hadows! 1.0 c_at f_loat t_ally torches
 sky := gx:s_ky! 0.12 0.25 0.6 0.6 0.7 0.82 0.3 0.27 0.24
 items := rooms c_at lights c_at sky c_at sprays
 camera := gx:c_amera! @

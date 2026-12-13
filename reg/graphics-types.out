@@ -21,6 +21,7 @@ l:g_low! : (Num a, Num b) => a -> b -> Int
 l:l_ights! : Num a => a -> Int
 l:r_elight! : (Num a, Num b) => a -> b -> Int
 l:s_un! : (Num a, Num b) => a -> b -> Int
+l:s_hadows! : (Num a, Num b) => a -> b -> Int
 l:s_ky! : Num a => a -> Int
 l:s_pray! : Num a => a -> Int
 l:a_t! : (Num a, Num b) => a -> b -> Int

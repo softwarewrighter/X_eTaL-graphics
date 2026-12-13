@@ -1,21 +1,23 @@
 //! The rooms scene: built once, its lights and sprays moved to a time
 //! each frame, drawn through graphics-draw in its order.
 
-use graphics_draw::{Item, ordered, update_all};
+use graphics_draw::{Item, cast, ordered, update_all};
 use graphics_effects::{Emitter, Sky, Spray};
 use graphics_instanced::Rig;
 use graphics_lights::Lights;
 use graphics_math::CameraUniforms;
+use graphics_metrics::FrameCounters;
 use graphics_rooms::{RoomMap, lights, sprays};
 use graphics_scenes::{Filter, Materials};
+use graphics_shadows::Shadows;
 
 const MAP: &str = include_str!("../../../levels/rooms.map");
 const GLB: &[u8] = include_bytes!("../../../levels/rooms.glb");
 /// The sky's zenith, horizon and ground (linear r g b), as
 /// demos/05-rooms.xtl gives them.
 pub const SKY: [[f32; 3]; 3] = [[0.12, 0.25, 0.6], [0.6, 0.7, 0.82], [0.3, 0.27, 0.24]];
-/// How strong the sun is: dim, as the rooms are mostly roofed and
-/// nothing casts a shadow yet.
+/// How strong the sun is without shadows: dim, as the rooms are mostly
+/// roofed and the roofs would not keep it out; with them, all of it.
 pub const SUN: f32 = 0.15;
 
 pub struct RoomScene {
@@ -24,6 +26,7 @@ pub struct RoomScene {
     lights: Lights,
     sky: Sky,
     sprays: Vec<Spray>,
+    shadows: Shadows,
 }
 
 impl RoomScene {
@@ -38,9 +41,9 @@ impl RoomScene {
             .iter()
             .map(|row| Emitter::from_row(row).map(|e| Spray::new((device, format), e)))
             .collect::<Result<Vec<Spray>, String>>()?;
-        let mut lights = Lights::new(device);
-        lights.sun = SUN;
+        let lights = Lights::new(device);
         Ok(RoomScene {
+            shadows: Shadows::new(device),
             map,
             rig,
             lights,
@@ -49,14 +52,20 @@ impl RoomScene {
         })
     }
 
-    /// Move it to `time` seconds with `count` moving lights, and send
-    /// what `camera` sees (before the pass): the bytes sent.
+    /// Move it to `time` seconds with `count` moving lights, the sun
+    /// and the braziers' lights casting `shadows` or not, and send what
+    /// `camera` sees (before the passes): the bytes sent.
     pub fn update(
         &mut self,
         (device, queue): (&wgpu::Device, &wgpu::Queue),
-        (count, time): (usize, f64),
+        (count, time, shadows): (usize, f64, bool),
         camera: &CameraUniforms,
     ) -> u64 {
+        if shadows != self.lights.maps.sun {
+            let casters = if shadows { self.map.torches.len() } else { 0 };
+            self.lights.shadows(device, shadows, casters);
+        }
+        self.lights.sun = if shadows { 1.0 } else { SUN };
         self.lights
             .set(device, queue, lights(&self.map, count, time));
         let mut sent = self.lights.update(device, queue, camera).bytes_uploaded;
@@ -66,6 +75,11 @@ impl RoomScene {
         // every item has a camera here, so none is refused
         sent += update_all(&self.items(), queue, Some(camera)).unwrap_or(0);
         sent
+    }
+
+    /// Draw its shadows (after `update`, before its pass): the draws.
+    pub fn cast(&self, encoder: &mut wgpu::CommandEncoder) -> FrameCounters {
+        cast(&self.shadows, encoder, &self.lights, &self.items())
     }
 
     /// Draw it into an open pass seen from `eye`: the draw calls.

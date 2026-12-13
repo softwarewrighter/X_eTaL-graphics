@@ -13,4 +13,5 @@ bytemuck.workspace = true
 glam.workspace = true
 graphics-camera.workspace = true
 graphics-clusters.workspace = true
+graphics-cascades.workspace = true
 graphics-metrics.workspace = true

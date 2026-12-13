@@ -45,7 +45,7 @@ just demo cube metal off        # vsync off: as many frames as the GPU can draw
 just demo walk                  # walk through a small textured level: WASD or arrows, the mouse looks (click to grab)
 just demo maze                  # a maze from levels/maze.map; walls stop you
 just xg demos/04-maze.xtl       # the same maze written in X_eTaL (clones X_eTaL at its pin into work/ first)
-just demo rooms                 # rooms from glTF under a sky, many moving lights, fire, a fountain: keys 1 to 4
+just demo rooms                 # rooms from glTF under a sky, many moving lights, shadows, fire, a fountain: keys 1 to 4, h
 just xg demos/05-rooms.xtl      # the same rooms driven from X_eTaL
 just demo instancing            # 100 to 100,000 moving cubes in one draw: keys 1 to 4, m
 just xg demos/03-instancing.xtl # the same field computed in X_eTaL
@@ -387,6 +387,8 @@ crates/graphics-effects  the sky, and sprays of particles worked out for any tim
 crates/graphics-stage    lights, skies and sprays as the operations keep them
 crates/graphics-rooms    the rooms scene's map, GLB writer, lights and sprays (no GPU)
 crates/graphics-room-scene the rooms scene on the GPU (xetal-gfx demo rooms)
+crates/graphics-cascades where shadows are drawn from: the sun's cascades, a light's faces (no GPU)
+crates/graphics-shadows  the shadow passes: what casts, drawn depth only into the shadow maps
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
@@ -512,7 +514,13 @@ They are shaded by clustered forward shading: the view is cut into
 16 by 9 tiles and 24 slices deep, each cluster lists the lights that
 reach it, and a pixel shades with its cluster's lights only, so a
 thousand lights cost little more than a few dozen. The set also says
-how strong the sun is (dim it for rooms: nothing casts shadows yet).
+how strong the sun is, and what casts shadows: the sun (over the 60
+meters nearest the eye, in three cascades, each a depth map of a
+slice of the view seen from the sun, nearer slices sharper) and up to
+8 of its lights, the first ones (six depth maps each, one a direction
+from the light). Everything opaque casts and receives them; edges are
+softened over nine samples. Each light that casts costs six passes a
+frame, so the few that matter cast and the many moving ones do not.
 A sky is drawn behind everything (zenith, horizon and ground colors,
 and the sun where the light comes from); a spray is an emitter of
 particles (rate, life, speed, spread, gravity, size, color) worked out
@@ -521,7 +529,7 @@ for any time, drawn as soft spots added to what is behind.
 ```
 lit := gx:l_ights! rows                ## n by 7: x y z radius r g b
 _ := lit gx:r_elight! moved            ## new places each frame
-_ := lit gx:s_un! 0.15                 ## the sun dimmed
+_ := lit gx:s_hadows! 1.0 2.0          ## the sun casts, and the first 2 lights
 sky := gx:s_ky! 0.12 0.25 0.6 0.6 0.7 0.82 0.3 0.27 0.24
 fire := gx:s_pray! 27.0 0.75 9.0 60.0 0.8 0.8 0.35 -1.5 0.18 1.0 0.45 0.12 0.7
 _ := fire gx:a_t! seconds
@@ -594,9 +602,11 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   `work/demos/` and match the maze goldens. Run it from the
   repository's root (it reads `levels/maze.map` from there).
 - `demos/05-rooms.xtl`: `levels/rooms.glb` loaded as a tree, under a
-  sky, lit by moving point lights it works out each frame from the
-  time (the same places `crates/graphics-rooms` works out), with fire
-  over the braziers and the fountain's water. Drag to look, w a s d or
+  sky, lit by the sun and moving point lights it works out each frame
+  from the time (the same places `crates/graphics-rooms` works out);
+  the sun and the braziers' lights cast shadows (the roofs keep the
+  sun out of the rooms). Fire rises over the braziers and the
+  fountain throws its water. Drag to look, w a s d or
   the arrows to walk (walls, pillars and braziers stop you), 1 to 4
   for 16, 64, 256 or 1,024 moving lights. Two views at 2 seconds are
   saved in `work/demos/` and match the rooms goldens. Run it from the

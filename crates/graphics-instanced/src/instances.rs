@@ -8,6 +8,7 @@ use graphics_scenes::{Filter, LitMesh, Materials};
 use wgpu::util::DeviceExt;
 
 use crate::pipeline::{pipelines, row_buffer};
+use crate::place::center;
 
 pub struct Instances {
     /// Opaque, then blended (for a translucent surface).
@@ -121,6 +122,18 @@ impl Instances {
         }
     }
 
+    /// What it gives the shadow passes: nothing when it has no rows or
+    /// is translucent (light passes through).
+    pub fn caster(&self) -> Option<graphics_lights::Caster<'_>> {
+        (self.count > 0 && !self.surface.translucent()).then(|| graphics_lights::Caster {
+            group: &self.bind_groups[0],
+            vertices: &self.vertices,
+            indices: (&self.indices.0, self.indices.1),
+            index_count: self.index_count,
+            rows: Some((&self.rows, self.full, self.count as u32)),
+        })
+    }
+
     /// Record every instance, one draw, into an open pass.
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>, filter: Filter) -> FrameCounters {
         if self.count == 0 {
@@ -141,18 +154,4 @@ impl Instances {
             bytes_uploaded: 0,
         }
     }
-}
-
-/// The mean of `rows`' places (x y z, the first three Floats of either
-/// layout), moved by the mesh's own center `mesh`.
-fn center(rows: &Rows, mesh: [f32; 3]) -> [f32; 3] {
-    let places: Vec<[f32; 3]> = match rows {
-        Rows::Yaw(r) => r.iter().map(|r| [r[0], r[1], r[2]]).collect(),
-        Rows::Full(r) => r.iter().map(|r| [r[0], r[1], r[2]]).collect(),
-    };
-    let n = places.len().max(1) as f32;
-    let sum = places
-        .iter()
-        .fold([0.0; 3], |a, p| [0, 1, 2].map(|i| a[i] + p[i]));
-    [0, 1, 2].map(|i| sum[i] / n + mesh[i])
 }

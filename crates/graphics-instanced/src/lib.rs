@@ -7,8 +7,10 @@
 mod field;
 mod instances;
 mod pipeline;
+mod place;
 mod rig;
 
 pub use field::Field;
 pub use instances::Instances;
+pub use pipeline::{TRANSFORM, VERTEX, YAW};
 pub use rig::Rig;

@@ -1054,6 +1054,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-cascades"
+version = "0.1.0"
+dependencies = [
+ "glam",
+]
+
+[[package]]
 name = "graphics-clusters"
 version = "0.1.0"
 dependencies = [
@@ -1078,9 +1085,11 @@ version = "0.1.0"
 dependencies = [
  "graphics-effects",
  "graphics-instanced",
+ "graphics-lights",
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
+ "graphics-shadows",
  "wgpu",
 ]
 
@@ -1144,6 +1153,7 @@ dependencies = [
  "bytemuck",
  "glam",
  "graphics-camera",
+ "graphics-cascades",
  "graphics-clusters",
  "graphics-metrics",
  "wgpu",
@@ -1221,9 +1231,11 @@ dependencies = [
  "graphics-instanced",
  "graphics-lights",
  "graphics-math",
+ "graphics-metrics",
  "graphics-rigs",
  "graphics-rooms",
  "graphics-scenes",
+ "graphics-shadows",
  "wgpu",
 ]
 
@@ -1260,6 +1272,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-shadows"
+version = "0.1.0"
+dependencies = [
+ "graphics-arrays",
+ "graphics-instanced",
+ "graphics-lights",
+ "graphics-math",
+ "graphics-metrics",
+ "graphics-scenes",
+ "wgpu",
+]
+
+[[package]]
 name = "graphics-size"
 version = "0.1.0"
 
@@ -1271,6 +1296,7 @@ dependencies = [
  "graphics-effects",
  "graphics-ids",
  "graphics-lights",
+ "graphics-shadows",
  "wgpu",
 ]
 

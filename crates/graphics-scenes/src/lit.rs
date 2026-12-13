@@ -3,7 +3,6 @@
 //! test, shaded by its surface (diffuse when plain, metal-roughness with
 //! a material); drawn blended, without writing depth, when translucent.
 
-use graphics_lights::Lights;
 use graphics_math::{CameraUniforms, Indices, Surface, Vertex};
 use graphics_metrics::FrameCounters;
 use wgpu::util::DeviceExt;
@@ -60,7 +59,7 @@ impl LitMesh {
         let layout = Materials::layout(device);
         let shared = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("lit mesh"),
-            bind_group_layouts: &[Some(&layout), Some(&Lights::layout(device))],
+            bind_group_layouts: &[Some(&layout), Some(&graphics_lights::layout(device))],
             immediate_size: 0,
         });
         let pipelines = [false, true].map(|blend| pipeline(device, format, &shared, blend));
@@ -100,6 +99,18 @@ impl LitMesh {
             draw_calls: 0,
             bytes_uploaded: size_of::<CameraUniforms>() as u64,
         }
+    }
+
+    /// What it gives the shadow passes: nothing when translucent
+    /// (light passes through).
+    pub fn caster(&self) -> Option<graphics_lights::Caster<'_>> {
+        (!self.surface.translucent()).then(|| graphics_lights::Caster {
+            group: &self.bind_groups[0],
+            vertices: &self.vertices,
+            indices: (&self.indices.0, self.indices.1),
+            index_count: self.index_count,
+            rows: None,
+        })
     }
 
     /// Record the draw into an open render pass, textures sampled by

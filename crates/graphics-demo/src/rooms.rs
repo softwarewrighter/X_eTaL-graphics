@@ -1,5 +1,5 @@
 //! The rooms scene's keys: 1 to 4 pick 16, 64, 256 or 1,024 moving
-//! lights (the braziers' are always there).
+//! lights (the braziers' are always there); h turns shadows off and on.
 
 use graphics_wgpu::{RoomsParams, Scene};
 use winit::event::{ElementState, KeyEvent};
@@ -13,6 +13,11 @@ pub(crate) const LIGHTS: [usize; 4] = [16, 64, 256, 1024];
 /// The rooms after `code` is pressed, and what changed; None for keys
 /// the rooms do not use.
 pub(crate) fn rooms_key(r: RoomsParams, code: KeyCode) -> Option<(RoomsParams, String)> {
+    if code == KeyCode::KeyH {
+        let shadows = !r.shadows;
+        let says = if shadows { "shadows on" } else { "shadows off" };
+        return Some((RoomsParams { shadows, ..r }, says.to_string()));
+    }
     let k = match code {
         KeyCode::Digit1 => 0,
         KeyCode::Digit2 => 1,
@@ -51,5 +56,7 @@ mod tests {
         let (r, says) = rooms_key(r, KeyCode::Digit4).unwrap();
         assert_eq!((r.lights, says.as_str()), (1024, "1024 moving lights"));
         assert!(rooms_key(r, KeyCode::KeyM).is_none());
+        let (r, says) = rooms_key(r, KeyCode::KeyH).unwrap();
+        assert_eq!((r.shadows, says.as_str()), (false, "shadows off"));
     }
 }

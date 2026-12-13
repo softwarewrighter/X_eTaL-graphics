@@ -1,6 +1,7 @@
-//! What moves in the rooms: lights wandering over them, each about a
-//! place of its own (spread evenly over the map), bobbing up and down,
-//! in six colors; a steady light over each brazier; fire rising from
+//! What moves in the rooms: a steady light over each brazier (first:
+//! they cast shadows); lights wandering over them, each about a place
+//! of its own (spread evenly over the map), bobbing up and down, in six
+//! colors; fire rising from
 //! the braziers and water thrown up by the fountain. demos/05-rooms.xtl
 //! works out the same.
 
@@ -25,7 +26,7 @@ const REACH: f64 = 2.5;
 const TORCH_REACH: f64 = 6.0;
 const TORCH: [f64; 3] = [2.5, 1.4, 0.6];
 
-/// `count` moving lights at `time` seconds, then a brazier's each.
+/// A brazier's light each, then `count` moving lights at `time` seconds.
 /// Past 64, the more there are, the dimmer each.
 pub fn lights(map: &RoomMap, count: usize, time: f64) -> Vec<PointLight> {
     let (w, d) = (map.width as f64, map.depth as f64);
@@ -44,7 +45,7 @@ pub fn lights(map: &RoomMap, count: usize, time: f64) -> Vec<PointLight> {
         let [x, _, z] = t.map(f64::from);
         light([x, 1.0, z], TORCH_REACH, TORCH)
     });
-    moving.chain(torches).collect()
+    torches.chain(moving).collect()
 }
 
 fn light(p: [f64; 3], radius: f64, color: [f64; 3]) -> PointLight {

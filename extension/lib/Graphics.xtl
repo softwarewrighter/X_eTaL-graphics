@@ -133,8 +133,14 @@
 "r_elight! : int float -> int"          ffi:b_ind< "graphics/relight"
 ## set gx:s_un! strength: how strong the sun is in frames the set
 ## lights (1 full, as with no lights; 0 none: rooms lit by their own
-## lights, nothing casting shadows yet). The set's id.
+## lights). The set's id.
 "s_un! : int float -> int"              ffi:b_ind< "graphics/sun"
+## set gx:s_hadows! (sun casters): whether the sun casts shadows in
+## frames the set lights (1 yes, 0 no), and how many of its lights do,
+## the first ones (0 to 8: a light's shadows cost six passes a frame).
+## The sun's shadows reach 60 meters; whatever is opaque casts them.
+## The set's id.
+"s_hadows! : int float -> int"          ffi:b_ind< "graphics/shadows"
 ## gx:s_ky! colors: a sky drawn behind everything, fading from the
 ## zenith's color overhead to the horizon's and down to the ground's
 ## (9 Floats, linear r g b each), with the sun where the light comes

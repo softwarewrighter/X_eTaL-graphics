@@ -151,13 +151,14 @@ impl Renderer {
         let Some(rooms) = &mut self.rooms else {
             return FrameCounters::default();
         };
-        let moved = (params.rooms.lights, params.rooms.time);
+        let moved = (params.rooms.lights, params.rooms.time, params.rooms.shadows);
         let sent = rooms.update((&gpu.device, &gpu.queue), moved, &camera);
+        let shadows = rooms.cast(encoder).draw_calls;
         let samples = self.samples.view(&gpu.device, size);
         let mut pass = begin(encoder, (&samples, color), depth);
         let eye = [camera.eye[0], camera.eye[1], camera.eye[2]];
         FrameCounters {
-            draw_calls: rooms.draw(&mut pass, eye, params.filter),
+            draw_calls: shadows + rooms.draw(&mut pass, eye, params.filter),
             bytes_uploaded: sent,
         }
     }

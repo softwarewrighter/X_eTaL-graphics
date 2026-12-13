@@ -3,9 +3,17 @@
 //! (graphics-clusters makes them), bound as group 1 of every lit shader
 //! (shaders/wgsl/lib/lights.wgsl reads them), and how strong the sun is
 //! with them. With no lights and the full sun nothing is sent and a
-//! lit shader adds nothing.
+//! lit shader adds nothing. The sun and the first lights may cast
+//! shadows: their maps are here, drawn by graphics-shadows from what
+//! each caster gives (Caster).
 
 mod buffers;
+mod caster;
+mod frame;
 mod lights;
+mod maps;
 
-pub use lights::Lights;
+pub use buffers::layout;
+pub use caster::Caster;
+pub use lights::{Lights, SUN};
+pub use maps::{MOST_CASTERS, POINT_SIZE, SUN_SIZE, ShadowMaps};

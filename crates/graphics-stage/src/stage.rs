@@ -4,6 +4,7 @@
 use graphics_effects::{Sky, Spray};
 use graphics_ids::{IdError, Kind, Registry};
 use graphics_lights::Lights;
+use graphics_shadows::Shadows;
 
 pub struct Stage {
     pub lights: Registry<Lights>,
@@ -11,6 +12,8 @@ pub struct Stage {
     pub sprays: Registry<Spray>,
     /// No lights: bound when a frame lists none.
     pub none: Lights,
+    /// What draws a frame's shadows into its lights' maps.
+    pub shadows: Shadows,
 }
 
 impl Stage {
@@ -20,6 +23,7 @@ impl Stage {
             skies: Registry::new(Kind::Sky),
             sprays: Registry::new(Kind::Spray),
             none: Lights::new(device),
+            shadows: Shadows::new(device),
         }
     }
 

@@ -47,11 +47,13 @@ pub struct SceneParams {
 }
 
 /// The rooms scene's moving lights (the braziers' are always there),
-/// and the seconds since they started moving.
+/// the seconds since they started moving, and whether the sun and the
+/// braziers' lights cast shadows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RoomsParams {
     pub lights: usize,
     pub time: f64,
+    pub shadows: bool,
 }
 
 impl Default for RoomsParams {
@@ -59,6 +61,7 @@ impl Default for RoomsParams {
         RoomsParams {
             lights: 64,
             time: 0.0,
+            shadows: true,
         }
     }
 }

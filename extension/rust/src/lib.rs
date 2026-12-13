@@ -18,7 +18,7 @@ use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
 use window::{controls, next, window};
 use xetal_ext_graphics_input as input;
-use xetal_ext_graphics_stage::{at, lights, relight, sky, spray, sun};
+use xetal_ext_graphics_stage::{at, lights, relight, shadows, sky, spray, sun};
 use xetal_ext_graphics_state as state;
 use xetal_ext_graphics_trees::{gltf, node, pose, rest, tree};
 
@@ -49,6 +49,7 @@ xetal_ext_sdk::xetal_extension! {
         lights: 1, "Num a => a -> Int", "lights rows (n by 7: x y z radius r g b; none is allowed): a set of point lights, each fading to nothing at its radius (meters); a frame drawn with it in its items is lit by them through clustered forward shading (at most one set a frame); its id.";
         relight: 2, "(Num a, Num b) => a -> b -> Int", "set relight rows (n by 7): the set's lights replaced (as many as given); the set's id.";
         sun: 2, "(Num a, Num b) => a -> b -> Int", "set sun strength: how strong the sun is in frames lit by the set (1 full, as without lights; 0 out); the set's id.";
+        shadows: 2, "(Num a, Num b) => a -> b -> Int", "set shadows (sun casters): whether the sun casts shadows in frames the set lights (1 or 0), and how many of its lights do, the first ones (0 to 8); the set's id.";
         sky: 1, "Num a => a -> Int", "sky colors (9: zenith, horizon, ground, r g b each, linear): a sky drawn behind everything, with the sun where the lights' sun is; its id.";
         spray: 1, "Num a => a -> Int", "spray emitter (13: x y z rate life speed spread gravity size r g b alpha): particles born at the rate (a second), living life seconds, thrown at the speed within the spread (0 straight up, 1 anywhere above), pulled down by gravity (below 0, lifted), growing from the size, fading from alpha; drawn added to what is behind, at time 0; its id.";
         at: 2, "(Num a, Num b) => a -> b -> Int", "spray at seconds: the spray as it is that long after it started (the same time draws the same particles); its id.";

@@ -22,6 +22,7 @@ graphics 0.1.0
   graphics/lights : Num a => a -> Int    # lights rows (n by 7: x y z radius r g b; none is allowed): a set of point lights, each fading to nothing at its radius (meters); a frame drawn with it in its items is lit by them through clustered forward shading (at most one set a frame); its id.
   graphics/relight : (Num a, Num b) => a -> b -> Int    # set relight rows (n by 7): the set's lights replaced (as many as given); the set's id.
   graphics/sun : (Num a, Num b) => a -> b -> Int    # set sun strength: how strong the sun is in frames lit by the set (1 full, as without lights; 0 out); the set's id.
+  graphics/shadows : (Num a, Num b) => a -> b -> Int    # set shadows (sun casters): whether the sun casts shadows in frames the set lights (1 or 0), and how many of its lights do, the first ones (0 to 8); the set's id.
   graphics/sky : Num a => a -> Int    # sky colors (9: zenith, horizon, ground, r g b each, linear): a sky drawn behind everything, with the sun where the lights' sun is; its id.
   graphics/spray : Num a => a -> Int    # spray emitter (13: x y z rate life speed spread gravity size r g b alpha): particles born at the rate (a second), living life seconds, thrown at the speed within the spread (0 straight up, 1 anywhere above), pulled down by gravity (below 0, lifted), growing from the size, fading from alpha; drawn added to what is behind, at time 0; its id.
   graphics/at : (Num a, Num b) => a -> b -> Int    # spray at seconds: the spray as it is that long after it started (the same time draws the same particles); its id.

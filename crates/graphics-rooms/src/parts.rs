@@ -1,5 +1,6 @@
 //! The rooms' meshes, a part a material: the floor of every open cell,
-//! the ceiling of those under the roof, the wall faces that face an
+//! the ceiling of those under the roof and a cap on every wall cell
+//! (so the sun's shadows have no gaps), the wall faces that face an
 //! open cell, the pillars, braziers and fountain as blocks, and the
 //! pool's surface.
 
@@ -96,7 +97,13 @@ pub fn parts(map: &RoomMap) -> Vec<Part> {
             let at = map.center(x, z);
             let ground = Vec3::from_array(at);
             match map.at(x as i64, z as i64) {
-                '#' | 'B' => walls(map, &mut parts, (x, z)),
+                '#' | 'B' => {
+                    walls(map, &mut parts, (x, z));
+                    // capped, so no light comes down into the wall (unseen
+                    // from below; the sun's shadow maps see it)
+                    let top = ground + Vec3::Y * WALL_HEIGHT;
+                    face(&mut parts[1], (top, flat), Vec3::Y);
+                }
                 c => {
                     face(&mut parts[0], (ground, flat), Vec3::Y);
                     if !"_~f".contains(c) {

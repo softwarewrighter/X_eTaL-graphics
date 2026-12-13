@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "environment": {
+    "host": "super",
+    "os": "macos",
+    "arch": "aarch64",
+    "gpu": "Apple M1 Ultra",
+    "driver": "KosmicKrisp",
+    "driver_info": "Mesa 26.3.1",
+    "backend": "vulkan",
+    "mode": "offscreen",
+    "width": 960,
+    "height": 720,
+    "vsync": false,
+    "samples": 4,
+    "screen_shared": "yes",
+    "runner": "rust",
+    "commit": "529ab2e"
+  },
+  "results": [
+    {
+      "case": "rooms-16",
+      "scene": "rooms",
+      "count": 16,
+      "rows": "every",
+      "frames": 120,
+      "fps": 449.5569593687574,
+      "mean_ms": 2.2244122333333327,
+      "p50_ms": 2.2026670000000004,
+      "p99_ms": 2.9555,
+      "low_1pct_fps": 316.7438729857069,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 58384.73333333333
+    },
+    {
+      "case": "rooms-256",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 251.19715435155396,
+      "mean_ms": 3.9809368166666643,
+      "p50_ms": 3.951542,
+      "p99_ms": 4.462416999999999,
+      "low_1pct_fps": 223.6678121440886,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 292138.3333333333
+    },
+    {
+      "case": "rooms-1024",
+      "scene": "rooms",
+      "count": 1024,
+      "rows": "every",
+      "frames": 120,
+      "fps": 114.67364397434108,
+      "mean_ms": 8.720399608333333,
+      "p50_ms": 8.711333999999999,
+      "p99_ms": 9.1415,
+      "low_1pct_fps": 109.06662094593918,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 1038424.5666666667
+    },
+    {
+      "case": "rooms-256-unshadowed",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 380.13770000339235,
+      "mean_ms": 2.6306256916666673,
+      "p50_ms": 2.6219170000000003,
+      "p99_ms": 2.906375,
+      "low_1pct_fps": 313.1115459882583,
+      "draw_calls_per_frame": 12.0,
+      "bytes_uploaded_per_frame": 287530.3333333333
+    }
+  ]
+}

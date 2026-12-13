@@ -1,6 +1,6 @@
 number = 8
 slug = "shadows"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Shadows (Saga 5 step 5): cascaded shadow maps for the sun,..."
 role = "production"
 context_files = []

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "environment": {
+    "host": "super",
+    "os": "macos",
+    "arch": "aarch64",
+    "gpu": "Apple M1 Ultra",
+    "driver": "MoltenVK",
+    "driver_info": "1.4.2",
+    "backend": "vulkan",
+    "mode": "offscreen",
+    "width": 960,
+    "height": 720,
+    "vsync": false,
+    "samples": 4,
+    "screen_shared": "yes",
+    "runner": "rust",
+    "commit": "529ab2e"
+  },
+  "results": [
+    {
+      "case": "rooms-16",
+      "scene": "rooms",
+      "count": 16,
+      "rows": "every",
+      "frames": 120,
+      "fps": 435.7114539529282,
+      "mean_ms": 2.295096883333332,
+      "p50_ms": 2.262166,
+      "p99_ms": 2.671792,
+      "low_1pct_fps": 361.8163615529592,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 58384.73333333333
+    },
+    {
+      "case": "rooms-256",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 277.31416690642595,
+      "mean_ms": 3.606018441666667,
+      "p50_ms": 3.58075,
+      "p99_ms": 4.0512500000000005,
+      "low_1pct_fps": 232.89437401718575,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 292138.3333333333
+    },
+    {
+      "case": "rooms-1024",
+      "scene": "rooms",
+      "count": 1024,
+      "rows": "every",
+      "frames": 120,
+      "fps": 141.26817839949732,
+      "mean_ms": 7.0787350083333305,
+      "p50_ms": 7.026417,
+      "p99_ms": 7.946417000000001,
+      "low_1pct_fps": 125.41740480035116,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 1038424.5666666667
+    },
+    {
+      "case": "rooms-256-unshadowed",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 371.41890542842395,
+      "mean_ms": 2.692377758333332,
+      "p50_ms": 2.666334,
+      "p99_ms": 3.1,
+      "low_1pct_fps": 321.29370839447284,
+      "draw_calls_per_frame": 12.0,
+      "bytes_uploaded_per_frame": 287530.3333333333
+    }
+  ]
+}

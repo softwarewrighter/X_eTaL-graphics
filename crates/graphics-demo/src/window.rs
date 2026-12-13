@@ -67,8 +67,8 @@ fn how_to_quit(scene: graphics_wgpu::Scene) -> &'static str {
                 Escape or close the window to quit";
     }
     if scene == graphics_wgpu::Scene::Rooms {
-        return "1 to 4: 16, 64, 256 or 1024 moving lights; WASD or arrows move, the mouse \
-                looks; click to grab the cursor, Escape releases it, Escape again quits";
+        return "1 to 4: 16, 64, 256 or 1024 moving lights; h: shadows; WASD or arrows move, \
+                the mouse looks; click to grab the cursor, Escape releases it, Escape again quits";
     }
     match scene.start() {
         Some(_) => {

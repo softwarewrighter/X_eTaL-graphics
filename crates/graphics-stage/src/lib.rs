@@ -2,6 +2,7 @@
 //! keep them: sets of point lights (a frame lists at most one), skies
 //! and sprays, each made from rows of Floats and named by an id.
 
+mod lighting;
 mod stage;
 mod staging;
 

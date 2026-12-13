@@ -112,6 +112,7 @@ fn the_package_declares_every_function_with_its_signature() {
                 "lights",
                 "relight",
                 "sun",
+                "shadows",
                 "sky",
                 "spray",
                 "at",

@@ -15,7 +15,8 @@ runs from different machines and drivers can be laid side by side.
 | maze | the maze from its start, walls and sprites |
 | instancing-N-every | the field of N cubes (100, 1,000, 10,000, 100,000), every row computed and sent |
 | instancing-N-tenth | the same field, a tenth of the rows sent a frame (a different tenth each frame) |
-| rooms-N | the rooms from their start, under the sky, with N moving point lights (16, 256, 1,024) and the braziers', fire and the fountain moving; the lights' cluster lists made and sent each frame |
+| rooms-N | the rooms from their start, under the sky, with N moving point lights (16, 256, 1,024) and the braziers', fire and the fountain moving; the lights' cluster lists made and sent each frame; the sun and the 2 braziers' lights casting shadows (3 + 12 depth passes a frame) |
+| rooms-256-unshadowed | the same with 256 moving lights and no shadows (the sun dimmed instead): what the shadows cost |
 
 The field is the instancing demo's: each cube's row (place, turn,
 size, color) is computed on the CPU each frame and copied to the GPU,
@@ -96,6 +97,25 @@ just bench-xtl vulkan          # clones X_eTaL and X_eTaL-extensions at their pi
 built from. Times are milliseconds a frame.
 
 ## What was found
+
+### The rooms with shadows (2026-12-12)
+
+super.local, as below (bench/results/20261213T03*, the rooms cases
+only; mean ms a frame).
+
+| Case | Metal | Vulkan, KosmicKrisp | Vulkan, MoltenVK | Bytes a frame |
+| ---- | ----: | ----: | ----: | ----: |
+| rooms-16 | 2.14 | 2.22 | 2.30 | 58,385 |
+| rooms-256 | 3.65 | 3.98 | 3.61 | 292,138 |
+| rooms-1024 | 7.43 | 8.72 | 7.08 | 1,038,425 |
+| rooms-256-unshadowed | 2.24 | 2.63 | 2.69 | 287,530 |
+
+- Shadows cost about 1.4 ms a frame on Metal and KosmicKrisp and
+  0.9 ms on MoltenVK (rooms-256 against rooms-256-unshadowed): 15
+  depth passes (the sun's 3 cascades, 6 faces for each of 2 lights),
+  each drawing the rooms' 8 sets. The cost does not grow with the
+  moving lights, which do not cast.
+- What is sent grows by about 4.6 KB a frame: the layers' matrices.
 
 ### The rooms (2026-12-10)
 

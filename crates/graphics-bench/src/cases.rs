@@ -1,6 +1,7 @@
 //! What is measured: the scenes at their starts, the instancing field
 //! at each count (every row sent a frame or a tenth of them), and the
-//! rooms with more and more moving lights.
+//! rooms with more and more moving lights, shadowed, and once without
+//! shadows for what they cost.
 
 use std::fmt;
 use std::str::FromStr;
@@ -20,37 +21,48 @@ pub enum Rows {
     Tenth,
 }
 
+/// The rooms' moving lights for the case without shadows.
+pub const UNSHADOWED: usize = 256;
+
 /// One measured case: a scene, and for the instancing field its count
-/// and rows, for the rooms their moving lights (count 0 for the other
-/// scenes).
+/// and rows, for the rooms their moving lights and whether shadows are
+/// cast (count 0 for the other scenes).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Case {
     pub scene: Scene,
     pub count: usize,
     pub rows: Rows,
+    pub shadows: bool,
 }
 
 /// Every case, in the order they run: triangle, cube, maze, the field
 /// from 100 to 100,000 cubes (every row then a tenth), then the rooms
-/// from 16 to 1,024 moving lights.
+/// from 16 to 1,024 moving lights, then 256 without shadows.
 pub fn cases() -> Vec<Case> {
     let still = |scene| Case {
         scene,
         count: 0,
         rows: Rows::Every,
+        shadows: true,
     };
     let field = COUNTS.into_iter().flat_map(|count| {
         [Rows::Every, Rows::Tenth].map(|rows| Case {
             scene: Scene::Instancing,
             count,
             rows,
+            shadows: true,
         })
     });
-    let rooms = ROOM_LIGHTS.into_iter().map(|count| Case {
+    let room = |count, shadows| Case {
         scene: Scene::Rooms,
         count,
         rows: Rows::Every,
-    });
+        shadows,
+    };
+    let rooms = ROOM_LIGHTS
+        .into_iter()
+        .map(move |count| room(count, true))
+        .chain([room(UNSHADOWED, false)]);
     [Scene::Triangle, Scene::Cube, Scene::Maze]
         .map(still)
         .into_iter()
@@ -60,11 +72,12 @@ pub fn cases() -> Vec<Case> {
 }
 
 impl Case {
-    /// Its name in results: the scene's, instancing-COUNT-ROWS or
-    /// rooms-LIGHTS.
+    /// Its name in results: the scene's, instancing-COUNT-ROWS,
+    /// rooms-LIGHTS or rooms-LIGHTS-unshadowed.
     pub fn name(&self) -> String {
         match self.scene {
             Scene::Instancing => format!("instancing-{}-{}", self.count, self.rows),
+            Scene::Rooms if !self.shadows => format!("rooms-{}-unshadowed", self.count),
             Scene::Rooms => format!("rooms-{}", self.count),
             scene => scene.to_string(),
         }
@@ -88,6 +101,7 @@ impl Case {
             rooms: RoomsParams {
                 lights: self.count,
                 time: seconds,
+                shadows: self.shadows,
             },
         }
     }

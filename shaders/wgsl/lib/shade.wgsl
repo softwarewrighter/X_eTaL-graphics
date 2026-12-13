@@ -44,6 +44,7 @@ fn shade(base: vec3<f32>, n: vec3<f32>, world: vec3<f32>, eye: vec3<f32>, surfac
         let f0 = mix(vec3<f32>(0.04), base, surface.x);
         ambient = AMBIENT * (1.0 - surface.x) * base + SKY * (1.0 - 0.5 * max(surface.y, 0.04)) * f0;
     }
-    let sun = (1.0 - AMBIENT) * (1.0 - light_frame.depth.z) * brdf(base, normal, normalize(SUN), v, surface);
+    let strength = (1.0 - AMBIENT) * (1.0 - light_frame.depth.z);
+    let sun = strength * brdf(base, normal, normalize(SUN), v, surface) * sun_shadow(world, normal);
     return ambient + sun + point_lights(base, normal, world, v, surface);
 }

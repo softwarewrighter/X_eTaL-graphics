@@ -1,5 +1,6 @@
 //! The Quake tier through the operations: levels/rooms.glb as a tree,
-//! a set of moving point lights with the sun dimmed, a sky and sprays,
+//! a set of point lights (the braziers' first, casting shadows with the
+//! sun), a sky and sprays,
 //! drawn to the very goldens the native rooms scene draws (so X_eTaL,
 //! which makes them through these operations, can draw them too); and
 //! the operations' errors.
@@ -11,7 +12,7 @@ use std::path::{Path, PathBuf};
 use common::graphics;
 use graphics_image::{Golden, Rgba8, Tolerance};
 use graphics_ops::Graphics;
-use graphics_room_scene::{SKY, SUN};
+use graphics_room_scene::SKY;
 use graphics_rooms::{RoomMap, lights, sprays};
 
 fn root() -> PathBuf {
@@ -54,7 +55,8 @@ fn rooms(g: &mut Graphics, count: usize, time: f64) -> Vec<i64> {
         .collect();
     let mut stage = g.staging();
     let lit = stage.lights(&rows).unwrap();
-    stage.sun(lit, f64::from(SUN)).unwrap();
+    let torches = map().torches.len() as f64;
+    stage.shadows(lit, &[1.0, torches]).unwrap();
     let sky: Vec<f64> = SKY.iter().flatten().map(|&c| f64::from(c)).collect();
     let mut ids = vec![tree, lit, stage.sky(&sky).unwrap()];
     for row in sprays(&map()) {
@@ -95,6 +97,21 @@ fn the_lights_sky_and_sprays_are_errors_with_messages_when_wrong() {
         stage.sun(lit, 1.5).unwrap_err(),
         "sun: 1.5: it must be a number from 0 to 1"
     );
+    assert!(
+        stage
+            .shadows(lit, &[1.0])
+            .unwrap_err()
+            .contains("1 Floats, where it takes 2")
+    );
+    assert_eq!(
+        stage.shadows(lit, &[0.5, 1.0]).unwrap_err(),
+        "shadows: the sun 0.5: it must be 0 (no shadows) or 1"
+    );
+    assert_eq!(
+        stage.shadows(lit, &[1.0, 9.0]).unwrap_err(),
+        "shadows: 9 lights: it must be a whole number from 0 to 8"
+    );
+    assert_eq!(stage.shadows(lit, &[1.0, 1.0]), Ok(lit));
     assert!(stage.sky(&[0.5; 8]).unwrap_err().contains("takes 9"));
     assert!(stage.spray(&[0.5; 13]).is_ok());
     assert!(stage.spray(&[1.0; 4]).unwrap_err().contains("takes 13"));

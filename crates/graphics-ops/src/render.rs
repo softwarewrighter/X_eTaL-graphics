@@ -1,10 +1,11 @@
 //! Offscreen targets, and drawing a frame into one: each item's
-//! camera uniforms uploaded, one pass (opaque things in the order given,
+//! camera uniforms uploaded, its shadows drawn (when its lights cast
+//! any), one pass (opaque things in the order given,
 //! then translucent ones the farthest first), submitted; read back on
 //! request.
 
 use graphics_core::Error;
-use graphics_draw::{Item, ordered, update_all};
+use graphics_draw::{Item, cast, ordered, update_all};
 use graphics_ids::{IdError, Kind};
 use graphics_image::{Rgba8, Size};
 use graphics_lights::Lights;
@@ -94,7 +95,8 @@ impl Graphics {
         let eye = uniforms.map_or([0.0; 3], |u| [u.eye[0], u.eye[1], u.eye[2]]);
         let t = self.targets.get(target).map_err(text)?;
         let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
-        cost.draw_calls = draw(&mut encoder, t, (&ordered(&drawn, eye), lights));
+        let shadows = cast(&self.stage.shadows, &mut encoder, lights, &drawn).draw_calls;
+        cost.draw_calls = shadows + draw(&mut encoder, t, (&ordered(&drawn, eye), lights));
         self.gpu.queue.submit([encoder.finish()]);
         self.frames += 1;
         self.pending = 0;

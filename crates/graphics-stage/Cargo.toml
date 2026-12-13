@@ -13,3 +13,4 @@ graphics-clusters.workspace = true
 graphics-effects.workspace = true
 graphics-ids.workspace = true
 graphics-lights.workspace = true
+graphics-shadows.workspace = true

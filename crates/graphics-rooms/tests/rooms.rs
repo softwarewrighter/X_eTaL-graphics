@@ -64,10 +64,11 @@ fn the_parts_are_a_mesh_a_material() {
                 .all(|n| (glam::Vec3::from_array(*n).length() - 1.0).abs() < 1e-6)
         );
     }
-    // a floor for each of the 147 open cells, a ceiling for the 117
-    // not open to the sky (the courtyard and its pool are)
+    // a floor for each of the 147 open cells; a ceiling for the 117
+    // not open to the sky (the courtyard and its pool are), and a cap on
+    // each of the 77 wall cells, so the sun does not leak into the walls
     assert_eq!(parts[0].indices.len(), 147 * 6);
-    assert_eq!(parts[1].indices.len(), 117 * 6);
+    assert_eq!(parts[1].indices.len(), (117 + 77) * 6);
     let water = &parts[7];
     assert!(water.material.alpha < 1.0);
     assert_eq!(water.indices.len(), 9 * 6);
@@ -113,7 +114,7 @@ fn the_map_is_a_level_to_walk_its_pillars_and_braziers_in_the_way() {
 fn the_lights_move_with_time_and_stay_over_the_rooms() {
     let m = map();
     let now = lights(&m, 64, 2.0);
-    assert_eq!(now.len(), 64 + 2, "the moving lights and a torch's each");
+    assert_eq!(now.len(), 2 + 64, "a torch's each, then the moving lights");
     assert_eq!(now, lights(&m, 64, 2.0));
     assert_ne!(now, lights(&m, 64, 2.5));
     for l in &now {
@@ -123,8 +124,9 @@ fn the_lights_move_with_time_and_stay_over_the_rooms() {
         );
         assert!((0.3..=2.4).contains(&l.position[1]), "{l:?}");
     }
-    // the torches' lights do not move
-    assert_eq!(now[64..], lights(&m, 64, 9.0)[64..]);
+    // the torches' lights come first (they cast shadows) and do not move
+    assert_eq!(now[..2], lights(&m, 64, 9.0)[..2]);
+    assert_eq!(now[0].position, [27.0, 1.0, 9.0]);
 }
 
 #[test]
