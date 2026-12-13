@@ -147,7 +147,12 @@ xetal-ext-values or xetal-store is one. X_eTaL has not taken E14 in
 yet (X_eTaL asks.toml lists E1-E8).
 
 Found since (2026-12-11): the pins no longer pair; see "Pins" above.
-When X_eTaL-extensions moves its own pin, xetal-x builds again.
+Paired again 2026-12-12: X_eTaL-extensions a94d3824 (its step 047,
+code 7263c7d7) pins c8b09e7a too, with `Value::View` crossing as its
+items and xetal-x on X_eTaL's new CLI; EXTENSIONS_COMMIT is a94d3824
+and xetal-x builds and pins the facade's types again. Its E14 is open
+again (Value::View came without notice); nothing here matches on
+xetal_value::Value.
 
 - **Ask G5** (X_eTaL-extensions): count a downstream host (this
   repository) among E14's crates, and say in CHANGES.md when a pin

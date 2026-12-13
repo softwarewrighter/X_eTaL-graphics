@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-12
+
+- 17:00 `build` EXTENSIONS_COMMIT to X_eTaL-extensions a94d3824, which pins X_eTaL c8b09e7a as we do: the pins pair again; xetal-x builds and pins the facade's types again.
+
 ## 2026-12-11
 
 - 14:14 `chore` agentrail: Saga 5 step 6 (xetal-repin) complete.

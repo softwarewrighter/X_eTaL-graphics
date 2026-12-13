@@ -1,0 +1,1 @@
+Host: super.local. EXTENSIONS_COMMIT to X_eTaL-extensions a94d3824 (main; code 7263c7d7), which pins X_eTaL c8b09e7a as XETAL_COMMIT does here, so the pins pair again and xetal-x builds (the user's go, 2026-12-12); the facade's types pinned through xetal-x again; the gate green; asks, plan and platforms.

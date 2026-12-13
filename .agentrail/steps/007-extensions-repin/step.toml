@@ -1,0 +1,8 @@
+number = 7
+slug = "extensions-repin"
+status = "in-progress"
+description = "Host: super.local. EXTENSIONS_COMMIT to X_eTaL-extensions a94d3824 (main; cod..."
+role = "production"
+context_files = []
+created_at = "2026-12-12T16:59:10"
+commits = []
