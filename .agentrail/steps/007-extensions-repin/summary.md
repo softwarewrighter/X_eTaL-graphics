@@ -1,0 +1,1 @@
+EXTENSIONS_COMMIT moved to X_eTaL-extensions a94d3824 (pins X_eTaL c8b09e7a like ours): pins pair again, xetal-x builds and pins the facade types again; gate green.
