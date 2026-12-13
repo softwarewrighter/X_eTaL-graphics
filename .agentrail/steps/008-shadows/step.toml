@@ -1,8 +1,9 @@
 number = 8
 slug = "shadows"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Shadows (Saga 5 step 5): cascaded shadow maps for the sun,..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T12:09:31"
-commits = []
+completed_at = "2026-12-12T19:17:36"
+commits = ["768af392c5e6870543f4296f220762b0ca60955b"]
