@@ -6,6 +6,7 @@ use graphics_ids::{IdError, Kind, Registry};
 use graphics_instanced::{Instances, Rig};
 use graphics_math::{Camera, Grid};
 use graphics_metrics::FrameCounters;
+use graphics_post::HDR;
 use graphics_scenes::{LitMesh, Materials, Sprites, Triangle};
 use graphics_stage::{Stage, Staging};
 use graphics_wgpu::{FORMAT, Gpu, capabilities_of};
@@ -62,7 +63,7 @@ impl Graphics {
     pub fn open(backend: &str) -> Result<Graphics, Error> {
         let gpu = Gpu::new(backend.parse::<Backend>()?)?;
         let materials = Materials::new(&gpu.device, &gpu.queue);
-        let stage = Stage::new(&gpu.device);
+        let stage = Stage::new(&gpu.device, FORMAT);
         Ok(Graphics {
             gpu,
             materials,
@@ -111,7 +112,7 @@ impl Graphics {
     /// make and change them (graphics-stage's Staging).
     pub fn staging(&mut self) -> Staging<'_> {
         Staging {
-            gpu: (&self.gpu.device, &self.gpu.queue, FORMAT),
+            gpu: (&self.gpu.device, &self.gpu.queue, HDR),
             stage: &mut self.stage,
         }
     }

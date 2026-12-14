@@ -20,3 +20,8 @@ pub fn at(args: &[Value]) -> Result<Value, OwnedError> {
     let (spray, seconds) = (id(&args[0])?, number(&args[1], "at")?);
     with(|g| g.staging().spray_at(spray, seconds)).map(Value::Int)
 }
+
+pub fn post(args: &[Value]) -> Result<Value, OwnedError> {
+    let (target, row) = (id(&args[0])?, floats(&args[1])?);
+    with(|g| g.target_post(target, &row)).map(Value::Int)
+}

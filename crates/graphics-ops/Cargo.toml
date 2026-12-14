@@ -22,6 +22,7 @@ graphics-stage.workspace = true
 graphics-draw.workspace = true
 graphics-math.workspace = true
 graphics-metrics.workspace = true
+graphics-post.workspace = true
 graphics-scenes.workspace = true
 graphics-wgpu.workspace = true
 glam.workspace = true

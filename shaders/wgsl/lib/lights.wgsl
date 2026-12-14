@@ -9,13 +9,15 @@ struct LightFrame {
     // lights, tiles across, tiles up, slices
     count: vec4<u32>,
     // the nearest slice's depth, slices per natural log of depth, how
-    // much the sun is dimmed (0 not at all, 1 out)
+    // much the sun is dimmed (0 not at all, 1 out), how much the light
+    // from all around is (AMBIENT less it)
     depth: vec4<f32>,
     // each of the sun's cascades: world to its map
     cascades: array<mat4x4<f32>, 3>,
     // the view depth each cascade ends at; a sun map's texel (1 / size)
     splits: vec4<f32>,
-    // whether the sun casts shadows (1); how many lights do (the first)
+    // whether the sun casts shadows (1); how many lights do (the first);
+    // whether things are lit from an environment (1)
     shadow: vec4<u32>,
     // a face map's texel (1 / size); the normal offset in texels
     bias: vec4<f32>,
@@ -35,6 +37,11 @@ struct PointLight {
 @group(1) @binding(5) var sun_maps: texture_depth_2d_array;
 @group(1) @binding(6) var face_maps: texture_depth_2d_array;
 @group(1) @binding(7) var shadow_sampler: sampler_comparison;
+// the environment: blurred for roughness 0 to 1 over its levels, and
+// the light it gives a diffuse surface facing each way
+@group(1) @binding(8) var env_levels: texture_2d<f32>;
+@group(1) @binding(9) var env_irradiance: texture_2d<f32>;
+@group(1) @binding(10) var env_sampler: sampler;
 
 // The tile at `ndc` (-1 to 1) of `tiles` across.
 fn light_tile(ndc: f32, tiles: u32) -> u32 {

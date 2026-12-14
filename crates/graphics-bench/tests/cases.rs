@@ -8,7 +8,7 @@ use graphics_wgpu::Scene;
 #[test]
 fn the_cases_are_the_scenes_the_field_at_each_count_and_rows_then_the_rooms() {
     let names: Vec<String> = cases().iter().map(|c| c.name()).collect();
-    assert_eq!(names.len(), 3 + 2 * COUNTS.len() + ROOM_LIGHTS.len() + 1);
+    assert_eq!(names.len(), 3 + 2 * COUNTS.len() + ROOM_LIGHTS.len() + 2);
     assert_eq!(
         &names[..4],
         ["triangle", "cube", "maze", "instancing-100-every"]
@@ -20,7 +20,8 @@ fn the_cases_are_the_scenes_the_field_at_each_count_and_rows_then_the_rooms() {
             "rooms-16",
             "rooms-256",
             "rooms-1024",
-            "rooms-256-unshadowed"
+            "rooms-256-unshadowed",
+            "rooms-256-unfinished"
         ]
     );
     let counted = |s: Scene| matches!(s, Scene::Instancing | Scene::Rooms);
@@ -30,9 +31,11 @@ fn the_cases_are_the_scenes_the_field_at_each_count_and_rows_then_the_rooms() {
 #[test]
 fn a_rooms_case_moves_its_lights_with_the_frames() {
     let all = cases();
-    let rooms = all[all.len() - 2];
-    let unshadowed = *all.last().unwrap();
-    assert!(rooms.params(0).rooms.shadows && !unshadowed.params(0).rooms.shadows);
+    let rooms = all[all.len() - 3];
+    let unshadowed = all[all.len() - 2].params(0).rooms;
+    let unfinished = all[all.len() - 1].params(0).rooms;
+    assert!(rooms.params(0).rooms.shadows && !unshadowed.shadows && unfinished.shadows);
+    assert!(rooms.params(0).rooms.finished && unshadowed.finished && !unfinished.finished);
     assert_eq!(rooms.params(0).rooms.lights, 1024);
     assert_eq!(rooms.params(90).rooms.time, 1.5);
     assert_eq!(rooms.params(0).camera, Scene::Rooms.start().unwrap());

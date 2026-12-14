@@ -5,6 +5,7 @@
 use graphics_core::Error;
 use graphics_image::{Rgba8, Size};
 use graphics_metrics::FrameCounters;
+use graphics_post::{Attachments, Post};
 
 use crate::Gpu;
 use crate::readback::{Readback, extent};
@@ -54,6 +55,10 @@ pub struct Renderer {
     rooms: Option<RoomScene>,
     /// The samples each pass draws into, resolved into its target.
     samples: Multisampled,
+    /// What finishes the rooms' frames (drawn in HDR) into the target.
+    post: Post,
+    /// What the rooms' last frame was drawn into (its size's).
+    drawn: Option<Attachments>,
     /// The color format the scenes' pipelines render to.
     format: wgpu::TextureFormat,
 }
@@ -78,8 +83,10 @@ impl Renderer {
             maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
             maze_sprites: Sprites::new((&gpu.device, &gpu.queue, format), &sprites),
             lights: Lights::new(&gpu.device),
-            rooms: RoomScene::new((&gpu.device, &gpu.queue, format), &materials).ok(),
+            rooms: RoomScene::new((&gpu.device, &gpu.queue), &materials).ok(),
             samples: Multisampled::new(format),
+            post: Post::new(&gpu.device, format),
+            drawn: None,
             format,
         }
     }
@@ -137,12 +144,13 @@ impl Renderer {
         }
     }
 
-    /// The rooms scene at `params`' time with its lights, as `encode`.
+    /// The rooms scene at `params`' time with its lights, as `encode`:
+    /// drawn in HDR (into its own depth), then finished into `color`.
     fn encode_rooms(
         &mut self,
         gpu: &Gpu,
         params: SceneParams,
-        (color, depth, size): (&wgpu::TextureView, &wgpu::TextureView, Size),
+        (color, _, size): (&wgpu::TextureView, &wgpu::TextureView, Size),
         encoder: &mut wgpu::CommandEncoder,
     ) -> FrameCounters {
         let camera = params
@@ -151,15 +159,34 @@ impl Renderer {
         let Some(rooms) = &mut self.rooms else {
             return FrameCounters::default();
         };
-        let moved = (params.rooms.lights, params.rooms.time, params.rooms.shadows);
+        let p = params.rooms;
+        let moved = (p.lights, p.time, (p.shadows, p.finished));
         let sent = rooms.update((&gpu.device, &gpu.queue), moved, &camera);
         let shadows = rooms.cast(encoder).draw_calls;
-        let samples = self.samples.view(&gpu.device, size);
-        let mut pass = begin(encoder, (&samples, color), depth);
+        if self.drawn.as_ref().is_none_or(|d| d.size != size) {
+            self.drawn = Some(Attachments::new(&gpu.device, &self.post, size));
+        }
+        let Some(drawn) = &self.drawn else {
+            return FrameCounters::default();
+        };
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("rooms pass"),
+            color_attachments: &[Some(drawn.color(CLEAR))],
+            depth_stencil_attachment: Some(drawn.depth()),
+            ..Default::default()
+        });
         let eye = [camera.eye[0], camera.eye[1], camera.eye[2]];
+        let draws = shadows + rooms.draw(&mut pass, eye, params.filter);
+        drop(pass);
+        let settings = rooms.settings();
+        let post = self.post.finish(
+            (&gpu.queue, encoder),
+            (drawn, color),
+            (settings, Some(&camera)),
+        );
         FrameCounters {
-            draw_calls: shadows + rooms.draw(&mut pass, eye, params.filter),
-            bytes_uploaded: sent,
+            draw_calls: draws + post.draw_calls,
+            bytes_uploaded: sent + post.bytes_uploaded,
         }
     }
 

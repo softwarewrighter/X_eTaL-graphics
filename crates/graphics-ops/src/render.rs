@@ -1,7 +1,8 @@
 //! Offscreen targets, and drawing a frame into one: each item's
 //! camera uniforms uploaded, its shadows drawn (when its lights cast
-//! any), one pass (opaque things in the order given,
-//! then translucent ones the farthest first), submitted; read back on
+//! any), one pass in HDR (opaque things in the order given, then
+//! translucent ones the farthest first), finished into the target by
+//! its settings (copied as it is without any), submitted; read back on
 //! request.
 
 use graphics_core::Error;
@@ -11,8 +12,9 @@ use graphics_image::{Rgba8, Size};
 use graphics_lights::Lights;
 use graphics_math::CameraUniforms;
 use graphics_metrics::FrameCounters;
+use graphics_post::{Attachments, Post, Settings};
 use graphics_scenes::Filter;
-use graphics_wgpu::{CLEAR, FORMAT, Gpu, Readback, depth_view, extent};
+use graphics_wgpu::{CLEAR, FORMAT, Gpu, Readback, extent};
 
 use crate::Graphics;
 use crate::graphics::Mesh;
@@ -21,16 +23,20 @@ use crate::present::Window;
 pub(crate) struct Target {
     texture: wgpu::Texture,
     pub(crate) view: wgpu::TextureView,
-    /// The samples a frame draws into, resolved into `view`.
-    samples: wgpu::TextureView,
-    depth: wgpu::TextureView,
+    /// What a frame is drawn into (in HDR), finished into `view`.
+    drawn: Attachments,
+    /// How its frames are finished (None: copied as they are).
+    pub(crate) settings: Option<Settings>,
     pub(crate) size: Size,
     /// The window each frame is shown in, if any.
     pub(crate) window: Option<Window>,
 }
 
 impl Target {
-    pub(crate) fn new(gpu: &Gpu, (width, height): (i64, i64)) -> Result<Target, String> {
+    pub(crate) fn new(
+        (gpu, post): (&Gpu, &Post),
+        (width, height): (i64, i64),
+    ) -> Result<Target, String> {
         let most = i64::from(gpu.device.limits().max_texture_dimension_2d);
         if !(1..=most).contains(&width) || !(1..=most).contains(&height) {
             return Err(format!(
@@ -51,12 +57,11 @@ impl Target {
             view_formats: &[],
         });
         let view = texture.create_view(&Default::default());
-        let depth = depth_view(gpu, size);
         Ok(Target {
             texture,
             view,
-            samples: graphics_targets::attachment(&gpu.device, size, FORMAT),
-            depth,
+            drawn: Attachments::new(&gpu.device, post, size),
+            settings: None,
             size,
             window: None,
         })
@@ -97,6 +102,13 @@ impl Graphics {
         let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
         let shadows = cast(&self.stage.shadows, &mut encoder, lights, &drawn).draw_calls;
         cost.draw_calls = shadows + draw(&mut encoder, t, (&ordered(&drawn, eye), lights));
+        let finish = (t.settings, uniforms.as_ref());
+        let post =
+            self.stage
+                .post
+                .finish((&self.gpu.queue, &mut encoder), (&t.drawn, &t.view), finish);
+        cost.draw_calls += post.draw_calls;
+        cost.bytes_uploaded += post.bytes_uploaded;
         self.gpu.queue.submit([encoder.finish()]);
         self.frames += 1;
         self.pending = 0;
@@ -132,6 +144,17 @@ impl Graphics {
             .update(&self.gpu.device, &self.gpu.queue, camera)
             .bytes_uploaded;
         Ok((Some(id), sent))
+    }
+
+    /// Finish `target`'s frames from now on by 3 Floats: exposure,
+    /// bloom, ambient occlusion (graphics-post's Settings): the id.
+    pub fn target_post(&mut self, target: i64, row: &[f64]) -> Result<i64, String> {
+        let settings = Settings::of(row)?;
+        self.targets
+            .get_mut(target)
+            .map_err(|e| e.to_string())?
+            .settings = Some(settings);
+        Ok(target)
     }
 
     /// The pixels of `target`'s last frame.
@@ -171,8 +194,8 @@ impl Graphics {
     }
 }
 
-/// One pass: clear, bind the lights, then each item; the draw calls it
-/// made.
+/// One pass into `t`'s HDR attachments: clear, bind the lights, then
+/// each item; the draw calls it made.
 fn draw(
     encoder: &mut wgpu::CommandEncoder,
     t: &Target,
@@ -180,15 +203,8 @@ fn draw(
 ) -> u32 {
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("operations pass"),
-        color_attachments: &[Some(graphics_targets::color(&t.samples, &t.view, CLEAR))],
-        depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-            view: &t.depth,
-            depth_ops: Some(wgpu::Operations {
-                load: wgpu::LoadOp::Clear(1.0),
-                store: wgpu::StoreOp::Discard,
-            }),
-            stencil_ops: None,
-        }),
+        color_attachments: &[Some(t.drawn.color(CLEAR))],
+        depth_stencil_attachment: Some(t.drawn.depth()),
         ..Default::default()
     });
     lights.bind(&mut pass);

@@ -1,0 +1,62 @@
+## Frames finished from X_eTaL: graphics-ops' post goldens. Twelve
+## spheres of metal and roughness lit by the sky all around them
+## (image-based lighting), finished with no bloom
+## (work/post/sky.png); then a sphere glowing far brighter than white
+## on black, finished with bloom: its halo (work/post/bloom.png).
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+## A sphere of radius 0.5, white: 17 rings of 33 vertices (pole to pole,
+## the first of each ring repeated at its end), two triangles a quad.
+theta := (3.141592653589793 / 16.0) * f_loat (r_ange 17) - 1
+phi := (6.283185307179586 / 32.0) * f_loat (r_ange 33) - 1
+nx := r_avel (s_in theta) '* t_able c_os phi
+ny := r_avel (c_os theta) '* t_able 33 r_eshape 1.0
+nz := r_avel (s_in theta) '* t_able s_in phi
+z := 561 r_eshape 0.0
+o := 561 r_eshape 1.0
+columns := (0.5 * nx) c_at (0.5 * ny) c_at (0.5 * nz) c_at nx c_at ny c_at nz c_at o c_at o c_at o c_at z c_at z c_at z
+vertices := 2 1 t_ranspose 12 561 r_eshape columns
+corners := r_avel (33 * (r_ange 16) - 1) '+ t_able (r_ange 32) - 1
+ball := vertices gx:m_esh! r_avel corners '+ t_able 0 1 33 1 34 33
+
+## Sphere k (0 to 11): column k mod 3 (metallic 0 0.5 1), row k div 3
+## (roughness 0.05 to 0.95), 1.2 m apart, near white.
+roughs := 0.05 0.3 0.6 0.95
+u:s_phere := { k ->
+  m := k m_od 3
+  r := f_loor (f_loat k) / 3.0
+  place := (1.2 * f_loat m - 1) c_at (1.8 - 1.2 * f_loat r) c_at 0.0 0.0 0.0 0.0 1.0 1.0 1.0 1.0 0.95 0.95 0.95
+  set := ball gx:t_ransforms! 1 13 r_eshape place
+  set gx:m_aterial! (0.5 * f_loat m) c_at (r + 1) s_elect roughs
+}
+spheres := '{ k -> u:s_phere k } e_ach (r_ange 12) - 1
+
+## No point lights: the sun, and the sky's light all around.
+sky := gx:s_ky! 0.12 0.25 0.6 0.6 0.7 0.82 0.3 0.27 0.24
+lit := gx:l_ights! 0 7 r_eshape 0.0
+_ := lit gx:s_kylight! sky
+_ := lit gx:a_mbient! 1.0
+
+u:l_ook := { e -> (gx:c_amera! @) gx:e_ye! e }
+picture := gx:t_arget! 320 240
+_ := picture gx:p_ost! 1.0 0.0 0.0
+skyCalls := (picture c_at u:l_ook 0.0 0.0 5.5 0.0 0.0) gx:r_ender! spheres c_at sky c_at lit
+_ := picture gx:s_ave! "work/post/sky.png"
+_ := p_rint! "sky draw calls " c_at f_ormat skyCalls
+
+## A sphere glowing 6 3 1.2, unlit (no sun, no light from all around).
+glowing := ball gx:t_ransforms! 1 13 r_eshape 0.0 0.0 0.0 0.0 0.0 0.0 1.0 0.6 0.6 0.6 1.0 1.0 1.0
+_ := glowing gx:g_low! 6.0 3.0 1.2
+dark := gx:l_ights! 0 7 r_eshape 0.0
+_ := dark gx:s_un! 0.0
+_ := dark gx:a_mbient! 0.0
+glow := gx:t_arget! 320 240
+_ := glow gx:p_ost! 1.0 0.15 0.0
+glowCalls := (glow c_at u:l_ook 0.0 0.0 3.0 0.0 0.0) gx:r_ender! glowing c_at dark
+_ := glow gx:s_ave! "work/post/bloom.png"
+_ := p_rint! "bloom draw calls " c_at f_ormat glowCalls
+"done"

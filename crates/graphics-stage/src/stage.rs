@@ -1,9 +1,10 @@
-//! The lights, skies and sprays of an open graphics, and the empty set
-//! of lights a frame without any binds.
+//! The lights, skies and sprays of an open graphics, the empty set of
+//! lights a frame without any binds, and what finishes its frames.
 
 use graphics_effects::{Sky, Spray};
 use graphics_ids::{IdError, Kind, Registry};
 use graphics_lights::Lights;
+use graphics_post::Post;
 use graphics_shadows::Shadows;
 
 pub struct Stage {
@@ -14,16 +15,20 @@ pub struct Stage {
     pub none: Lights,
     /// What draws a frame's shadows into its lights' maps.
     pub shadows: Shadows,
+    /// What finishes a frame (drawn in HDR) into its target.
+    pub post: Post,
 }
 
 impl Stage {
-    pub fn new(device: &wgpu::Device) -> Stage {
+    /// The stage for frames finished into targets of `format`.
+    pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Stage {
         Stage {
             lights: Registry::new(Kind::Lights),
             skies: Registry::new(Kind::Sky),
             sprays: Registry::new(Kind::Spray),
             none: Lights::new(device),
             shadows: Shadows::new(device),
+            post: Post::new(device, format),
         }
     }
 

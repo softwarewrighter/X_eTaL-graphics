@@ -814,6 +814,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-environment"
+version = "0.1.0"
+dependencies = [
+ "glam",
+]
+
+[[package]]
 name = "graphics-gltf"
 version = "0.1.0"
 dependencies = [
@@ -859,7 +866,9 @@ dependencies = [
  "graphics-camera",
  "graphics-cascades",
  "graphics-clusters",
+ "graphics-environment",
  "graphics-metrics",
+ "half",
  "wgpu",
 ]
 
@@ -910,6 +919,7 @@ dependencies = [
  "graphics-lights",
  "graphics-math",
  "graphics-metrics",
+ "graphics-post",
  "graphics-rigs",
  "graphics-room-scene",
  "graphics-rooms",
@@ -927,6 +937,19 @@ version = "0.1.0"
 dependencies = [
  "graphics-core",
  "winit",
+]
+
+[[package]]
+name = "graphics-post"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "graphics-camera",
+ "graphics-image",
+ "graphics-metrics",
+ "graphics-targets",
+ "wgpu",
 ]
 
 [[package]]
@@ -961,6 +984,7 @@ dependencies = [
  "graphics-lights",
  "graphics-math",
  "graphics-metrics",
+ "graphics-post",
  "graphics-rigs",
  "graphics-rooms",
  "graphics-scenes",
@@ -1025,8 +1049,10 @@ version = "0.1.0"
 dependencies = [
  "graphics-clusters",
  "graphics-effects",
+ "graphics-environment",
  "graphics-ids",
  "graphics-lights",
+ "graphics-post",
  "graphics-shadows",
  "wgpu",
 ]
@@ -1074,6 +1100,7 @@ dependencies = [
  "graphics-lights",
  "graphics-math",
  "graphics-metrics",
+ "graphics-post",
  "graphics-probe",
  "graphics-room-scene",
  "graphics-scenes",

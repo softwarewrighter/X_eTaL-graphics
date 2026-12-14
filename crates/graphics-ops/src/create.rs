@@ -2,8 +2,8 @@
 //! meshes, grid levels, sprites. Each returns the new resource's id.
 
 use graphics_math::{Grid, grid_mesh};
+use graphics_post::HDR;
 use graphics_scenes::{LitMesh, Sprites, Triangle};
-use graphics_wgpu::FORMAT;
 
 use crate::graphics::{Mesh, text};
 use crate::render::Target;
@@ -12,14 +12,14 @@ use crate::{Graphics, arrays};
 impl Graphics {
     /// An offscreen target of `width` x `height` pixels.
     pub fn target_create(&mut self, width: i64, height: i64) -> Result<i64, String> {
-        let target = Target::new(&self.gpu, (width, height))?;
+        let target = Target::new((&self.gpu, &self.stage.post), (width, height))?;
         self.targets.insert(target).map_err(text)
     }
 
     /// Flat triangles in clip space: x, y, r, g, b a vertex.
     pub fn flat_create(&mut self, xyrgb: &[f64]) -> Result<i64, String> {
         let vertices = arrays::flat_vertices(xyrgb)?;
-        let flat = Triangle::flat(&self.gpu.device, FORMAT, &vertices);
+        let flat = Triangle::flat(&self.gpu.device, HDR, &vertices);
         self.meshes.insert(Mesh::Flat(flat)).map_err(text)
     }
 
@@ -28,7 +28,7 @@ impl Graphics {
     pub fn mesh_create(&mut self, vertices: &[f64], indices: &[i64]) -> Result<i64, String> {
         let vertices = arrays::vertices(vertices)?;
         let indices = arrays::indices(indices, vertices.len())?;
-        let device = (&self.gpu.device, FORMAT);
+        let device = (&self.gpu.device, HDR);
         let mesh = LitMesh::new(device, "mesh", (vertices, indices), &self.materials);
         self.meshes.insert(Mesh::Lit(mesh)).map_err(text)
     }
@@ -49,7 +49,7 @@ impl Graphics {
         };
         let grid = Grid::new(w, d, arrays::cells(codes)?)?.with_light(arrays::light(light)?)?;
         let mesh = grid_mesh(&grid)?;
-        let device = (&self.gpu.device, FORMAT);
+        let device = (&self.gpu.device, HDR);
         let lit = LitMesh::new(device, "grid", mesh, &self.materials);
         self.grids.insert((grid, lit)).map_err(text)
     }
@@ -72,7 +72,7 @@ impl Graphics {
 
     fn sprites_from(&self, xzk: &[f64]) -> Result<Sprites, String> {
         let sprites = arrays::sprites(xzk)?;
-        let gpu = (&self.gpu.device, &self.gpu.queue, FORMAT);
+        let gpu = (&self.gpu.device, &self.gpu.queue, HDR);
         Ok(Sprites::new(gpu, &sprites))
     }
 }

@@ -321,6 +321,26 @@ fn materials_set_in_xetal_draw_the_materials_goldens() {
 }
 
 #[test]
+fn frames_finished_in_xetal_draw_the_post_goldens() {
+    let dir = scratch("post");
+    let Some(out) = run_copy("post.xtl", &dir) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    // 12 spheres and the sky, then the tonemapping; one sphere, then the
+    // bloom's 11 passes and the tonemapping
+    assert_eq!(
+        &lines[1..],
+        ["sky draw calls 14", "bloom draw calls 13", "done"],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/post/{name}.png"));
+    check("materials-sky", backend, &at("sky"));
+    check("post-bloom", backend, &at("bloom"));
+}
+
+#[test]
 fn the_rooms_demo_draws_the_goldens_picks_lights_and_walks() {
     let dir = scratch("05-rooms");
     std::os::unix::fs::symlink(root().join("levels"), dir.join("levels")).unwrap();

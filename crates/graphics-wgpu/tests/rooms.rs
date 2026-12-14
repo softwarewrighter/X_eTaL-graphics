@@ -1,8 +1,10 @@
 //! The rooms scene offscreen (levels/rooms.glb under a sky, lit by
 //! moving point lights through clustered forward shading, fire and a
-//! fountain; the sun and the braziers' lights casting shadows): fixed
-//! views at fixed times against their goldens, the shadows where the
-//! sun puts them, and the same time drawing the same picture.
+//! fountain; the sun and the braziers' lights casting shadows; drawn in
+//! HDR and finished): fixed views at fixed times against their goldens,
+//! the shadows where the sun puts them (unfinished, as they were drawn
+//! before frames were finished), and the same time drawing the same
+//! picture.
 
 mod common;
 
@@ -13,6 +15,14 @@ use graphics_math::FirstPerson;
 use graphics_wgpu::{RoomsParams, Scene, SceneParams, render};
 
 fn draw(camera: FirstPerson, lights: usize, time: f64) -> Option<(Rgba8, &'static str)> {
+    drawn(camera, (lights, time), true)
+}
+
+fn drawn(
+    camera: FirstPerson,
+    (lights, time): (usize, f64),
+    finished: bool,
+) -> Option<(Rgba8, &'static str)> {
     let gpu = gpu()?;
     let params = SceneParams {
         camera,
@@ -20,6 +30,7 @@ fn draw(camera: FirstPerson, lights: usize, time: f64) -> Option<(Rgba8, &'stati
             lights,
             time,
             shadows: true,
+            finished,
         },
         ..Default::default()
     };
@@ -28,7 +39,11 @@ fn draw(camera: FirstPerson, lights: usize, time: f64) -> Option<(Rgba8, &'stati
 }
 
 fn check(name: &str, camera: FirstPerson, lights: usize, time: f64) {
-    let Some((img, backend)) = draw(camera, lights, time) else {
+    check_drawn(name, drawn(camera, (lights, time), true));
+}
+
+fn check_drawn(name: &str, drawn: Option<(Rgba8, &'static str)>) {
+    let Some((img, backend)) = drawn else {
         return;
     };
     let tolerance = Tolerance {
@@ -83,7 +98,7 @@ fn the_same_time_draws_the_same_picture_and_time_moves_it() {
 fn the_sun_casts_the_walls_and_fountain_onto_the_courtyard() {
     // above the doorway, looking down at the courtyard, braziers alone
     let view = FirstPerson::new(Vec3::new(7.0, 2.3, 15.5), 180.0, -40.0);
-    let Some((img, _)) = draw(view, 0, 2.0) else {
+    let Some((img, backend)) = drawn(view, (0, 2.0), false) else {
         return;
     };
     let light = |x: u32, y: u32| {
@@ -93,7 +108,7 @@ fn the_sun_casts_the_walls_and_fountain_onto_the_courtyard() {
             .map(|&c| u32::from(c))
             .sum::<u32>()
     };
-    check("rooms-shadows", view, 0, 2.0);
+    check_drawn("rooms-shadows", Some((img.clone(), backend)));
     // the floor along the east wall and the pool beside the fountain,
     // in their shadows, against the sunlit floor by the doorway
     let sun = light(160, 110);

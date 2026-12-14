@@ -1,5 +1,6 @@
 //! The rooms scene: built once, its lights and sprays moved to a time
-//! each frame, drawn through graphics-draw in its order.
+//! each frame, drawn through graphics-draw in its order, in high
+//! dynamic range (graphics-post's HDR) to be finished by graphics-post.
 
 use graphics_draw::{Item, cast, ordered, update_all};
 use graphics_effects::{Emitter, Sky, Spray};
@@ -7,6 +8,7 @@ use graphics_instanced::Rig;
 use graphics_lights::Lights;
 use graphics_math::CameraUniforms;
 use graphics_metrics::FrameCounters;
+use graphics_post::{HDR, Settings};
 use graphics_rooms::{RoomMap, lights, sprays};
 use graphics_scenes::{Filter, Materials};
 use graphics_shadows::Shadows;
@@ -19,6 +21,13 @@ pub const SKY: [[f32; 3]; 3] = [[0.12, 0.25, 0.6], [0.6, 0.7, 0.82], [0.3, 0.27,
 /// How strong the sun is without shadows: dim, as the rooms are mostly
 /// roofed and the roofs would not keep it out; with them, all of it.
 pub const SUN: f32 = 0.15;
+/// How the rooms are finished: as lit, a faint halo of bloom, most of
+/// the ambient occlusion.
+pub const POST: Settings = Settings {
+    exposure: 1.0,
+    bloom: 0.04,
+    occlusion: 0.8,
+};
 
 pub struct RoomScene {
     map: RoomMap,
@@ -27,13 +36,19 @@ pub struct RoomScene {
     sky: Sky,
     sprays: Vec<Spray>,
     shadows: Shadows,
+    /// Whether its frames are finished (else copied as they are). The
+    /// rooms are roofed, so the sky does not light them (a white light
+    /// does, as before).
+    finished: bool,
 }
 
 impl RoomScene {
+    /// The scene, drawn in HDR.
     pub fn new(
-        (device, queue, format): (&wgpu::Device, &wgpu::Queue, wgpu::TextureFormat),
+        (device, queue): (&wgpu::Device, &wgpu::Queue),
         materials: &Materials,
     ) -> Result<RoomScene, String> {
+        let format = HDR;
         let map = RoomMap::parse(MAP)?;
         let model = graphics_gltf::parse(GLB)?;
         let rig = graphics_rigs::rig_from((device, queue, format), model, materials)?;
@@ -49,18 +64,21 @@ impl RoomScene {
             lights,
             sky: Sky::new((device, format), SKY),
             sprays,
+            finished: true,
         })
     }
 
     /// Move it to `time` seconds with `count` moving lights, the sun
-    /// and the braziers' lights casting `shadows` or not, and send what
-    /// `camera` sees (before the passes): the bytes sent.
+    /// and the braziers' lights casting `shadows` or not, its frames
+    /// `finished` or not, and send what `camera` sees (before the
+    /// passes): the bytes sent.
     pub fn update(
         &mut self,
         (device, queue): (&wgpu::Device, &wgpu::Queue),
-        (count, time, shadows): (usize, f64, bool),
+        (count, time, (shadows, finished)): (usize, f64, (bool, bool)),
         camera: &CameraUniforms,
     ) -> u64 {
+        self.finished = finished;
         if shadows != self.lights.maps.sun {
             let casters = if shadows { self.map.torches.len() } else { 0 };
             self.lights.shadows(device, shadows, casters);
@@ -75,6 +93,11 @@ impl RoomScene {
         // every item has a camera here, so none is refused
         sent += update_all(&self.items(), queue, Some(camera)).unwrap_or(0);
         sent
+    }
+
+    /// How its frames are finished (None: copied as they are).
+    pub fn settings(&self) -> Option<Settings> {
+        self.finished.then_some(POST)
     }
 
     /// Draw its shadows (after `update`, before its pass): the draws.

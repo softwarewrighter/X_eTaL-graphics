@@ -4,9 +4,9 @@
 //! posed a frame at a time.
 
 use graphics_instanced::{Instances, Rig};
+use graphics_post::HDR;
 use graphics_rigs::Trees;
 use graphics_tree::Tree;
-use graphics_wgpu::FORMAT;
 
 use crate::graphics::{Mesh, text};
 use crate::{Graphics, arrays};
@@ -17,7 +17,7 @@ impl Graphics {
     /// find a node by name, read back rest rows (graphics-rigs' Trees).
     pub fn trees(&mut self) -> Trees<'_> {
         Trees {
-            gpu: (&self.gpu.device, &self.gpu.queue, FORMAT),
+            gpu: (&self.gpu.device, &self.gpu.queue, HDR),
             materials: &self.materials,
             rigs: &mut self.trees,
         }
@@ -39,7 +39,7 @@ impl Graphics {
         let Mesh::Lit(lit) = self.meshes.get(mesh).map_err(text)? else {
             return Err(format!("mesh {mesh} is flat: instances need a lit mesh"));
         };
-        let gpu = (&self.gpu.device, &self.gpu.queue, FORMAT);
+        let gpu = (&self.gpu.device, &self.gpu.queue, HDR);
         let made = Instances::new(gpu, lit, &self.materials, &rows);
         self.instances.insert(made).map_err(text)
     }
@@ -83,7 +83,7 @@ impl Graphics {
                 },
             })
             .collect::<Result<Vec<_>, String>>()?;
-        let gpu = (&self.gpu.device, &self.gpu.queue, FORMAT);
+        let gpu = (&self.gpu.device, &self.gpu.queue, HDR);
         let made = Rig::new(gpu, tree, &lit, &self.materials);
         self.trees.insert(made).map_err(text)
     }

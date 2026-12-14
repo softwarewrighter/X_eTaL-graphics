@@ -1,6 +1,6 @@
 //! The Quake tier through the operations: levels/rooms.glb as a tree,
 //! a set of point lights (the braziers' first, casting shadows with the
-//! sun), a sky and sprays,
+//! sun), a sky and sprays, finished as the native rooms are,
 //! drawn to the very goldens the native rooms scene draws (so X_eTaL,
 //! which makes them through these operations, can draw them too); and
 //! the operations' errors.
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use common::graphics;
 use graphics_image::{Golden, Rgba8, Tolerance};
 use graphics_ops::Graphics;
-use graphics_room_scene::SKY;
+use graphics_room_scene::{POST, SKY};
 use graphics_rooms::{RoomMap, lights, sprays};
 
 fn root() -> PathBuf {
@@ -70,6 +70,8 @@ fn draw(g: &mut Graphics, items: &[i64], eye: &[f64]) -> Rgba8 {
     let camera = g.camera_create().unwrap();
     g.camera_first_person(camera, eye).unwrap();
     let target = g.target_create(320, 180).unwrap();
+    let post = [POST.exposure, POST.bloom, POST.occlusion].map(f64::from);
+    g.target_post(target, &post).unwrap();
     g.scene_render(target, camera, items).unwrap();
     g.target_read(target).unwrap()
 }

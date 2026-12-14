@@ -18,7 +18,9 @@ use setup::{capabilities, metrics, open, release};
 use view::{camera, eye, fog, orbit, render, save};
 use window::{controls, next, window};
 use xetal_ext_graphics_input as input;
-use xetal_ext_graphics_stage::{at, lights, relight, shadows, sky, spray, sun};
+use xetal_ext_graphics_stage::{
+    ambient, at, lights, post, relight, shadows, sky, skylight, spray, sun,
+};
 use xetal_ext_graphics_state as state;
 use xetal_ext_graphics_trees::{gltf, node, pose, rest, tree};
 
@@ -50,9 +52,12 @@ xetal_ext_sdk::xetal_extension! {
         relight: 2, "(Num a, Num b) => a -> b -> Int", "set relight rows (n by 7): the set's lights replaced (as many as given); the set's id.";
         sun: 2, "(Num a, Num b) => a -> b -> Int", "set sun strength: how strong the sun is in frames lit by the set (1 full, as without lights; 0 out); the set's id.";
         shadows: 2, "(Num a, Num b) => a -> b -> Int", "set shadows (sun casters): whether the sun casts shadows in frames the set lights (1 or 0), and how many of its lights do, the first ones (0 to 8); the set's id.";
+        ambient: 2, "(Num a, Num b) => a -> b -> Int", "set ambient strength: how strong the light from all around is in frames the set lights (a white light's, 0.15 unless set, 0 for night; with a sky lighting them, how much of its light); the set's id.";
+        skylight: 2, "(Num a, Num b) => a -> b -> Int", "set skylight sky: the things the set lights are lit by the sky all around them, diffuse and reflected by their roughness (image-based lighting; 0: by a white light again); the set's id.";
         sky: 1, "Num a => a -> Int", "sky colors (9: zenith, horizon, ground, r g b each, linear): a sky drawn behind everything, with the sun where the lights' sun is; its id.";
         spray: 1, "Num a => a -> Int", "spray emitter (13: x y z rate life speed spread gravity size r g b alpha): particles born at the rate (a second), living life seconds, thrown at the speed within the spread (0 straight up, 1 anywhere above), pulled down by gravity (below 0, lifted), growing from the size, fading from alpha; drawn added to what is behind, at time 0; its id.";
         at: 2, "(Num a, Num b) => a -> b -> Int", "spray at seconds: the spray as it is that long after it started (the same time draws the same particles); its id.";
+        post: 2, "(Num a, Num b) => a -> b -> Int", "target post (exposure bloom occlusion): the target's frames finished from now on: drawn in high dynamic range, darkened by ambient occlusion (0 to 1), mixed with their bloom (0 to 1: 0.04 a halo), scaled by the exposure (more than 0) and tonemapped; without, copied as drawn; the target's id.";
         camera: 0, "Unit -> Int", "A camera (the cube's view, no fog); its id.";
         orbit: 2, "(Num a, Num b) => a -> b -> Int", "camera orbit degrees: the cube's view, turned about the vertical.";
         eye: 2, "(Num a, Num b) => a -> b -> Int", "camera eye x y z yaw pitch: a first-person camera (meters, degrees).";

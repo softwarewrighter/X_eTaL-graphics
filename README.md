@@ -45,7 +45,7 @@ just demo cube metal off        # vsync off: as many frames as the GPU can draw
 just demo walk                  # walk through a small textured level: WASD or arrows, the mouse looks (click to grab)
 just demo maze                  # a maze from levels/maze.map; walls stop you
 just xg demos/04-maze.xtl       # the same maze written in X_eTaL (clones X_eTaL at its pin into work/ first)
-just demo rooms                 # rooms from glTF under a sky, many moving lights, shadows, fire, a fountain: keys 1 to 4, h
+just demo rooms                 # rooms from glTF under a sky, many moving lights, shadows, HDR, fire, a fountain: keys 1 to 4, h, f
 just xg demos/05-rooms.xtl      # the same rooms driven from X_eTaL
 just demo instancing            # 100 to 100,000 moving cubes in one draw: keys 1 to 4, m
 just xg demos/03-instancing.xtl # the same field computed in X_eTaL
@@ -389,6 +389,8 @@ crates/graphics-rooms    the rooms scene's map, GLB writer, lights and sprays (n
 crates/graphics-room-scene the rooms scene on the GPU (xetal-gfx demo rooms)
 crates/graphics-cascades where shadows are drawn from: the sun's cascades, a light's faces (no GPU)
 crates/graphics-shadows  the shadow passes: what casts, drawn depth only into the shadow maps
+crates/graphics-environment light from all around: a sky made a map, blurred by roughness, its irradiance (no GPU)
+crates/graphics-post     finishing a frame drawn in HDR: ambient occlusion, bloom, exposure, tonemapping
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
@@ -521,6 +523,11 @@ slice of the view seen from the sun, nearer slices sharper) and up to
 from the light). Everything opaque casts and receives them; edges are
 softened over nine samples. Each light that casts costs six passes a
 frame, so the few that matter cast and the many moving ones do not.
+The light from all around is a white light of some strength (0.15
+unless set; 0 for a night lit only by lamps), or a sky's: with
+`gx:s_kylight!` things take the sky's colors from the way they face,
+and reflect it, sharply when smooth and blurred when rough
+(image-based lighting; the strength then says how much of it).
 A sky is drawn behind everything (zenith, horizon and ground colors,
 and the sun where the light comes from); a spray is an emitter of
 particles (rate, life, speed, spread, gravity, size, color) worked out
@@ -531,9 +538,24 @@ lit := gx:l_ights! rows                ## n by 7: x y z radius r g b
 _ := lit gx:r_elight! moved            ## new places each frame
 _ := lit gx:s_hadows! 1.0 2.0          ## the sun casts, and the first 2 lights
 sky := gx:s_ky! 0.12 0.25 0.6 0.6 0.7 0.82 0.3 0.27 0.24
+_ := lit gx:s_kylight! sky             ## lit by the sky all around
+_ := lit gx:a_mbient! 0.5              ## half its light
 fire := gx:s_pray! 27.0 0.75 9.0 60.0 0.8 0.8 0.35 -1.5 0.18 1.0 0.45 0.12 0.7
 _ := fire gx:a_t! seconds
 _ := (picture c_at camera) gx:r_ender! rooms c_at lit c_at sky c_at fire
+```
+
+Frames are drawn in high dynamic range (half floats, so light may be
+brighter than white) and copied to their target as drawn, unless the
+target says how to finish them: ambient occlusion (corners and the
+feet of things darkened, worked out from the frame's depth), bloom
+(a halo about what is brightest, from the frame halved six times and
+spread back), an exposure, and tonemapping (Khronos PBR Neutral:
+colors up to about 0.8 stay as they were, and light past white rolls
+off instead of clipping).
+
+```
+_ := picture gx:p_ost! 1.0 0.04 0.8    ## exposure, bloom, occlusion
 ```
 
 ### Windows: xetal-xg
@@ -606,7 +628,8 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   from the time (the same places `crates/graphics-rooms` works out);
   the sun and the braziers' lights cast shadows (the roofs keep the
   sun out of the rooms). Fire rises over the braziers and the
-  fountain throws its water. Drag to look, w a s d or
+  fountain throws its water. Its frames are finished (a faint bloom,
+  ambient occlusion, tonemapping). Drag to look, w a s d or
   the arrows to walk (walls, pillars and braziers stop you), 1 to 4
   for 16, 64, 256 or 1,024 moving lights. Two views at 2 seconds are
   saved in `work/demos/` and match the rooms goldens. Run it from the

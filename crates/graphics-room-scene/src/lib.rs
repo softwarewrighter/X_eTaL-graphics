@@ -6,4 +6,4 @@
 
 mod rooms;
 
-pub use rooms::{RoomScene, SKY, SUN};
+pub use rooms::{POST, RoomScene, SKY, SUN};

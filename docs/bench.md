@@ -15,8 +15,9 @@ runs from different machines and drivers can be laid side by side.
 | maze | the maze from its start, walls and sprites |
 | instancing-N-every | the field of N cubes (100, 1,000, 10,000, 100,000), every row computed and sent |
 | instancing-N-tenth | the same field, a tenth of the rows sent a frame (a different tenth each frame) |
-| rooms-N | the rooms from their start, under the sky, with N moving point lights (16, 256, 1,024) and the braziers', fire and the fountain moving; the lights' cluster lists made and sent each frame; the sun and the 2 braziers' lights casting shadows (3 + 12 depth passes a frame) |
+| rooms-N | the rooms from their start, under the sky, with N moving point lights (16, 256, 1,024) and the braziers', fire and the fountain moving; the lights' cluster lists made and sent each frame; the sun and the 2 braziers' lights casting shadows (3 + 12 depth passes a frame); drawn in HDR and finished (ambient occlusion, bloom, tonemapping: 13 passes) |
 | rooms-256-unshadowed | the same with 256 moving lights and no shadows (the sun dimmed instead): what the shadows cost |
+| rooms-256-unfinished | the same with 256 moving lights, shadowed, drawn in HDR but copied as drawn: what finishing costs |
 
 The field is the instancing demo's: each cube's row (place, turn,
 size, color) is computed on the CPU each frame and copied to the GPU,
@@ -97,6 +98,29 @@ just bench-xtl vulkan          # clones X_eTaL and X_eTaL-extensions at their pi
 built from. Times are milliseconds a frame.
 
 ## What was found
+
+### The rooms finished (2026-12-13)
+
+super.local, as below (bench/results/20261214T03*, the rooms cases
+only; mean ms a frame).
+
+| Case | Metal | Vulkan, KosmicKrisp | Vulkan, MoltenVK | Bytes a frame |
+| ---- | ----: | ----: | ----: | ----: |
+| rooms-16 | 3.49 | 3.69 | 3.90 | 58,529 |
+| rooms-256 | 4.81 | 5.44 | 5.23 | 292,282 |
+| rooms-1024 | 8.46 | 10.23 | 8.79 | 1,038,569 |
+| rooms-256-unshadowed | 3.39 | 4.15 | 4.31 | 287,674 |
+| rooms-256-unfinished | 3.49 | 3.95 | 3.54 | 292,138 |
+
+- Finishing a 960x720 frame costs about 1.3 ms on Metal, 1.5 ms on
+  KosmicKrisp and 1.7 ms on MoltenVK (rooms-256 against
+  rooms-256-unfinished): ambient occlusion (16 samples a pixel, at
+  full size), bloom (6 levels down, 5 up) and the tonemapping.
+  Drawing in HDR and copying costs little: rooms-256-unfinished is
+  within a few tenths of a millisecond of the last rooms-256 (below).
+  The ambient occlusion at half size is where to look first if the
+  cost matters.
+- What is sent grows by 144 bytes a frame: the occlusion's matrices.
 
 ### The rooms with shadows (2026-12-12)
 

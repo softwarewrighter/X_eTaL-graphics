@@ -21,6 +21,7 @@ graphics-instanced.workspace = true
 graphics-lights.workspace = true
 graphics-room-scene.workspace = true
 graphics-metrics.workspace = true
+graphics-post.workspace = true
 
 [dev-dependencies]
 naga = { workspace = true, features = ["wgsl-in"] }

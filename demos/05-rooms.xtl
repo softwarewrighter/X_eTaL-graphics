@@ -3,7 +3,8 @@
 ## lit by the sun and by moving point lights through clustered forward
 ## shading and by the braziers, the sun and the braziers' lights casting
 ## shadows, with fire rising from the braziers and water thrown up
-## by the fountain. The lights' places are worked out here each frame
+## by the fountain; drawn in high dynamic range and finished (a faint
+## bloom, ambient occlusion where things meet, tonemapping). The lights' places are worked out here each frame
 ## from the time (as crates/graphics-rooms works them out), and sent as
 ## one array; the sprays are moved to the time. Two views at 2 seconds
 ## are drawn offscreen and saved as work/demos/05-rooms-start.png and
@@ -107,7 +108,11 @@ u:a_t := { p ->
 
 ### Offscreen, at 2 seconds: from the start, and into the courtyard.
 
+## Finished as crates/graphics-room-scene finishes them: exposure 1, a
+## faint bloom, most of the ambient occlusion.
+finish := 1.0 0.04 0.8
 picture := gx:t_arget! 320 180
+_ := picture gx:p_ost! finish
 _ := u:a_t 64.0 2.0
 _ := camera gx:e_ye! (1 s_elect start) c_at 1.6 c_at (2 s_elect start) c_at facing c_at 0.0
 _ := (picture c_at camera) gx:r_ender! items
@@ -154,6 +159,7 @@ u:w_alk := { v ->
 ## moving lights; stop on close, q or Escape.
 
 window := "05 rooms" gx:w_indow! 960 540
+_ := window gx:p_ost! finish
 
 u:s_top := { event ->
   ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0

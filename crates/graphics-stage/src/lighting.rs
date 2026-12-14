@@ -1,7 +1,9 @@
 //! Making and changing an open graphics' sets of lights: their lights,
-//! the sun's strength, and what casts shadows.
+//! the sun's strength, what casts shadows, and the light from all
+//! around (a white light's strength, or a sky's light).
 
 use graphics_clusters::PointLight;
+use graphics_environment::Environment;
 use graphics_lights::{Lights, MOST_CASTERS};
 
 use crate::Staging;
@@ -61,6 +63,33 @@ impl Staging<'_> {
         let (device, _, _) = self.gpu;
         let lights = self.stage.lights.get_mut(id).map_err(text)?;
         lights.shadows(device, sun == 1.0, casters as usize);
+        Ok(id)
+    }
+
+    /// How strong the light from all around is with `id`'s lights (a
+    /// white light's, or with a sky lighting them, how much of its
+    /// light; 0.15 unless set): the id.
+    pub fn ambient(&mut self, id: i64, strength: f64) -> Result<i64, String> {
+        if strength.is_nan() || strength < 0.0 {
+            return Err(format!("ambient: {strength}: it must not be negative"));
+        }
+        self.stage.lights.get_mut(id).map_err(text)?.ambient = strength as f32;
+        Ok(id)
+    }
+
+    /// Light the things `id` lights from sky `sky` all around them
+    /// (diffuse and reflected: image-based lighting), or with 0 from a
+    /// white light again: the id.
+    pub fn skylight(&mut self, id: i64, sky: i64) -> Result<i64, String> {
+        let environment = match sky {
+            0 => None,
+            sky => Some(Environment::of_sky(
+                &self.stage.skies.get(sky).map_err(text)?.colors,
+            )),
+        };
+        let (device, queue, _) = self.gpu;
+        let lights = self.stage.lights.get_mut(id).map_err(text)?;
+        lights.environment((device, queue), environment.as_ref());
         Ok(id)
     }
 }

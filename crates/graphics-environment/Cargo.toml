@@ -1,0 +1,11 @@
+[package]
+name = "graphics-environment"
+description = "Light from all around: a sky made a map by direction, blurred for each roughness, and the light it gives a surface (no GPU)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+glam.workspace = true

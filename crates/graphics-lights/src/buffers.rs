@@ -2,6 +2,7 @@
 
 use wgpu::util::DeviceExt;
 
+use crate::around::Surroundings;
 use crate::maps::ShadowMaps;
 
 pub(crate) fn buffer(
@@ -18,8 +19,9 @@ pub(crate) fn buffer(
 
 /// The layout lit pipelines take as group 1: the frame (0), the lights
 /// (1), the clusters' ranges (2) and light numbers (3), the casting
-/// lights' face matrices (4), the sun's maps (5), the faces' maps (6)
-/// and the sampler that compares against them (7).
+/// lights' face matrices (4), the sun's maps (5), the faces' maps (6),
+/// the sampler that compares against them (7), and the environment's
+/// levels (8), its irradiance (9) and their sampler (10).
 pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     let entry = |binding, ty| wgpu::BindGroupLayoutEntry {
         binding,
@@ -38,6 +40,11 @@ pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
         view_dimension: wgpu::TextureViewDimension::D2Array,
         multisampled: false,
     };
+    let around = wgpu::BindingType::Texture {
+        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+        view_dimension: wgpu::TextureViewDimension::D2,
+        multisampled: false,
+    };
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("lights"),
         entries: &[
@@ -52,15 +59,22 @@ pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
                 7,
                 wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Comparison),
             ),
+            entry(8, around),
+            entry(9, around),
+            entry(
+                10,
+                wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+            ),
         ],
     })
 }
 
-/// The group of `buffers` (frame, lights, ranges, numbers) and `maps`.
+/// The group of `buffers` (frame, lights, ranges, numbers), `maps`
+/// and the environment's (`around`).
 pub(crate) fn group(
     device: &wgpu::Device,
     buffers: [&wgpu::Buffer; 4],
-    maps: &ShadowMaps,
+    (maps, around): (&ShadowMaps, &Surroundings),
 ) -> wgpu::BindGroup {
     let mut entries: Vec<wgpu::BindGroupEntry> = buffers
         .iter()
@@ -83,6 +97,18 @@ pub(crate) fn group(
         wgpu::BindGroupEntry {
             binding: 7,
             resource: wgpu::BindingResource::Sampler(&maps.sampler),
+        },
+        wgpu::BindGroupEntry {
+            binding: 8,
+            resource: wgpu::BindingResource::TextureView(&around.levels),
+        },
+        wgpu::BindGroupEntry {
+            binding: 9,
+            resource: wgpu::BindingResource::TextureView(&around.irradiance),
+        },
+        wgpu::BindGroupEntry {
+            binding: 10,
+            resource: wgpu::BindingResource::Sampler(&around.sampler),
         },
     ]);
     device.create_bind_group(&wgpu::BindGroupDescriptor {

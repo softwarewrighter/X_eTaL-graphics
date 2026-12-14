@@ -1,0 +1,17 @@
+[package]
+name = "graphics-post"
+description = "A frame in high dynamic range finished for the screen: ambient occlusion from its depth, bloom, exposure and tonemapping"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+graphics-camera.workspace = true
+graphics-image.workspace = true
+graphics-metrics.workspace = true
+graphics-targets.workspace = true

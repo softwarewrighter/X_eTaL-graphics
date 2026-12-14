@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "environment": {
+    "host": "super",
+    "os": "macos",
+    "arch": "aarch64",
+    "gpu": "Apple M1 Ultra",
+    "driver": "MoltenVK",
+    "driver_info": "1.4.2",
+    "backend": "vulkan",
+    "mode": "offscreen",
+    "width": 960,
+    "height": 720,
+    "vsync": false,
+    "samples": 4,
+    "screen_shared": "yes",
+    "runner": "rust",
+    "commit": "8958d57"
+  },
+  "results": [
+    {
+      "case": "rooms-16",
+      "scene": "rooms",
+      "count": 16,
+      "rows": "every",
+      "frames": 120,
+      "fps": 256.40421283147066,
+      "mean_ms": 3.900091925,
+      "p50_ms": 3.8812909999999996,
+      "p99_ms": 4.194125,
+      "low_1pct_fps": 237.00192564064582,
+      "draw_calls_per_frame": 130.0,
+      "bytes_uploaded_per_frame": 58528.73333333333
+    },
+    {
+      "case": "rooms-256",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 191.17533140817224,
+      "mean_ms": 5.230800400000001,
+      "p50_ms": 5.224709,
+      "p99_ms": 5.553375,
+      "low_1pct_fps": 179.3681756014439,
+      "draw_calls_per_frame": 130.0,
+      "bytes_uploaded_per_frame": 292282.3333333333
+    },
+    {
+      "case": "rooms-1024",
+      "scene": "rooms",
+      "count": 1024,
+      "rows": "every",
+      "frames": 120,
+      "fps": 113.77341847929917,
+      "mean_ms": 8.789399258333333,
+      "p50_ms": 8.769584,
+      "p99_ms": 9.34275,
+      "low_1pct_fps": 106.69511869831955,
+      "draw_calls_per_frame": 130.0,
+      "bytes_uploaded_per_frame": 1038568.5666666667
+    },
+    {
+      "case": "rooms-256-unshadowed",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 232.10280106940684,
+      "mean_ms": 4.308435724999997,
+      "p50_ms": 4.289042,
+      "p99_ms": 4.625167,
+      "low_1pct_fps": 213.56304744217675,
+      "draw_calls_per_frame": 25.0,
+      "bytes_uploaded_per_frame": 287674.3333333333
+    },
+    {
+      "case": "rooms-256-unfinished",
+      "scene": "rooms",
+      "count": 256,
+      "rows": "every",
+      "frames": 120,
+      "fps": 282.52530753992164,
+      "mean_ms": 3.5395059250000003,
+      "p50_ms": 3.522417,
+      "p99_ms": 3.8352500000000003,
+      "low_1pct_fps": 255.27024567463712,
+      "draw_calls_per_frame": 117.0,
+      "bytes_uploaded_per_frame": 292138.3333333333
+    }
+  ]
+}

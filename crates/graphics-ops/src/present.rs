@@ -56,7 +56,10 @@ impl Graphics {
         };
         window.surface.resize(&self.gpu, width, height);
         if width > 0 && height > 0 {
-            *t = Target::new(&self.gpu, (i64::from(width), i64::from(height)))?;
+            let settings = t.settings;
+            let size = (i64::from(width), i64::from(height));
+            *t = Target::new((&self.gpu, &self.stage.post), size)?;
+            t.settings = settings;
         }
         t.window = Some(window);
         Ok(())
