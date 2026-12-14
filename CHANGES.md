@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- 19:22 `chore` agentrail: Saga 5 step 9 (hdr) complete.
 - 19:22 `feat` HDR: frames drawn in half floats and finished by graphics-post (SSAO from the depth, bloom over 6 levels, exposure, Khronos PBR Neutral; copied as drawn without settings), image-based lighting from a sky (graphics-environment, graphics-lights' surroundings, lib/shade.wgsl), `gx:p_ost!`, `gx:a_mbient!`, `gx:s_kylight!`; the rooms finished; goldens rooms-start, -courtyard, -1024 re-blessed, materials-sky and post-bloom new, on Metal, KosmicKrisp, MoltenVK from Rust, the operations and X_eTaL; bench case rooms-256-unfinished; demo key f.
 
 ## 2026-12-12

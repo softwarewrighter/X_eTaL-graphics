@@ -1,8 +1,9 @@
 number = 9
 slug = "hdr"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. HDR (Saga 5 step 6): HDR targets, tonemapping and exposure..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T12:09:31"
-commits = []
+completed_at = "2026-12-13T19:22:20"
+commits = ["cc82e6e7068b16c5cfe0a19a86dd1d117113e294"]
