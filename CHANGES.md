@@ -2,7 +2,8 @@
 
 ## 2026-12-14
 
-- 18:05 `feat` The live page shows every native scene (walk, maze, instancing and the rooms with shadows and finishing, beside the triangle and cube) with the native demo's keys and mouse (graphics-play; pointer lock or dragging); `just check-pages` checks pages/ in headless Chrome; `just warnings` clippies the page's crate for wasm32; pages/ rebuilt.
+- 18:00 `chore` agentrail: Saga 5 step 10 (live-page) complete.
+- 17:59 `feat` The live page shows every native scene (walk, maze, instancing and the rooms with shadows and finishing, beside the triangle and cube) with the native demo's keys and mouse (graphics-play; pointer lock or dragging); `just check-pages` checks pages/ in headless Chrome; `just warnings` clippies the page's crate for wasm32; pages/ rebuilt.
 - 17:40 `chore` saga: step 10 (live-page) inserted before textures.
 
 ## 2026-12-13
