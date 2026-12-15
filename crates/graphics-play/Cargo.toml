@@ -1,0 +1,12 @@
+[package]
+name = "graphics-play"
+description = "What a demo's keys and mouse do to its scene: walking, looking and the scenes' settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+graphics-math.workspace = true
+graphics-scene.workspace = true

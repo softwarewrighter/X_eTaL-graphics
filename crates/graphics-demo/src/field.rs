@@ -9,7 +9,7 @@ use winit::keyboard::{KeyCode, PhysicalKey};
 use crate::app::App;
 
 /// The counts keys 1 to 4 pick.
-pub(crate) const COUNTS: [usize; 4] = [100, 1000, 10_000, 100_000];
+pub(crate) const COUNTS: [usize; 4] = FieldParams::COUNTS;
 
 /// The field after `code` is pressed, and what changed; None for keys
 /// the field does not use.

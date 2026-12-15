@@ -9,7 +9,7 @@ use winit::keyboard::{KeyCode, PhysicalKey};
 use crate::app::App;
 
 /// The light counts keys 1 to 4 pick.
-pub(crate) const LIGHTS: [usize; 4] = [16, 64, 256, 1024];
+const LIGHTS: [usize; 4] = RoomsParams::LIGHTS;
 
 /// The rooms after `code` is pressed, and what changed; None for keys
 /// the rooms do not use.

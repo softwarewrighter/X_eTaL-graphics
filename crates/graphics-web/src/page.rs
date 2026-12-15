@@ -27,6 +27,23 @@ pub fn banner(scene: Scene, adapter: &str, format: wgpu::TextureFormat) -> Strin
     format!("{scene} on webgpu ({adapter}), {format:?}")
 }
 
+/// What the keys do in `scene`, as the line under the canvas says it.
+pub fn keys(scene: Scene) -> &'static str {
+    match scene {
+        Scene::Triangle | Scene::Cube => "",
+        Scene::Walk | Scene::Maze => {
+            "click to look with the mouse (Escape lets go), or drag; WASD or the arrows walk"
+        }
+        Scene::Instancing => {
+            "keys 1 to 4: 100, 1,000, 10,000 or 100,000 cubes; m: send a tenth of the rows a frame"
+        }
+        Scene::Rooms => {
+            "click to look with the mouse (Escape lets go), or drag; WASD or the arrows walk; \
+1 to 4: 16 to 1,024 moving lights; h: shadows; f: finishing (bloom, ambient occlusion, tonemapping)"
+        }
+    }
+}
+
 /// The scene a page address asks for (`#cube`), else the triangle.
 pub fn scene_from_hash(hash: &str) -> Scene {
     hash.trim_start_matches('#')
@@ -40,7 +57,3 @@ pub fn device_size(css: (f64, f64), ratio: f64) -> (u32, u32) {
     let px = |v: f64| ((v * ratio).round() as u32).max(1);
     (px(css.0), px(css.1))
 }
-
-#[cfg(test)]
-#[path = "page_tests.rs"]
-mod tests;

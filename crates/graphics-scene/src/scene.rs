@@ -58,6 +58,11 @@ pub struct RoomsParams {
     pub finished: bool,
 }
 
+impl RoomsParams {
+    /// The moving lights the demos' keys 1 to 4 pick.
+    pub const LIGHTS: [usize; 4] = [16, 64, 256, 1024];
+}
+
 impl Default for RoomsParams {
     fn default() -> Self {
         RoomsParams {
@@ -78,6 +83,11 @@ pub struct FieldParams {
     pub time: f64,
     /// Send only this tenth of the rows (0 to 9); None: every row.
     pub tenth: Option<usize>,
+}
+
+impl FieldParams {
+    /// The cubes the demos' keys 1 to 4 pick.
+    pub const COUNTS: [usize; 4] = [100, 1000, 10_000, 100_000];
 }
 
 impl Default for FieldParams {

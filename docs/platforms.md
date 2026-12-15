@@ -144,9 +144,8 @@ Metal, Vulkan via KosmicKrisp and Vulkan via MoltenVK on super.local
 
 Not yet tried by hand: walking with WASD and the arrows, mouse look
 with the cursor grabbed, Escape releasing then quitting (the runs
-above had no input). Not run on the Arch machine, and not in the
-browser: the live page has not been rebuilt with the walk or maze
-scenes.
+above had no input). Not run on the Arch machine. In the browser the
+walk and maze scenes are on the live page since 2026-12-14 (below).
 
 ## The live demo in browsers
 
@@ -156,6 +155,7 @@ built on super.local and published from pages/ by the Pages workflow.
 | Date | Browser | OS | What | Result |
 | ---- | ------- | -- | ---- | ------ |
 | 2026-12-01 | Chrome 158 | macOS | the cube (`#cube`) and the triangle by the buttons, on a 2x display (canvas 3384x1574 device pixels), Bgra8UnormSrgb through an sRGB view of the canvas: colors as the native captures; about 115 to 120 fps (the browser paces to the display); no console errors | ok |
+| 2026-12-14 | Chrome 159, headless (`just check-pages`) | macOS 27.2, super.local (Apple M1 Ultra, Metal) | every scene by its button: triangle, cube, walk, maze, instancing, rooms, each with no error, at 60 fps (the headless display's pace), Bgra8UnormSrgb; the rooms with 130 draws a frame (shadows and finishing on), 12 with both off at 1,024 lights; keys 4, h, f in the rooms and 4 in the instancing scene answer; W walks and a drag turns the view; screenshots looked at (the rooms' start as the native golden, the maze, 100,000 cubes); no console errors. Not checked: pointer lock (headless Chrome refuses it), a window on a real display | ok |
 | -- | Safari 26, Firefox, Edge; Chrome on Linux, Windows or Android | -- | -- | not run |
 
 ## Golden images by backend family

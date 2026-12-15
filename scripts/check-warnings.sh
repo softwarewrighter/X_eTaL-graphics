@@ -4,7 +4,8 @@
 # `cargo build --all-targets` with no warning and `cargo clippy
 # --all-targets --all-features -- -D warnings`; a workspace with a
 # Trunk.toml or index.html beside its manifest (a browser page) also
-# gets clippy for wasm32. Workspaces are found from the Cargo.toml
+# gets clippy for wasm32, and so does the crate a web/index.html beside
+# it builds (its `data-trunk rel="rust"` link). Workspaces are found from the Cargo.toml
 # files outside work/, target/, third_party/, pages/ and node_modules/;
 # a path in scripts/check-warnings.skip (one per line, a reason after
 # #) is left out. Prints each warning with its workspace and fails if
@@ -54,6 +55,10 @@ for m in $(workspaces "$@"); do
     report "$dir" clippy "$(cargo clippy --all-targets --all-features -- -D warnings 2>&1)"
     if [ -f Trunk.toml ] || [ -f index.html ]; then
         report "$dir" wasm32 "$(cargo clippy --target wasm32-unknown-unknown --all-features -- -D warnings 2>&1)"
+    fi
+    page=$(sed -n 's/.*data-trunk rel="rust" href="\([^"]*\)".*/\1/p' web/index.html 2>/dev/null)
+    if [ -n "$page" ]; then
+        report "$dir" wasm32 "$(cargo clippy --target wasm32-unknown-unknown --all-targets --all-features --manifest-path "web/$page" -- -D warnings 2>&1)"
     fi
     popd >/dev/null || exit 1
 done

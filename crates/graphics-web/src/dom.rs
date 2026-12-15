@@ -1,6 +1,5 @@
 //! The page's elements, as the app needs them.
 
-use wasm_bindgen::prelude::*;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Document, HtmlCanvasElement, Window};
 
@@ -49,4 +48,20 @@ pub fn fit(canvas: &HtmlCanvasElement) -> (u32, u32) {
         canvas.set_height(h);
     }
     (w, h)
+}
+
+/// Ask to lock the mouse to `canvas` (pointer lock). A browser that
+/// refuses (headless Chrome, a frame without permission) answers with a
+/// rejected promise, taken quietly: dragging still looks.
+pub fn lock_pointer(canvas: &HtmlCanvasElement) {
+    let ask = js_sys::Reflect::get(canvas, &JsValue::from_str("requestPointerLock"))
+        .ok()
+        .and_then(|f| f.dyn_into::<js_sys::Function>().ok());
+    let answer = ask.and_then(|f| f.call0(canvas).ok());
+    if let Some(promise) = answer.and_then(|a| a.dyn_into::<js_sys::Promise>().ok()) {
+        let quiet = wasm_bindgen::closure::Closure::<dyn FnMut(JsValue)>::new(|_| {});
+        let _ = promise.catch(&quiet);
+        // a few bytes a click, kept until the promise settles
+        quiet.forget();
+    }
 }

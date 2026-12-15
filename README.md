@@ -4,12 +4,13 @@
 
 <p align="center">
   <b><a href="https://softwarewrighter.github.io/X_eTaL-graphics/">Try it live in your browser</a></b>
-  -- the triangle and the turning cube, drawn by this renderer through WebGPU
+  -- the native demos drawn by this renderer through WebGPU: the rooms with
+  their lights, shadows and bloom, walked through; the maze; 100,000 cubes
   (current Chrome or Edge, Safari 26 or later)
 </p>
 
 <p align="center">
-  <a href="https://softwarewrighter.github.io/X_eTaL-graphics/"><img src="images/live-demo.png" alt="The live demo in Chrome: the turning cube drawn through WebGPU, a frame timing line below it, and the footer with copyright, license, links and the build" width="640"></a>
+  <a href="https://softwarewrighter.github.io/X_eTaL-graphics/"><img src="images/live-demo.png" alt="The live demo in Chrome: the rooms drawn through WebGPU, a corridor of gray and red walls between golden pillars lit by colored moving lights, a brazier burning at its end; the scene buttons above, the keys and a frame timing line below" width="640"></a>
 </p>
 
 # X_eTaL graphics
@@ -223,14 +224,23 @@ gains no graphics types or syntax.
 ## The live demo
 
 [The live page](https://softwarewrighter.github.io/X_eTaL-graphics/)
-draws the triangle and the turning cube with the same Rust renderer
+draws the native demos' scenes -- the triangle, the cube, the walk, the
+maze, the instancing field and the rooms -- with the same Rust renderer
 compiled to WebAssembly, through the browser's WebGPU (there is no
-WebGL fallback: a browser without WebGPU says so). `#cube` in the
-address opens the cube. The frame timing line is the native demo's;
-the browser paces frames to the display.
+WebGL fallback: a browser without WebGPU says so). The buttons pick the
+scene, and the address keeps it (`#rooms` opens the rooms). The keys
+are the native demo's: in the walk, the maze and the rooms, click the
+canvas to look with the mouse (Escape lets go) or drag on it, and WASD
+or the arrows walk; in the instancing scene 1 to 4 pick 100 to 100,000
+cubes and m sends a tenth of the rows a frame; in the rooms 1 to 4 pick
+16 to 1,024 moving lights, h turns shadows off and on, f the finishing
+(bloom, ambient occlusion, tonemapping). The frame timing line is the
+native demo's; the browser paces frames to the display. X_eTaL programs
+do not run in the page: the scenes are drawn from Rust.
 
 ```sh
 just pages          # build it into pages/ (trunk; commit pages/, and a push publishes it)
+just check-pages    # check pages/ in headless Chrome: every scene, the keys, the mouse
 just serve-pages    # preview pages/ at http://127.0.0.1:8470/X_eTaL-graphics/
 ```
 
@@ -363,6 +373,7 @@ crates/graphics-arrays   X_eTaL's arrays checked: meshes, levels, instance rows 
 crates/graphics-bench    the benchmark lab: cases, environment, offscreen and window runs
 crates/graphics-camera   the cube's view, the first-person eye, the shaders' uniforms (glam; no GPU)
 crates/graphics-controls a window's keys held and mouse dragged, as numbers (no GPU)
+crates/graphics-play     what the live page's keys and mouse do: walking, looking, the scenes' keys (no GPU)
 crates/graphics-core     backends, platforms, profiles, errors (no GPU)
 crates/graphics-driver   which Vulkan driver an adapter runs on (no GPU)
 crates/graphics-ids      resource ids for X_eTaL: kind and generation in an Int (no GPU)
@@ -394,7 +405,7 @@ crates/graphics-post     finishing a frame drawn in HDR: ambient occlusion, bloo
 crates/graphics-wgpu     devices, surfaces, the renderer, readback
 crates/graphics-demo     the window demos
 crates/graphics-native   xetal-gfx, the command line
-crates/graphics-web      the live demo: the renderer in a browser canvas (WebGPU)
+crates/graphics-web      the live demo: the native demos' scenes in a browser canvas (WebGPU)
 extension/               the graphics package for X_eTaL (extension.toml, rust/: ABI V1 library, rust/input/: its windows' input, rust/state/: the open graphics, rust/trees/: its node trees)
 host/                    xetal-xg: xetal-x with graphics linked in, serving its windows
 demos/                   demos written in X_eTaL (run with xetal-xg)

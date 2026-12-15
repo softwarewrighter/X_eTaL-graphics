@@ -138,6 +138,10 @@ start-saga name:
 pages:
     scripts/build-pages.sh
 
+# Check pages/ in headless Chrome (WebGPU): every scene draws, the keys and mouse answer; screenshots in target/check-pages/
+check-pages:
+    scripts/check-pages.sh
+
 # Preview pages/ as GitHub Pages serves it, at http://127.0.0.1:8470/X_eTaL-graphics/ (WebGPU needs localhost or https)
 serve-pages:
     @rm -rf target/serve && mkdir -p target/serve && ln -s "$PWD/pages" target/serve/X_eTaL-graphics

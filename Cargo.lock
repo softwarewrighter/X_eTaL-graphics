@@ -940,6 +940,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "graphics-play"
+version = "0.1.0"
+dependencies = [
+ "graphics-math",
+ "graphics-scene",
+]
+
+[[package]]
 name = "graphics-post"
 version = "0.1.0"
 dependencies = [
@@ -1079,6 +1087,7 @@ version = "0.1.0"
 dependencies = [
  "graphics-core",
  "graphics-metrics",
+ "graphics-play",
  "graphics-wgpu",
  "js-sys",
  "wasm-bindgen",

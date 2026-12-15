@@ -1,7 +1,7 @@
 //! The live demo's loop: open WebGPU on the canvas, then draw the
 //! chosen scene every frame, a timing line each second.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use graphics_core::Backend;
@@ -11,14 +11,8 @@ use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 use web_time::Instant;
 
+use crate::input::{self, PLAY};
 use crate::{clock, dom, page};
-
-/// How fast the cube turns, as in the native demo.
-const DEGREES_PER_SECOND: f32 = 45.0;
-
-thread_local! {
-    static SCENE: Cell<Scene> = const { Cell::new(Scene::Triangle) };
-}
 
 /// The repaint callback, kept where it can schedule itself again.
 type Slot = Rc<RefCell<Option<Closure<dyn FnMut()>>>>;
@@ -30,12 +24,16 @@ struct Live {
     canvas: HtmlCanvasElement,
     size: (u32, u32),
     clock: FrameClock,
+    /// When the last frame was drawn.
+    last: Option<Instant>,
 }
 
 #[wasm_bindgen(start)]
 pub fn start() {
     dom::set_text("build", &page::build_text());
-    SCENE.set(page::scene_from_hash(&clock::hash()));
+    let scene = page::scene_from_hash(&clock::hash());
+    PLAY.with_borrow_mut(|p| p.show(scene));
+    dom::set_text("keys", page::keys(scene));
     wasm_bindgen_futures::spawn_local(async {
         if let Err(e) = run().await {
             dom::set_text("err", &e);
@@ -43,11 +41,13 @@ pub fn start() {
     });
 }
 
-/// Show another scene (`triangle` or `cube`), from the page's buttons.
+/// Show another scene (`rooms`, say), from the page's buttons.
 #[wasm_bindgen]
 pub fn set_scene(name: &str) -> Result<(), JsValue> {
     let scene: Scene = name.parse().map_err(|e: String| JsValue::from_str(&e))?;
-    SCENE.set(scene);
+    PLAY.with_borrow_mut(|p| p.show(scene));
+    dom::set_text("keys", page::keys(scene));
+    dom::set_text("said", "");
     Ok(())
 }
 
@@ -56,6 +56,7 @@ async fn run() -> Result<(), String> {
         return Err(page::NO_WEBGPU.to_string());
     }
     let canvas = dom::canvas()?;
+    input::listen(&canvas)?;
     let size = dom::fit(&canvas);
     let target = wgpu::SurfaceTarget::Canvas(canvas.clone());
     let (gpu, surface) = Gpu::with_surface(Backend::WebGpu, None, target)
@@ -71,6 +72,7 @@ async fn run() -> Result<(), String> {
         canvas,
         size,
         clock: FrameClock::new(Instant::now()),
+        last: None,
     };
     animate(live);
     Ok(())
@@ -99,13 +101,11 @@ fn draw(live: &mut Live) -> Result<(), String> {
         live.surface.resize(&live.gpu, size.0, size.1);
         live.size = size;
     }
-    let scene = SCENE.get();
-    let elapsed = live.clock.elapsed(Instant::now());
-    let params = SceneParams {
-        angle_deg: elapsed.as_secs_f32() * DEGREES_PER_SECOND,
-        camera: scene.start().unwrap_or_default(),
-        ..Default::default()
-    };
+    let now = Instant::now();
+    let step = live.last.replace(now).map(|t| (now - t).as_secs_f32());
+    let seconds = live.clock.elapsed(now).as_secs_f64();
+    let (scene, params): (Scene, SceneParams) =
+        PLAY.with_borrow_mut(|p| (p.scene(), p.params(seconds, step.unwrap_or(0.0))));
     let frame = match live.surface.frame(&live.gpu) {
         Frame::Ready(frame) => frame,
         Frame::Skip | Frame::Hidden => return Ok(()),

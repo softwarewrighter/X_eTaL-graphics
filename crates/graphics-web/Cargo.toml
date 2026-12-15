@@ -1,6 +1,6 @@
 [package]
 name = "graphics-web"
-description = "The live demo of X_eTaL-graphics: the triangle and the cube in a browser through WebGPU"
+description = "The live demo of X_eTaL-graphics: the native demos' scenes in a browser through WebGPU"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -19,7 +19,8 @@ wgpu.workspace = true
 
 # Used by the browser modules only (app, dom: wasm32).
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+graphics-play.workspace = true
 wasm-bindgen = "0.2.130"
 js-sys = "0.3.107"
 wasm-bindgen-futures = "0.4.80"
-web-sys = { version = "0.3.107", features = ["Window", "Document", "Element", "HtmlCanvasElement", "Navigator", "Location"] }
+web-sys = { version = "0.3.107", features = ["Window", "Document", "Element", "HtmlCanvasElement", "Navigator", "Location", "Event", "EventTarget", "KeyboardEvent", "MouseEvent"] }
