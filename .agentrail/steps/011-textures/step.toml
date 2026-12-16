@@ -1,8 +1,9 @@
 number = 11
 slug = "textures"
-status = "in-progress"
+status = "completed"
 description = "Host: super.local. Textures from glTF (Saga 5, moved out of step 3, materials..."
 role = "production"
 context_files = []
 created_at = "2026-12-10T13:26:14"
-commits = []
+completed_at = "2026-12-15T16:34:35"
+commits = ["76e63b8ed5b3d5b12aa8217fa41cbe2b9f77535a"]
