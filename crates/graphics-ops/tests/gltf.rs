@@ -1,6 +1,7 @@
 //! glTF models (try-forma's ask T3), drawn through the operations:
 //! try-forma's robot arm, goblin and coastal castle
-//! (tests/fixtures/forma) loaded as node trees, a node turned by name.
+//! (tests/fixtures/forma) loaded as node trees, a node turned by name;
+//! and the textured fixture (tests/fixtures/textured) with its maps.
 
 mod common;
 
@@ -37,6 +38,11 @@ fn check(g: &Graphics, name: &str, img: &Rgba8) {
 
 fn fixture(name: &str) -> String {
     let path = root().join("tests/fixtures/forma").join(name);
+    path.to_str().unwrap().to_string()
+}
+
+fn textured() -> String {
+    let path = root().join("tests/fixtures/textured/textured.glb");
     path.to_str().unwrap().to_string()
 }
 
@@ -82,6 +88,19 @@ fn the_goblins_eyes_glow() {
     let goblin = g.trees().gltf(&fixture("goblin_rig.glb")).unwrap();
     let img = draw(&mut g, goblin, &[0.0, 0.75, 1.6, 0.0, -10.0]);
     check(&g, "gltf-goblin", &img);
+}
+
+/// Where the textured fixture is seen from.
+const TEXTURED_EYE: [f64; 5] = [0.0, 1.0, 2.4, 0.0, -12.0];
+
+#[test]
+fn the_textured_cube_and_panel_with_their_maps() {
+    let Some(mut g) = graphics() else { return };
+    let tree = g.trees().gltf(&textured()).unwrap();
+    let img = draw(&mut g, tree, &TEXTURED_EYE);
+    // two meshes, a draw each
+    assert_eq!(g.metrics().draw_calls, 2);
+    check(&g, "gltf-textured", &img);
 }
 
 #[test]

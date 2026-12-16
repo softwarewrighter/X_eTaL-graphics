@@ -5,6 +5,8 @@ use std::path::Path;
 
 use graphics_math::{Indices, Surface, Vertex};
 
+use crate::Maps;
+
 /// A mesh: one or more primitives as one list of triangles.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModelMesh {
@@ -13,6 +15,8 @@ pub struct ModelMesh {
     /// Its material: emissive (times its strength) as glow, metallic,
     /// roughness, and alpha by its alpha mode.
     pub surface: Surface,
+    /// Its material's texture maps.
+    pub maps: Maps,
 }
 
 /// A node: its name (empty if none), its parent (from 1, 0 for none),
@@ -47,10 +51,11 @@ pub fn parse(bytes: &[u8]) -> Result<Model, String> {
     })?;
     check(&gltf.document)?;
     let blob = gltf.blob.as_deref().unwrap_or_default();
+    let images = crate::maps::decode(&gltf.document, blob)?;
     let meshes = gltf
         .document
         .meshes()
-        .map(|m| crate::mesh::read(&m, blob))
+        .map(|m| crate::mesh::read(&m, blob, &images))
         .collect::<Result<Vec<_>, String>>()?;
     let nodes = crate::nodes::read(&gltf.document)?;
     Ok(Model { meshes, nodes })
@@ -67,7 +72,6 @@ fn check(doc: &gltf::Document) -> Result<(), String> {
         n => Err(format!("{what} ({n}) are not supported yet")),
     };
     not_yet("skins", doc.skins().len())?;
-    not_yet("textures", doc.textures().len())?;
     match doc
         .buffers()
         .any(|b| !matches!(b.source(), gltf::buffer::Source::Bin))

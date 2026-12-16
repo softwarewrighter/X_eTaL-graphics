@@ -153,7 +153,7 @@ fn what_is_not_supported_yet_is_refused_by_name() {
         j["images"] = serde_json::json!([{"uri": "wall.png"}]);
         j["textures"] = serde_json::json!([{"source": 0}]);
     });
-    assert!(textures.contains("textures"), "{textures}");
+    assert!(textures.contains("outside the GLB"), "{textures}");
     let required = err(|j| {
         j["extensionsUsed"] = serde_json::json!(["KHR_draco_mesh_compression"]);
         j["extensionsRequired"] = serde_json::json!(["KHR_draco_mesh_compression"]);

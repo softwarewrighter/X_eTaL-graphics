@@ -55,8 +55,9 @@ impl Instances {
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
         let (pipelines, layout) = pipelines(device, format, full);
+        let maps = Some(mesh.maps.as_deref().unwrap_or(materials.plain()));
         let bind_groups = [Filter::Nearest, Filter::Linear]
-            .map(|f| materials.bind(device, &layout, &uniforms, f));
+            .map(|f| materials.bind(device, &layout, (&uniforms, maps), f));
         Instances {
             pipelines,
             vertices,

@@ -2,7 +2,9 @@
 ## GLBs (tests/fixtures/forma) loaded as node trees: the robot arm at
 ## rest (work/gltf/arm.png) and with its waist turned 60 degrees by name
 ## (work/gltf/turned.png), the goblin with its glowing eyes
-## (work/gltf/goblin.png), and the coastal castle (work/gltf/castle.png).
+## (work/gltf/goblin.png), and the coastal castle (work/gltf/castle.png);
+## and the textured fixture (tests/fixtures/textured) with its maps
+## (work/gltf/textured.png).
 
 "gx:" u_se< "Graphics"
 
@@ -38,4 +40,6 @@ _ := p_rint! "goblin draw calls " c_at f_ormat (goblin c_at u:e_ye 0.0 0.75 1.6 
 
 castle := gx:g_ltf! "tests/fixtures/forma/castle_coast.glb"
 _ := p_rint! "castle draw calls " c_at f_ormat (castle c_at u:e_ye 0.0 45.0 125.0 0.0 -18.0) u:d_raw "work/gltf/castle.png"
+textured := gx:g_ltf! "tests/fixtures/textured/textured.glb"
+_ := p_rint! "textured draw calls " c_at f_ormat (textured c_at u:e_ye 0.0 1.0 2.4 0.0 -12.0) u:d_raw "work/gltf/textured.png"
 "done"

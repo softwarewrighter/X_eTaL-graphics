@@ -55,6 +55,7 @@ pub fn vertices(floats: &[f64]) -> Result<Vec<Vertex>, String> {
                 color: [f(c, 6), f(c, 7), f(c, 8)],
                 uv: [f(c, 9), f(c, 10)],
                 layer: layer as u32,
+                tangent: [0.0; 4],
             })
         })
         .collect()

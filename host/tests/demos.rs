@@ -291,6 +291,7 @@ fn forma_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
             "turned draw calls 7",
             "goblin draw calls 14",
             "castle draw calls 22",
+            "textured draw calls 2",
             "done"
         ],
         "{out}"
@@ -300,6 +301,7 @@ fn forma_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
     check("gltf-arm-turned", backend, &at("turned"));
     check("gltf-goblin", backend, &at("goblin"));
     check("gltf-castle", backend, &at("castle"));
+    check("gltf-textured", backend, &at("textured"));
 }
 
 #[test]

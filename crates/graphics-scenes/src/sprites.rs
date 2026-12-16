@@ -48,8 +48,8 @@ impl Sprites {
         let art = Materials::from_layers((device, queue), "sprite art", &art);
         let pipeline = pipeline(device, format);
         let layout = pipeline.get_bind_group_layout(0);
-        let bind_groups =
-            [Filter::Nearest, Filter::Linear].map(|f| art.bind(device, &layout, &uniforms, f));
+        let bind_groups = [Filter::Nearest, Filter::Linear]
+            .map(|f| art.bind(device, &layout, (&uniforms, None), f));
         let mut made = Sprites {
             pipeline,
             instances: instance_buffer(device, capacity),

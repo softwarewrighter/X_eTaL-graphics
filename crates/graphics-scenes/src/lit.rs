@@ -3,6 +3,7 @@
 //! test, shaded by its surface (diffuse when plain, metal-roughness with
 //! a material); drawn blended, without writing depth, when translucent.
 
+use graphics_maps::Maps;
 use graphics_math::{CameraUniforms, Indices, Surface, Vertex};
 use graphics_metrics::FrameCounters;
 use wgpu::util::DeviceExt;
@@ -12,7 +13,8 @@ use crate::{Filter, Materials, surface_states};
 const SHADER: &str = concat!(
     include_str!("../../../shaders/wgsl/lit.wgsl"),
     include_str!("../../../shaders/wgsl/lib/shade.wgsl"),
-    include_str!("../../../shaders/wgsl/lib/lights.wgsl")
+    include_str!("../../../shaders/wgsl/lib/lights.wgsl"),
+    include_str!("../../../shaders/wgsl/lib/maps.wgsl")
 );
 
 pub struct LitMesh {
@@ -28,16 +30,18 @@ pub struct LitMesh {
     pub center: [f32; 3],
     /// One bind group a filter: nearest, linear.
     bind_groups: [wgpu::BindGroup; 2],
+    /// Its texture maps, as made (None: the plain ones).
+    pub maps: Option<Box<Maps>>,
 }
 
 impl LitMesh {
     /// Upload `mesh` (named `label` in GPU tools) for `format` targets,
-    /// textured from `materials`.
+    /// textured from `materials` and its own `maps`, if any.
     pub fn new(
         (device, format): (&wgpu::Device, wgpu::TextureFormat),
         label: &str,
         (mesh, index_list): (Vec<Vertex>, impl Into<Indices>),
-        materials: &Materials,
+        (materials, maps): (&Materials, Option<Maps>),
     ) -> Self {
         let buffer = |contents: &[u8], usage| {
             device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -63,8 +67,9 @@ impl LitMesh {
             immediate_size: 0,
         });
         let pipelines = [false, true].map(|blend| pipeline(device, format, &shared, blend));
+        let mapped = maps.as_ref().unwrap_or(materials.plain());
         let bind_groups = [Filter::Nearest, Filter::Linear]
-            .map(|filter| materials.bind(device, &layout, &uniforms, filter));
+            .map(|filter| materials.bind(device, &layout, (&uniforms, Some(mapped)), filter));
         let n = mesh.len().max(1) as f32;
         let sum = mesh
             .iter()
@@ -78,6 +83,7 @@ impl LitMesh {
             surface: Surface::default(),
             center: sum.map(|c| c / n),
             bind_groups,
+            maps: maps.map(Box::new),
         }
     }
 
@@ -156,7 +162,8 @@ fn pipeline(
         array_stride: size_of::<Vertex>() as wgpu::BufferAddress,
         step_mode: wgpu::VertexStepMode::Vertex,
         attributes: &wgpu::vertex_attr_array![
-            0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Uint32
+            0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Uint32,
+            9 => Float32x4
         ],
     };
     let (depth, target) = surface_states(format, blend);

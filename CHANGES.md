@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-15
+
+- 16:34 `feat` Textures from glTF: the GLB's PNG and JPEG images as each mesh's maps (base color, metal-roughness, emissive, normal, occlusion; graphics-gltf, graphics-maps, lib/maps.wgsl), TEXCOORD_0 and TANGENT read, tangents computed for a normal map without them, Vertex's tangent, mipmaps of data averaged as data; the textured fixture written by graphics-gltf's tests; golden gltf-textured on Metal, KosmicKrisp, MoltenVK from Rust and X_eTaL; every earlier golden unchanged.
+
 ## 2026-12-14
 
 - 18:00 `chore` agentrail: Saga 5 step 10 (live-page) complete.

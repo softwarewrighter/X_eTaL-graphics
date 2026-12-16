@@ -389,7 +389,8 @@ crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-size     an image size in pixels (no GPU)
 crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
 crates/graphics-tree     node trees: parts carried by their parents, posed by rows or joint angles (no GPU)
-crates/graphics-gltf     glTF 2.0 binaries read into meshes and a node tree (no GPU)
+crates/graphics-gltf     glTF 2.0 binaries read into meshes, texture maps and a node tree (no GPU)
+crates/graphics-maps     a glTF material's texture maps on the GPU, with their mipmaps
 crates/graphics-rigs     node trees on the GPU: loaded from glTF, found by name
 crates/graphics-draw     a frame's things: their uniforms, the order they are drawn in
 crates/graphics-clusters point lights and clustered shading's light lists (no GPU)
@@ -412,7 +413,7 @@ demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests; lib/: shared lighting)
 tests/golden/            golden images
-tests/fixtures/          models the tests load (forma/: try-forma's GLBs)
+tests/fixtures/          models the tests load (forma/: try-forma's GLBs; textured/: a GLB with every map, written by graphics-gltf's tests)
 reg/                     reg-rs goldens for the command line
 levels/                  grid maps (the maze); the rooms' map and the GLB made from it (just rooms-glb)
 sagas/                   saga plans kept for later (just start-saga NAME)
@@ -493,8 +494,14 @@ rows := gx:r_est! arm                  ## n by 13: a local row a node
 _ := arm gx:p_ose! rows                ## after changing the waist's row
 ```
 
-Textures, skins and required extensions are not supported yet: such a
-file is refused with a message naming what it uses.
+Its materials' textures come with it, as maps: base color,
+metal-roughness, emissive, normal (along glTF's tangents, or tangents
+computed when the file has none) and occlusion, from the GLB's own PNG
+and JPEG images through its first texture coordinates, each with its
+mipmaps. Skins, required extensions, a second set of texture
+coordinates, images outside the GLB and a base color map with alpha are
+not supported yet: such a file is refused with a message naming what it
+uses.
 
 A lit mesh, grid or set of instances may have a material, as glTF's
 metal-roughness: metallic and roughness, and an alpha below 1 for a

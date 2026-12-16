@@ -3,8 +3,10 @@
 use bytemuck::{Pod, Zeroable};
 use glam::Vec3;
 
-/// A vertex: position, normal, color, texture coordinates, and the
-/// layer of the texture array it samples (a `Material`).
+/// A vertex: position, normal, color, texture coordinates, the layer of
+/// the texture array it samples (a `Material`), and the tangent a normal
+/// map is read along (x y z, and w the bitangent's sign, as glTF's
+/// TANGENT; all 0 without a normal map).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Pod, Zeroable)]
 pub struct Vertex {
@@ -13,6 +15,7 @@ pub struct Vertex {
     pub color: [f32; 3],
     pub uv: [f32; 2],
     pub layer: u32,
+    pub tangent: [f32; 4],
 }
 
 /// Triangle indices: 16-bit while every index fits, 32-bit beyond
@@ -122,6 +125,7 @@ pub(crate) fn push_face(
             color,
             uv,
             layer,
+            tangent: [0.0; 4],
         });
     }
     indices.extend([0, 1, 2, 0, 2, 3].map(|i| base + i));

@@ -10,6 +10,7 @@ repository.workspace = true
 [dependencies]
 wgpu.workspace = true
 graphics-gltf.workspace = true
+graphics-maps.workspace = true
 graphics-ids.workspace = true
 graphics-instanced.workspace = true
 graphics-scenes.workspace = true

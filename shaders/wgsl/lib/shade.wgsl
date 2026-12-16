@@ -72,11 +72,12 @@ fn surroundings(base: vec3<f32>, normal: vec3<f32>, v: vec3<f32>, surface: vec4<
     return ambient * ((1.0 - reflected) * (1.0 - surface.x) * base * irradiance + reflected * seen);
 }
 
-// The color of `base` at `world` with normal `n`, seen from `eye`.
-fn shade(base: vec3<f32>, n: vec3<f32>, world: vec3<f32>, eye: vec3<f32>, surface: vec4<f32>) -> vec3<f32> {
+// The color of `base` at `world` with normal `n`, seen from `eye`; the
+// light from all around reaches it by `occlusion` (1: all of it).
+fn shade(base: vec3<f32>, n: vec3<f32>, world: vec3<f32>, eye: vec3<f32>, surface: vec4<f32>, occlusion: f32) -> vec3<f32> {
     let normal = normalize(n);
     let v = normalize(eye - world);
-    let ambient = surroundings(base, normal, v, surface);
+    let ambient = occlusion * surroundings(base, normal, v, surface);
     let strength = (1.0 - AMBIENT) * (1.0 - light_frame.depth.z);
     let sun = strength * brdf(base, normal, normalize(SUN), v, surface) * sun_shadow(world, normal);
     return ambient + sun + point_lights(base, normal, world, v, surface);

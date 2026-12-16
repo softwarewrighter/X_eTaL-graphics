@@ -1,6 +1,6 @@
 //! Mipmap chains: halving to 1x1, averaging in linear light.
 
-use graphics_image::{Rgba8, Size, mip_chain};
+use graphics_image::{Rgba8, Size, mip_chain, mip_chain_linear};
 
 fn filled(size: Size, px: [u8; 4]) -> Rgba8 {
     Rgba8::new(size, px.repeat(size.pixels() as usize)).unwrap()
@@ -39,4 +39,17 @@ fn black_and_white_average_to_middle_gray_in_linear_light() {
     assert_eq!(chain[0], base);
     // half the light is sRGB 188, not 128 (which would be too dark)
     assert_eq!(chain[1].data, vec![188, 188, 188, 255]);
+}
+
+#[test]
+fn data_averages_as_it_is() {
+    // a normal map's +x and -x average to straight up, not to sRGB's 188
+    let base = Rgba8::new(
+        Size::new(2, 1),
+        [[255, 128, 128, 255], [0, 128, 128, 255]].concat(),
+    )
+    .unwrap();
+    let chain = mip_chain_linear(&base);
+    assert_eq!(chain.len(), 2);
+    assert_eq!(chain[1].data, vec![128, 128, 128, 255]);
 }

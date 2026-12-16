@@ -1,50 +1,34 @@
 //! A glTF mesh read: its primitives' triangles as one list, colored by
-//! their materials' base colors (linear, as the targets expect), its
-//! surface their metal-roughness, alpha and emissive light.
+//! their materials' base colors (linear, as the targets expect), with
+//! their texture coordinates and tangents; its surface their
+//! metal-roughness, alpha and emissive light, its maps their textures.
 
+use std::sync::Arc;
+
+use graphics_image::Rgba8;
 use graphics_math::{Indices, Surface, Vertex};
 
-use crate::ModelMesh;
+use crate::{Maps, ModelMesh};
 
-/// Mesh `mesh` from the GLB's binary chunk `blob`.
-pub(crate) fn read(mesh: &gltf::Mesh, blob: &[u8]) -> Result<ModelMesh, String> {
+/// Mesh `mesh` from the GLB's binary chunk `blob`, its maps from the
+/// decoded `images`.
+pub(crate) fn read(
+    mesh: &gltf::Mesh,
+    blob: &[u8],
+    images: &[Arc<Rgba8>],
+) -> Result<ModelMesh, String> {
     let name = format!("mesh {} ({})", mesh.index(), mesh.name().unwrap_or(""));
     let (mut vertices, mut indices) = (Vec::new(), Vec::new());
-    let mut surfaces = Vec::new();
+    let mut looks = Vec::new();
     for p in mesh.primitives() {
-        if p.mode() != gltf::mesh::Mode::Triangles {
-            return Err(format!(
-                "{name}: {:?}, where only triangles are read",
-                p.mode()
-            ));
-        }
-        if p.morph_targets().len() > 0 {
-            return Err(format!("{name}: morph targets are not supported yet"));
-        }
-        let reader = p.reader(|_| Some(blob));
-        let positions = reader
-            .read_positions()
-            .ok_or(format!("{name}: no POSITION"))?;
-        let normals = reader.read_normals().ok_or(format!("{name}: no NORMAL"))?;
-        let material = p.material();
-        let [r, g, b, _] = material.pbr_metallic_roughness().base_color_factor();
+        let (more, list, look) = primitive(&p, blob, images).map_err(|e| format!("{name}: {e}"))?;
         let first = vertices.len() as u32;
-        vertices.extend(positions.zip(normals).map(|(position, normal)| Vertex {
-            position,
-            normal,
-            color: [r, g, b],
-            uv: [0.0, 0.0],
-            layer: 0,
-        }));
-        let count = vertices.len() as u32 - first;
-        match reader.read_indices() {
-            Some(list) => indices.extend(list.into_u32().map(|i| first + i)),
-            None => indices.extend(first..first + count),
-        }
-        surfaces.push(surface(&material));
+        vertices.extend(more);
+        indices.extend(list.into_iter().map(|i| first + i));
+        looks.push(look);
     }
-    let surface = surfaces.first().copied().unwrap_or_default();
-    if surfaces.iter().any(|s| *s != surface) {
+    let (surface, maps) = looks.first().cloned().unwrap_or_default();
+    if looks.iter().any(|l| l.0 != surface || l.1 != maps) {
         return Err(format!(
             "{name}: its primitives' materials differ beyond their colors, which is not supported yet"
         ));
@@ -53,7 +37,56 @@ pub(crate) fn read(mesh: &gltf::Mesh, blob: &[u8]) -> Result<ModelMesh, String> 
         vertices,
         indices: Indices::fitting(indices),
         surface,
+        maps,
     })
+}
+
+/// A primitive read: its vertices, indices, and its material's look.
+type Primitive = (Vec<Vertex>, Vec<u32>, (Surface, Maps));
+
+/// A primitive's vertices (colored by its material's base color), its
+/// indices from 0, and its material's surface and maps.
+fn primitive(p: &gltf::Primitive, blob: &[u8], images: &[Arc<Rgba8>]) -> Result<Primitive, String> {
+    if p.mode() != gltf::mesh::Mode::Triangles {
+        return Err(format!("{:?}, where only triangles are read", p.mode()));
+    }
+    if p.morph_targets().len() > 0 {
+        return Err("morph targets are not supported yet".into());
+    }
+    let reader = p.reader(|_| Some(blob));
+    let positions = reader.read_positions().ok_or("no POSITION")?;
+    let normals = reader.read_normals().ok_or("no NORMAL")?;
+    let material = p.material();
+    let maps = crate::maps::of(&material, images)?;
+    let mut uvs = reader.read_tex_coords(0).map(|t| t.into_f32());
+    if uvs.is_none() && !maps.is_empty() {
+        return Err("its material has maps but it has no TEXCOORD_0".into());
+    }
+    let mut tangents = reader.read_tangents();
+    let [r, g, b, _] = material.pbr_metallic_roughness().base_color_factor();
+    let mut vertices: Vec<Vertex> = positions
+        .zip(normals)
+        .map(|(position, normal)| Vertex {
+            position,
+            normal,
+            color: [r, g, b],
+            uv: uvs.as_mut().and_then(Iterator::next).unwrap_or_default(),
+            layer: 0,
+            tangent: tangents
+                .as_mut()
+                .and_then(Iterator::next)
+                .unwrap_or_default(),
+        })
+        .collect();
+    let count = vertices.len() as u32;
+    let indices: Vec<u32> = match reader.read_indices() {
+        Some(list) => list.into_u32().collect(),
+        None => (0..count).collect(),
+    };
+    if maps.normal.is_some() && reader.read_tangents().is_none() {
+        crate::tangents::compute(&mut vertices, &indices);
+    }
+    Ok((vertices, indices, (surface(&material), maps)))
 }
 
 /// A material's surface: emissive times its strength as glow, metallic,

@@ -1,8 +1,10 @@
 //! Texture arrays with their samplers: the surfaces' materials (a layer
 //! per graphics-image `Pattern`, in `Material` order) or the sprites'
-//! art; every mip level uploaded, and a sampler for each `Filter`.
+//! art; every mip level uploaded, and a sampler for each `Filter`; and
+//! the plain texture maps (graphics-maps) of a mesh without its own.
 
 use graphics_image::{Pattern, Rgba8, mip_chain};
+use graphics_maps::Maps;
 
 use crate::Filter;
 
@@ -13,6 +15,7 @@ pub struct Materials {
     view: wgpu::TextureView,
     nearest: wgpu::Sampler,
     linear: wgpu::Sampler,
+    plain: Maps,
 }
 
 impl Materials {
@@ -52,14 +55,19 @@ impl Materials {
             view,
             nearest: sampler(device, Filter::Nearest),
             linear: sampler(device, Filter::Linear),
+            plain: Maps::plain(device, queue),
         }
     }
 
-    /// A bind group for the lit-mesh shader: the camera `uniforms`, the
-    /// textures, and the sampler for `filter`.
+    /// The maps of a mesh without its own: every one plain.
+    pub fn plain(&self) -> &Maps {
+        &self.plain
+    }
+
     /// The layout `bind`'s groups have, for pipelines that share it:
     /// the camera uniforms (binding 0), the texture array (1) and its
-    /// sampler (2), as lit.wgsl and instanced.wgsl declare them.
+    /// sampler (2), as lit.wgsl and instanced.wgsl declare them, and the
+    /// five texture maps (3 to 7) lib/maps.wgsl declares.
     pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
         let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry {
             binding,
@@ -79,44 +87,60 @@ impl Materials {
             multisampled: false,
         };
         let sampler = wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering);
+        let map = wgpu::BindingType::Texture {
+            sample_type: wgpu::TextureSampleType::Float { filterable: true },
+            view_dimension: wgpu::TextureViewDimension::D2,
+            multisampled: false,
+        };
+        let mut entries = vec![
+            entry(0, both, uniform),
+            entry(1, wgpu::ShaderStages::FRAGMENT, texture),
+            entry(2, wgpu::ShaderStages::FRAGMENT, sampler),
+        ];
+        entries.extend((3..8).map(|b| entry(b, wgpu::ShaderStages::FRAGMENT, map)));
         device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("lit"),
-            entries: &[
-                entry(0, both, uniform),
-                entry(1, wgpu::ShaderStages::FRAGMENT, texture),
-                entry(2, wgpu::ShaderStages::FRAGMENT, sampler),
-            ],
+            entries: &entries,
         })
     }
 
+    /// A bind group of `layout`: the camera `uniforms`, the textures,
+    /// the sampler for `filter`, and `maps` (for `layout`'s groups; none
+    /// for a layout without them, as the sprites').
     pub fn bind(
         &self,
         device: &wgpu::Device,
         layout: &wgpu::BindGroupLayout,
-        uniforms: &wgpu::Buffer,
+        (uniforms, maps): (&wgpu::Buffer, Option<&Maps>),
         filter: Filter,
     ) -> wgpu::BindGroup {
         let sampler = match filter {
             Filter::Nearest => &self.nearest,
             Filter::Linear => &self.linear,
         };
+        let mut entries = vec![
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: uniforms.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: wgpu::BindingResource::TextureView(&self.view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: wgpu::BindingResource::Sampler(sampler),
+            },
+        ];
+        let views = maps.map(|m| m.views.iter()).into_iter().flatten();
+        entries.extend(views.zip(3..).map(|(view, binding)| wgpu::BindGroupEntry {
+            binding,
+            resource: wgpu::BindingResource::TextureView(view),
+        }));
         device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some(filter.name()),
             layout,
-            entries: &[
-                wgpu::BindGroupEntry {
-                    binding: 0,
-                    resource: uniforms.as_entire_binding(),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 1,
-                    resource: wgpu::BindingResource::TextureView(&self.view),
-                },
-                wgpu::BindGroupEntry {
-                    binding: 2,
-                    resource: wgpu::BindingResource::Sampler(sampler),
-                },
-            ],
+            entries: &entries,
         })
     }
 }

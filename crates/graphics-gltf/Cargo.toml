@@ -9,7 +9,9 @@ repository.workspace = true
 
 [dependencies]
 gltf.workspace = true
+graphics-image.workspace = true
 graphics-math.workspace = true
+image.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

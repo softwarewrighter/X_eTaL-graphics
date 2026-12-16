@@ -29,7 +29,7 @@ impl Graphics {
         let vertices = arrays::vertices(vertices)?;
         let indices = arrays::indices(indices, vertices.len())?;
         let device = (&self.gpu.device, HDR);
-        let mesh = LitMesh::new(device, "mesh", (vertices, indices), &self.materials);
+        let mesh = LitMesh::new(device, "mesh", (vertices, indices), (&self.materials, None));
         self.meshes.insert(Mesh::Lit(mesh)).map_err(text)
     }
 
@@ -50,7 +50,7 @@ impl Graphics {
         let grid = Grid::new(w, d, arrays::cells(codes)?)?.with_light(arrays::light(light)?)?;
         let mesh = grid_mesh(&grid)?;
         let device = (&self.gpu.device, HDR);
-        let lit = LitMesh::new(device, "grid", mesh, &self.materials);
+        let lit = LitMesh::new(device, "grid", mesh, (&self.materials, None));
         self.grids.insert((grid, lit)).map_err(text)
     }
 

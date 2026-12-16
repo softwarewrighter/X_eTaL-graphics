@@ -1,7 +1,7 @@
 //! Every WGSL shader in shaders/wgsl/ parses and validates (naga), as
 //! the renderer loads it: a shader that calls lib/shade.wgsl's `shade`
-//! with the lighting library (lib/shade.wgsl, then lib/lights.wgsl)
-//! appended. The library validates alone too.
+//! with the lighting library (lib/shade.wgsl, lib/lights.wgsl, then
+//! lib/maps.wgsl) appended. The library validates alone too.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use std::path::Path;
 fn every_wgsl_shader_validates() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shaders/wgsl");
     let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap();
-    let library = read("lib/shade.wgsl") + &read("lib/lights.wgsl");
+    let library = read("lib/shade.wgsl") + &read("lib/lights.wgsl") + &read("lib/maps.wgsl");
     let mut checked = 0;
     // every shader in the directory, and its lib/ as the library alone
     let paths: Vec<_> = std::fs::read_dir(&dir)

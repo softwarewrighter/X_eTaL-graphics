@@ -10,6 +10,8 @@
 // (normalized here; 0 0 0 0 hides the instance), then moved, as glTF's
 // nodes are. The set's surface (lib/shade.wgsl, appended) lights every
 // instance alike; a translucent set is blended, its instances unsorted.
+// A glTF mesh's texture maps (lib/maps.wgsl, appended) color, light and
+// bend its surface.
 
 struct Camera {
     mvp: mat4x4<f32>,
@@ -32,6 +34,7 @@ struct VertexIn {
     @location(2) color: vec3<f32>,
     @location(3) uv: vec2<f32>,
     @location(4) layer: u32,
+    @location(9) tangent: vec4<f32>,
 };
 
 struct InstanceIn {
@@ -55,6 +58,7 @@ struct VertexOut {
     @location(2) uv: vec2<f32>,
     @location(3) @interpolate(flat) layer: u32,
     @location(4) world: vec3<f32>,
+    @location(6) tangent: vec4<f32>,
     @location(5) glow: vec3<f32>,
 };
 
@@ -76,6 +80,8 @@ fn vs_main(v: VertexIn, i: InstanceIn) -> VertexOut {
     out.layer = v.layer;
     out.world = (camera.model * vec4<f32>(placed, 1.0)).xyz;
     out.glow = camera.glow.rgb * i.tint;
+    let tangent = turned(v.tangent.xyz, i.yaw);
+    out.tangent = vec4<f32>((camera.model * vec4<f32>(tangent, 0.0)).xyz, v.tangent.w);
     return out;
 }
 
@@ -102,14 +108,18 @@ fn vs_full(v: VertexIn, i: FullIn) -> VertexOut {
     out.layer = v.layer;
     out.world = (camera.model * vec4<f32>(placed, 1.0)).xyz;
     out.glow = camera.glow.rgb * i.tint;
+    // tangents stretch with the mesh, unlike normals
+    let tangent = rotated(scale * v.tangent.xyz, q);
+    out.tangent = vec4<f32>((camera.model * vec4<f32>(tangent, 0.0)).xyz, v.tangent.w);
     return out;
 }
 
 @fragment
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     let texel = textureSample(materials, materials_sampler, v.uv, v.layer).rgb;
-    let base = v.color * texel;
-    let lit = shade(base, v.normal, v.world, camera.eye.xyz, camera.surface) + v.glow;
+    let maps = mapped(v.uv, materials_sampler, v.normal, v.tangent, camera.surface);
+    let base = v.color * texel * maps.base.rgb;
+    let lit = shade(base, maps.normal, v.world, camera.eye.xyz, maps.surface, maps.occlusion) + v.glow * maps.glow;
     let clear = exp(-camera.fog.w * distance(v.world, camera.eye.xyz));
     return vec4<f32>(mix(camera.fog.rgb, lit, clear), camera.surface.z);
 }

@@ -74,13 +74,13 @@ impl Renderer {
             .as_ref()
             .map(|l| grid_mesh(&l.grid).unwrap_or_default());
         let sprites = level.map(|l| l.sprites).unwrap_or_default();
-        let cube = LitMesh::new(target, "cube", cube_mesh(), &materials);
+        let cube = LitMesh::new(target, "cube", cube_mesh(), (&materials, None));
         Renderer {
             triangle: Triangle::new(&gpu.device, format),
             field: Field::new((&gpu.device, &gpu.queue, format), (&cube, &materials), FOG),
             cube,
-            walk: LitMesh::new(target, "walk", walk, &materials),
-            maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), &materials),
+            walk: LitMesh::new(target, "walk", walk, (&materials, None)),
+            maze: LitMesh::new(target, "maze", maze.unwrap_or_default(), (&materials, None)),
             maze_sprites: Sprites::new((&gpu.device, &gpu.queue, format), &sprites),
             lights: Lights::new(&gpu.device),
             rooms: RoomScene::new((&gpu.device, &gpu.queue), &materials).ok(),

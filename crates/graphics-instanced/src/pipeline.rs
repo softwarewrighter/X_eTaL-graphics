@@ -9,12 +9,13 @@ use graphics_scenes::{Materials, surface_states};
 const SHADER: &str = concat!(
     include_str!("../../../shaders/wgsl/instanced.wgsl"),
     include_str!("../../../shaders/wgsl/lib/shade.wgsl"),
-    include_str!("../../../shaders/wgsl/lib/lights.wgsl")
+    include_str!("../../../shaders/wgsl/lib/lights.wgsl"),
+    include_str!("../../../shaders/wgsl/lib/maps.wgsl")
 );
 
 /// A lit mesh's vertex (lit.wgsl's layout).
-pub const VERTEX: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
-    0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Uint32
+pub const VERTEX: [wgpu::VertexAttribute; 6] = wgpu::vertex_attr_array![
+    0 => Float32x3, 1 => Float32x3, 2 => Float32x3, 3 => Float32x2, 4 => Uint32, 9 => Float32x4
 ];
 /// A row: x y z, yaw, scale, r g b.
 pub const YAW: [wgpu::VertexAttribute; 4] =

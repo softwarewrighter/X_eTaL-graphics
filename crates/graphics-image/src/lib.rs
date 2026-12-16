@@ -12,7 +12,7 @@ mod rgba;
 pub use compare::{Comparison, Tolerance, compare, diff_image};
 pub use golden::Golden;
 pub use graphics_size::Size;
-pub use mips::mip_chain;
+pub use mips::{mip_chain, mip_chain_linear};
 pub use patterns::Pattern;
 pub use png::{load_png, save_png};
 pub use rgba::{Rgba8, bgra_to_rgba, padded_row_bytes, unpad_rows};
