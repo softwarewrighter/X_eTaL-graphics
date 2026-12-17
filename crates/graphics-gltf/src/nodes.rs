@@ -1,5 +1,5 @@
 //! A glTF scene's nodes, parents first: in the file's order when every
-//! child already comes after its parent (as Forma writes them, so a
+//! child already comes after its parent (as Sculta writes them, so a
 //! node's place is its glTF index's), else depth first from the roots.
 
 use crate::Node;

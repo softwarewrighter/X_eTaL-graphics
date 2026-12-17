@@ -1,4 +1,4 @@
-//! The graphics extension's node-tree functions (try-forma's asks T2
+//! The graphics extension's node-tree functions (try-sculta's asks T2
 //! and T3), which it binds as `tree`, `pose`, `gltf`, `node` and `rest`.
 
 mod trees;

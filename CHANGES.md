@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-16
+
+- 19:47 `docs` Forma is now Sculta and try-forma is try-sculta: tests/fixtures/sculta, graphics-ops' sculta_asks test, host/tests/sculta-asks.xtl, comments, README, the saga's plan and the skinning and castle step prompts follow (try-sculta's asks file is docs/xetal-graphics-asks.md); dated history keeps the old names.
+
 ## 2026-12-15
 
 - 16:34 `chore` agentrail: Saga 5 step 11 (textures) complete.

@@ -413,7 +413,7 @@ demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests; lib/: shared lighting)
 tests/golden/            golden images
-tests/fixtures/          models the tests load (forma/: try-forma's GLBs; textured/: a GLB with every map, written by graphics-gltf's tests)
+tests/fixtures/          models the tests load (sculta/: try-sculta's GLBs; textured/: a GLB with every map, written by graphics-gltf's tests)
 reg/                     reg-rs goldens for the command line
 levels/                  grid maps (the maze); the rooms' map and the GLB made from it (just rooms-glb)
 sagas/                   saga plans kept for later (just start-saga NAME)
@@ -470,7 +470,7 @@ Floats, as above), optionally followed by a joint (an axis and a pivot
 in the node's frame, and the angle the part was built at). A frame
 then poses it with one angle a joint, or with a local transform a
 node; the renderer composes them, and draws once a mesh however many
-nodes share it. The tests build try-forma's robot arm this way:
+nodes share it. The tests build try-sculta's robot arm this way:
 
 ```
 arm := nodes gx:t_ree! rows            ## n by 2, and n by 13 or n by 20

@@ -183,7 +183,8 @@ fn what_textures_still_cannot_do_is_refused_by_name() {
 #[test]
 fn a_mesh_without_maps_has_none() {
     let arm = load(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/forma/robot_arm_rig.glb"),
+        &Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/sculta/robot_arm_rig.glb"),
     )
     .unwrap();
     assert!(arm.meshes.iter().all(|m| m.maps.is_empty()));

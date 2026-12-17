@@ -1,6 +1,6 @@
-//! glTF models (try-forma's ask T3), drawn through the operations:
-//! try-forma's robot arm, goblin and coastal castle
-//! (tests/fixtures/forma) loaded as node trees, a node turned by name;
+//! glTF models (try-sculta's ask T3), drawn through the operations:
+//! try-sculta's robot arm, goblin and coastal castle
+//! (tests/fixtures/sculta) loaded as node trees, a node turned by name;
 //! and the textured fixture (tests/fixtures/textured) with its maps.
 
 mod common;
@@ -37,7 +37,7 @@ fn check(g: &Graphics, name: &str, img: &Rgba8) {
 }
 
 fn fixture(name: &str) -> String {
-    let path = root().join("tests/fixtures/forma").join(name);
+    let path = root().join("tests/fixtures/sculta").join(name);
     path.to_str().unwrap().to_string()
 }
 

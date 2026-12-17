@@ -202,8 +202,8 @@ fn instances_built_in_xetal_draw_the_golden_and_move_in_part() {
 
 #[test]
 fn a_large_mesh_and_glowing_ones_built_in_xetal_draw_their_goldens() {
-    let dir = scratch("forma-asks");
-    let Some(out) = run_demo("../host/tests/forma-asks.xtl", &dir, "") else {
+    let dir = scratch("sculta-asks");
+    let Some(out) = run_demo("../host/tests/sculta-asks.xtl", &dir, "") else {
         return;
     };
     let lines: Vec<&str> = out.lines().collect();
@@ -276,7 +276,7 @@ fn the_robot_arm_built_in_xetal_draws_the_tree_goldens() {
 }
 
 #[test]
-fn forma_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
+fn sculta_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
     let dir = scratch("gltf");
     let Some(out) = run_copy("gltf.xtl", &dir) else {
         return;

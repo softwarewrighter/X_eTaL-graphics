@@ -1,4 +1,4 @@
-//! Loading try-forma's GLBs (tests/fixtures/forma): their nodes as a
+//! Loading try-sculta's GLBs (tests/fixtures/sculta): their nodes as a
 //! tree, parents first, meshes once, colors and glow from materials;
 //! and what is not supported yet refused by name.
 
@@ -8,7 +8,7 @@ use graphics_gltf::{Model, load, parse};
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/fixtures/forma")
+        .join("../../tests/fixtures/sculta")
         .join(name)
 }
 

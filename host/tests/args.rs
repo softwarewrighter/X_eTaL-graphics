@@ -1,6 +1,6 @@
 //! What the X_eTaL at XETAL_COMMIT gives a program run through xetal-xg:
 //! the words after its file as `[]ARGS`, and `.xtln` data imported with
-//! `d_ata<` (try-forma's ask T7).
+//! `d_ata<` (try-sculta's ask T7).
 
 use std::path::PathBuf;
 use std::process::Command;

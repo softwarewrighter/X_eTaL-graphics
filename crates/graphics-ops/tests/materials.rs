@@ -1,4 +1,4 @@
-//! Materials (try-forma's ask T6), drawn through the operations:
+//! Materials (try-sculta's ask T6), drawn through the operations:
 //! spheres of glTF's metal-roughness (metallic across, roughness down),
 //! and translucent panes blended over an opaque box in the right order
 //! whatever order they are given in.

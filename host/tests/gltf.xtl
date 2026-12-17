@@ -1,5 +1,5 @@
-## try-forma's ask T3 from X_eTaL: graphics-ops' gltf goldens. Forma's
-## GLBs (tests/fixtures/forma) loaded as node trees: the robot arm at
+## try-sculta's ask T3 from X_eTaL: graphics-ops' gltf goldens. Sculta's
+## GLBs (tests/fixtures/sculta) loaded as node trees: the robot arm at
 ## rest (work/gltf/arm.png) and with its waist turned 60 degrees by name
 ## (work/gltf/turned.png), the goblin with its glowing eyes
 ## (work/gltf/goblin.png), and the coastal castle (work/gltf/castle.png);
@@ -21,7 +21,7 @@ u:d_raw := { pair path ->
 }
 u:e_ye := { e -> (gx:c_amera! @) gx:e_ye! e }
 
-arm := gx:g_ltf! "tests/fixtures/forma/robot_arm_rig.glb"
+arm := gx:g_ltf! "tests/fixtures/sculta/robot_arm_rig.glb"
 armEye := u:e_ye 0.12 0.22 0.6 0.0 -10.0
 _ := p_rint! "arm draw calls " c_at f_ormat (arm c_at armEye) u:d_raw "work/gltf/arm.png"
 
@@ -35,10 +35,10 @@ _ := arm gx:p_ose! rows + pick '* t_able turn
 _ := p_rint! "waist " c_at f_ormat waist
 _ := p_rint! "turned draw calls " c_at f_ormat (arm c_at armEye) u:d_raw "work/gltf/turned.png"
 
-goblin := gx:g_ltf! "tests/fixtures/forma/goblin_rig.glb"
+goblin := gx:g_ltf! "tests/fixtures/sculta/goblin_rig.glb"
 _ := p_rint! "goblin draw calls " c_at f_ormat (goblin c_at u:e_ye 0.0 0.75 1.6 0.0 -10.0) u:d_raw "work/gltf/goblin.png"
 
-castle := gx:g_ltf! "tests/fixtures/forma/castle_coast.glb"
+castle := gx:g_ltf! "tests/fixtures/sculta/castle_coast.glb"
 _ := p_rint! "castle draw calls " c_at f_ormat (castle c_at u:e_ye 0.0 45.0 125.0 0.0 -18.0) u:d_raw "work/gltf/castle.png"
 textured := gx:g_ltf! "tests/fixtures/textured/textured.glb"
 _ := p_rint! "textured draw calls " c_at f_ormat (textured c_at u:e_ye 0.0 1.0 2.4 0.0 -12.0) u:d_raw "work/gltf/textured.png"

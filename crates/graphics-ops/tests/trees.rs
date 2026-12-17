@@ -1,5 +1,5 @@
-//! Node trees (try-forma's ask T2), drawn through the operations:
-//! try-forma's robot arm (models/gen/robot_arm_rig.forma, its joint
+//! Node trees (try-sculta's ask T2), drawn through the operations:
+//! try-sculta's robot arm (models/gen/robot_arm_rig.sculta, its joint
 //! table robot_arm_rig.joints.json; mm, z up) built from one unit cube
 //! and one unit cylinder, each part a node placed by its rest row, at
 //! rest and at frame 60 of its own animation (arm_poses.anim.json).
@@ -82,7 +82,7 @@ const NONE: [f64; 4] = [0.0, 0.0, 0.0, 1.0];
 /// A part: its parent node, cylinder or cube, center, turn, size, color.
 type Part = (i64, bool, [f64; 3], [f64; 4], [f64; 3], [f64; 3]);
 
-/// The arm's parts at rest, as robot_arm_rig.forma builds them; parents
+/// The arm's parts at rest, as robot_arm_rig.sculta builds them; parents
 /// are the joint nodes 1 (the base) to 6 (wrist roll).
 #[rustfmt::skip]
 const PARTS: [Part; 12] = [

@@ -1,6 +1,6 @@
-//! try-forma's robot arm (models/gen/robot_arm_rig.joints.json, mm, z
+//! try-sculta's robot arm (models/gen/robot_arm_rig.joints.json, mm, z
 //! up) posed by its own animation's frame 60 (arm_poses.anim.json):
-//! each joint's pivot, carried by its parent, lands where try-forma's
+//! each joint's pivot, carried by its parent, lands where try-sculta's
 //! check says.
 
 use glam::Vec3;
@@ -47,7 +47,7 @@ fn pivots(tree: &Tree, angles: &[f64]) -> Vec<Vec3> {
 }
 
 #[test]
-fn frame_60_puts_every_pivot_where_try_forma_checks_it() {
+fn frame_60_puts_every_pivot_where_try_sculta_checks_it() {
     let check = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 110.0],

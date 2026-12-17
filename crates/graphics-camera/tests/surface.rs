@@ -1,4 +1,4 @@
-//! Surfaces (try-forma's ask T6): glTF's metal-roughness and alpha
+//! Surfaces (try-sculta's ask T6): glTF's metal-roughness and alpha
 //! checked with messages, carried in the shaders' uniforms, and the
 //! order translucent things are drawn in.
 
