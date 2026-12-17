@@ -1,9 +1,7 @@
-//! Textures from a GLB (tests/fixtures/textured, written by tests/write):
+//! Textures from a GLB (tests/fixtures/textured, written by graphics-gltf-write):
 //! its images decoded (PNG, JPEG) into each mesh's maps, TEXCOORD_0 and
 //! TANGENT read, tangents computed where a normal map has none, and
 //! what is still not supported refused by name.
-
-mod write;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -20,14 +18,14 @@ fn textured() -> Model {
 
 #[test]
 fn the_fixture_is_what_its_writer_writes() {
-    let bytes = write::textured();
+    let bytes = graphics_gltf_write::textured();
     if std::env::var("XETAL_GFX_FIXTURES").is_ok_and(|v| v == "1") {
         std::fs::write(path(), &bytes).unwrap();
     }
     let on_disk = std::fs::read(path()).unwrap_or_default();
     assert!(
         on_disk == bytes,
-        "tests/fixtures/textured/textured.glb is not what tests/write makes: \
+        "tests/fixtures/textured/textured.glb is not what graphics-gltf-write makes: \
          XETAL_GFX_FIXTURES=1 cargo test -p graphics-gltf --test textured writes it"
     );
 }
@@ -125,24 +123,7 @@ fn a_normal_maps_scale_is_applied_to_its_texels() {
 
 /// The fixture with its JSON changed by `edit`.
 fn edited(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<u8> {
-    let bytes = write::textured();
-    let length = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
-    let mut json: serde_json::Value = serde_json::from_slice(&bytes[20..20 + length]).unwrap();
-    edit(&mut json);
-    let mut text = serde_json::to_vec(&json).unwrap();
-    while !text.len().is_multiple_of(4) {
-        text.push(b' ');
-    }
-    let rest = &bytes[20 + length..];
-    let mut out = Vec::new();
-    out.extend(b"glTF");
-    out.extend(2u32.to_le_bytes());
-    out.extend(((20 + text.len() + rest.len()) as u32).to_le_bytes());
-    out.extend((text.len() as u32).to_le_bytes());
-    out.extend(b"JSON");
-    out.extend(text);
-    out.extend(rest);
-    out
+    graphics_gltf_write::edited(&graphics_gltf_write::textured(), edit)
 }
 
 #[test]

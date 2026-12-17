@@ -4,7 +4,7 @@ resolver = "3"
 # X_eTaL-extensions in work/ (scripts/extension.sh), whose crates keep
 # their own workspace.
 exclude = ["extension", "work"]
-members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web", "crates/graphics-driver", "crates/graphics-size", "crates/graphics-camera", "crates/graphics-scene", "crates/graphics-probe", "crates/graphics-controls", "crates/graphics-platform", "crates/graphics-tree", "crates/graphics-gltf", "crates/graphics-rigs", "crates/graphics-draw", "crates/graphics-clusters", "crates/graphics-lights", "crates/graphics-effects", "crates/graphics-stage", "crates/graphics-rooms", "crates/graphics-room-scene", "crates/graphics-cascades", "crates/graphics-shadows", "crates/graphics-environment", "crates/graphics-post", "crates/graphics-play", "crates/graphics-maps"]
+members = ["crates/graphics-arrays", "crates/graphics-bench", "crates/graphics-core", "crates/graphics-ids", "crates/graphics-image", "crates/graphics-instanced", "crates/graphics-math", "crates/graphics-metrics", "crates/graphics-ops", "crates/graphics-scenes", "crates/graphics-targets", "crates/graphics-wgpu", "crates/graphics-demo", "crates/graphics-native", "crates/graphics-web", "crates/graphics-driver", "crates/graphics-size", "crates/graphics-camera", "crates/graphics-scene", "crates/graphics-probe", "crates/graphics-controls", "crates/graphics-platform", "crates/graphics-tree", "crates/graphics-gltf", "crates/graphics-rigs", "crates/graphics-draw", "crates/graphics-clusters", "crates/graphics-lights", "crates/graphics-effects", "crates/graphics-stage", "crates/graphics-rooms", "crates/graphics-room-scene", "crates/graphics-cascades", "crates/graphics-shadows", "crates/graphics-environment", "crates/graphics-post", "crates/graphics-play", "crates/graphics-maps", "crates/graphics-skin", "crates/graphics-gltf-write", "crates/graphics-skinning", "crates/graphics-gltf-maps"]
 
 [workspace.package]
 version = "0.1.0"
@@ -34,7 +34,11 @@ graphics-play = { path = "crates/graphics-play" }
 graphics-maps = { path = "crates/graphics-maps" }
 graphics-platform = { path = "crates/graphics-platform" }
 graphics-tree = { path = "crates/graphics-tree" }
+graphics-skin = { path = "crates/graphics-skin" }
+graphics-skinning = { path = "crates/graphics-skinning" }
 graphics-gltf = { path = "crates/graphics-gltf" }
+graphics-gltf-maps = { path = "crates/graphics-gltf-maps" }
+graphics-gltf-write = { path = "crates/graphics-gltf-write" }
 graphics-rigs = { path = "crates/graphics-rigs" }
 graphics-draw = { path = "crates/graphics-draw" }
 graphics-clusters = { path = "crates/graphics-clusters" }

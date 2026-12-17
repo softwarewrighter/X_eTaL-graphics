@@ -1,6 +1,6 @@
 number = 12
 slug = "skinning"
-status = "pending"
+status = "in-progress"
 description = "Host: super.local. Skinning (Saga 5 step 7, try-sculta's ask T4, `08-animatio..."
 role = "production"
 context_files = []

@@ -43,7 +43,7 @@ impl Maps {
 }
 
 /// Every image in the GLB, decoded, in its order.
-pub(crate) fn decode(doc: &gltf::Document, blob: &[u8]) -> Result<Vec<Arc<Rgba8>>, String> {
+pub fn decode(doc: &gltf::Document, blob: &[u8]) -> Result<Vec<Arc<Rgba8>>, String> {
     doc.images()
         .map(|img| {
             image(&img, blob)
@@ -77,23 +77,11 @@ fn image(img: &gltf::Image, blob: &[u8]) -> Result<Rgba8, String> {
 }
 
 /// `material`'s maps from the decoded `images`.
-pub(crate) fn of(material: &gltf::Material, images: &[Arc<Rgba8>]) -> Result<Maps, String> {
+pub fn of(material: &gltf::Material, images: &[Arc<Rgba8>]) -> Result<Maps, String> {
     let pbr = material.pbr_metallic_roughness();
     // each texture as (its image, its texture coordinate set)
     let at = |t: &gltf::Texture, set: u32| (t.source().index(), set);
-    let pick = |what: &str, at: Option<(usize, u32)>| -> Result<Option<Arc<Rgba8>>, String> {
-        let Some((k, set)) = at else { return Ok(None) };
-        if set != 0 {
-            return Err(format!(
-                "the {what} map reads TEXCOORD_{set}, where only TEXCOORD_0 is read"
-            ));
-        }
-        images
-            .get(k)
-            .cloned()
-            .map(Some)
-            .ok_or(format!("the {what} map's image {k} is missing"))
-    };
+    let pick = |what: &str, at: Option<(usize, u32)>| read_map(images, what, at);
     let normal = material.normal_texture();
     let occlusion = material.occlusion_texture();
     let maps = Maps {
@@ -128,4 +116,24 @@ pub(crate) fn of(material: &gltf::Material, images: &[Arc<Rgba8>]) -> Result<Map
         return Err("a base color map with alpha (BLEND or MASK) is not supported yet".into());
     }
     Ok(maps)
+}
+
+/// The image a map reads, if it has one (`at`: its image and texture
+/// coordinate set): TEXCOORD_0 only.
+fn read_map(
+    images: &[Arc<Rgba8>],
+    what: &str,
+    at: Option<(usize, u32)>,
+) -> Result<Option<Arc<Rgba8>>, String> {
+    let Some((k, set)) = at else { return Ok(None) };
+    if set != 0 {
+        return Err(format!(
+            "the {what} map reads TEXCOORD_{set}, where only TEXCOORD_0 is read"
+        ));
+    }
+    images
+        .get(k)
+        .cloned()
+        .map(Some)
+        .ok_or(format!("the {what} map's image {k} is missing"))
 }

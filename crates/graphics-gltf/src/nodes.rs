@@ -4,8 +4,9 @@
 
 use crate::Node;
 
-/// The default scene's nodes (or the first scene's).
-pub(crate) fn read(doc: &gltf::Document) -> Result<Vec<Node>, String> {
+/// The default scene's nodes (or the first scene's), and each glTF
+/// node's place among them (None: not in the scene).
+pub(crate) fn read(doc: &gltf::Document) -> Result<(Vec<Node>, Vec<Option<usize>>), String> {
     let scene = doc
         .default_scene()
         .or_else(|| doc.scenes().next())
@@ -33,10 +34,14 @@ pub(crate) fn read(doc: &gltf::Document) -> Result<Vec<Node>, String> {
             .map_or(0, |i| i as i64 + 1)
     };
     let nodes: Vec<gltf::Node> = doc.nodes().collect();
-    Ok(found
+    let places = (0..nodes.len())
+        .map(|k| found.iter().position(|f| f.0 == k))
+        .collect();
+    let read = found
         .iter()
         .map(|&(k, parent)| node(&nodes[k], parent.map_or(0, place)))
-        .collect())
+        .collect();
+    Ok((read, places))
 }
 
 /// One node as read, its parent already placed.
@@ -46,6 +51,7 @@ fn node(n: &gltf::Node, parent: i64) -> Node {
         name: n.name().unwrap_or("").to_string(),
         parent,
         mesh: n.mesh().map(|m| m.index()),
+        skin: n.skin().map(|s| s.index()),
         rest: [
             t[0], t[1], t[2], q[0], q[1], q[2], q[3], s[0], s[1], s[2], 1.0, 1.0, 1.0,
         ],

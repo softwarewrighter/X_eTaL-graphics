@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-17
+
+- 13:28 `feat` Skinning (Saga 5 step 12, try-sculta's ask T4): glTF skins read (JOINTS_0, WEIGHTS_0, inverse bind matrices; joints as the tree's nodes) and skinned on the GPU by a compute pass (shaders/wgsl/skin.wgsl, graphics-skinning) into the buffer the mesh is drawn from, held to the CPU reference (graphics-skin); a rig's skinned meshes posed by the same rows as its nodes (graphics-tree's Posed keeps the world matrices); fixtures written by the new graphics-gltf-write (a tube on three joints, try-sculta's goblin skinned): the skinned goblin draws the rigid goblin's goldens at rest and posed; goldens gltf-goblin-posed, gltf-skinned-tube, skinning-pair on Metal, KosmicKrisp and MoltenVK, from Rust and X_eTaL (host/tests/skinning.xtl); demos/08-animation.xtl animates a rigid and a skinned goblin alike; graphics-gltf-maps split out of graphics-gltf.
+
 ## 2026-12-16
 
 - 19:47 `docs` Forma is now Sculta and try-forma is try-sculta: tests/fixtures/sculta, graphics-ops' sculta_asks test, host/tests/sculta-asks.xtl, comments, README, the saga's plan and the skinning and castle step prompts follow (try-sculta's asks file is docs/xetal-graphics-asks.md); dated history keeps the old names.

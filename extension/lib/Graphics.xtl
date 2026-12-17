@@ -94,9 +94,10 @@
 ## its rest transform; each mesh loaded once however many nodes draw it,
 ## colored by its materials' base colors and glowing by their emissive
 ## light, with their texture maps (base color, metal-roughness, emissive,
-## normal, occlusion: the GLB's PNG and JPEG images). Skins and required
-## extensions are not supported yet (the error names them). Posed by
-## rows (gx:p_ose!); its id.
+## normal, occlusion: the GLB's PNG and JPEG images) and its skins
+## (a skinned mesh follows its joints, nodes of the same tree, skinned
+## on the GPU). Required extensions are not supported yet (the error
+## names them). Posed by rows (gx:p_ose!); its id.
 "g_ltf! : text -> int"                  ffi:b_ind< "graphics/gltf"
 ## tree gx:n_ode! "name": the first node of the tree with that name,
 ## counted from 1 as parents are; an error if none has it.

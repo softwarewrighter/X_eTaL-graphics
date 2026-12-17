@@ -305,6 +305,68 @@ fn sculta_glbs_loaded_in_xetal_draw_the_gltf_goldens() {
 }
 
 #[test]
+fn skinned_glbs_loaded_in_xetal_draw_the_skinning_goldens() {
+    let dir = scratch("skinning");
+    let Some(out) = run_copy("skinning.xtl", &dir) else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        [
+            "rest draw calls 16",
+            "rigid draw calls 14",
+            "skinned draw calls 16",
+            "tube draw calls 1",
+            "done"
+        ],
+        "{out}"
+    );
+    let at = |name: &str| dir.join(format!("work/skinning/{name}.png"));
+    check("gltf-goblin", backend, &at("rest"));
+    check("gltf-goblin-posed", backend, &at("rigid"));
+    check("gltf-goblin-posed", backend, &at("skinned"));
+    check("gltf-skinned-tube", backend, &at("tube"));
+}
+
+#[test]
+fn the_animation_demo_poses_both_goblins_alike_offscreen_and_in_its_window() {
+    let dir = scratch("08-animation");
+    std::os::unix::fs::symlink(root().join("tests"), dir.join("tests")).unwrap();
+    // on the backend XETAL_GFX_BACKEND names, as the Rust goldens take it
+    let backend = std::env::var("XETAL_GFX_BACKEND").unwrap_or_else(|_| "auto".into());
+    let program = std::fs::read_to_string(root().join("demos/08-animation.xtl"))
+        .unwrap()
+        .replace("gx:o_pen! \"auto\"", &format!("gx:o_pen! \"{backend}\""));
+    let copy = dir.join("08-animation.xtl");
+    std::fs::write(&copy, program).unwrap();
+    let Some(out) = run_demo(copy.to_str().unwrap(), &dir, "frame,frame,key q") else {
+        return;
+    };
+    let lines: Vec<&str> = out.lines().collect();
+    let backend = lines[0].strip_prefix("backend ").expect("a backend line");
+    assert_eq!(
+        &lines[1..],
+        ["frames 2", "draw calls a frame 30.0", "done"],
+        "{out}"
+    );
+    check(
+        "skinning-pair",
+        backend,
+        &dir.join("work/demos/08-animation.png"),
+    );
+    let first = dir.join("frames/graphics-1-1.png");
+    check("skinning-pair", backend, &first);
+    let second = load_png(&dir.join("frames/graphics-1-2.png")).unwrap();
+    assert_ne!(
+        load_png(&first).unwrap().data,
+        second.data,
+        "the second frame moved"
+    );
+}
+
+#[test]
 fn materials_set_in_xetal_draw_the_materials_goldens() {
     let dir = scratch("materials");
     let Some(out) = run_copy("materials.xtl", &dir) else {

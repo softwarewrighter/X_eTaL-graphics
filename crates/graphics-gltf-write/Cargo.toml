@@ -1,0 +1,15 @@
+[package]
+name = "graphics-gltf-write"
+description = "The GLB fixtures the tests load, written by code: textured, a skinned tube, try-sculta's goblin skinned"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+glam.workspace = true
+gltf.workspace = true
+image.workspace = true
+serde_json.workspace = true

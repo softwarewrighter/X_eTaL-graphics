@@ -8,10 +8,14 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+glam.workspace = true
 gltf.workspace = true
+graphics-gltf-maps.workspace = true
 graphics-image.workspace = true
 graphics-math.workspace = true
-image.workspace = true
+graphics-skin.workspace = true
 
 [dev-dependencies]
+graphics-gltf-write.workspace = true
+graphics-tree.workspace = true
 serde_json.workspace = true

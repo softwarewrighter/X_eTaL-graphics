@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 
-use super::Glb;
+use crate::Glb;
 
 /// A face: its normal and the axes its texture's u and up run along
 /// (u x up = the normal).

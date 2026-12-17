@@ -17,4 +17,6 @@ graphics-metrics.workspace = true
 graphics-lights.workspace = true
 graphics-scenes.workspace = true
 graphics-targets.workspace = true
+graphics-skin.workspace = true
+graphics-skinning.workspace = true
 graphics-tree.workspace = true

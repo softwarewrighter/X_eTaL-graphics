@@ -1,7 +1,8 @@
 //! A glTF mesh read: its primitives' triangles as one list, colored by
 //! their materials' base colors (linear, as the targets expect), with
 //! their texture coordinates and tangents; its surface their
-//! metal-roughness, alpha and emissive light, its maps their textures.
+//! metal-roughness, alpha and emissive light, its maps their textures,
+//! its influences their joints and weights.
 
 use std::sync::Arc;
 
@@ -19,14 +20,24 @@ pub(crate) fn read(
 ) -> Result<ModelMesh, String> {
     let name = format!("mesh {} ({})", mesh.index(), mesh.name().unwrap_or(""));
     let (mut vertices, mut indices) = (Vec::new(), Vec::new());
-    let mut looks = Vec::new();
+    let (mut looks, mut weighted) = (Vec::new(), Vec::new());
     for p in mesh.primitives() {
         let (more, list, look) = primitive(&p, blob, images).map_err(|e| format!("{name}: {e}"))?;
         let first = vertices.len() as u32;
         vertices.extend(more);
         indices.extend(list.into_iter().map(|i| first + i));
         looks.push(look);
+        weighted.push(crate::skins::influences(&p, blob).map_err(|e| format!("{name}: {e}"))?);
     }
+    let influences = match weighted.iter().all(Option::is_some) && !weighted.is_empty() {
+        true => Some(weighted.into_iter().flatten().flatten().collect()),
+        false if weighted.iter().all(Option::is_none) => None,
+        false => {
+            return Err(format!(
+                "{name}: some of its primitives have JOINTS_0 and some do not"
+            ));
+        }
+    };
     let (surface, maps) = looks.first().cloned().unwrap_or_default();
     if looks.iter().any(|l| l.0 != surface || l.1 != maps) {
         return Err(format!(
@@ -38,6 +49,7 @@ pub(crate) fn read(
         indices: Indices::fitting(indices),
         surface,
         maps,
+        influences,
     })
 }
 
@@ -57,7 +69,7 @@ fn primitive(p: &gltf::Primitive, blob: &[u8], images: &[Arc<Rgba8>]) -> Result<
     let positions = reader.read_positions().ok_or("no POSITION")?;
     let normals = reader.read_normals().ok_or("no NORMAL")?;
     let material = p.material();
-    let maps = crate::maps::of(&material, images)?;
+    let maps = graphics_gltf_maps::of(&material, images)?;
     let mut uvs = reader.read_tex_coords(0).map(|t| t.into_f32());
     if uvs.is_none() && !maps.is_empty() {
         return Err("its material has maps but it has no TEXCOORD_0".into());

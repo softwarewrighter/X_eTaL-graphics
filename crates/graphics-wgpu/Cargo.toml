@@ -26,6 +26,10 @@ graphics-post.workspace = true
 [dev-dependencies]
 naga = { workspace = true, features = ["wgsl-in"] }
 glam.workspace = true
+graphics-gltf.workspace = true
+graphics-skin.workspace = true
+graphics-skinning.workspace = true
+graphics-tree.workspace = true
 
 # Vulkan on macOS runs through a portability driver (KosmicKrisp or
 # MoltenVK), which wgpu enumerates only with this feature.

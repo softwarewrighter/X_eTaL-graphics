@@ -50,6 +50,7 @@ just demo rooms                 # rooms from glTF under a sky, many moving light
 just xg demos/05-rooms.xtl      # the same rooms driven from X_eTaL
 just demo instancing            # 100 to 100,000 moving cubes in one draw: keys 1 to 4, m
 just xg demos/03-instancing.xtl # the same field computed in X_eTaL
+just xg demos/08-animation.xtl  # a rigid goblin and a skinned one, posed alike every frame
 just demo-kk cube off           # macOS: the cube on Vulkan via KosmicKrisp (just demo-mvk: MoltenVK)
 just bench metal                # the benchmark lab: fixed cases, JSON under bench/results/ (docs/bench.md)
 ./target/debug/xetal-gfx backends --all   # every platform's backends
@@ -389,9 +390,13 @@ crates/graphics-scenes   each scene's pipeline, buffers and shader
 crates/graphics-size     an image size in pixels (no GPU)
 crates/graphics-targets  what a pass draws into: 4 samples a pixel, resolved
 crates/graphics-tree     node trees: parts carried by their parents, posed by rows or joint angles (no GPU)
-crates/graphics-gltf     glTF 2.0 binaries read into meshes, texture maps and a node tree (no GPU)
+crates/graphics-gltf     glTF 2.0 binaries read into meshes, texture maps, skins and a node tree (no GPU)
+crates/graphics-gltf-maps a glTF material's texture maps: images decoded, scale and strength applied (no GPU)
+crates/graphics-gltf-write the GLB fixtures the tests load, written by code
+crates/graphics-skin     skins: joints, inverse binds, weights; skinning on the CPU as the reference (no GPU)
+crates/graphics-skinning skinning on the GPU: a compute pass writes a skinned mesh's posed vertices
 crates/graphics-maps     a glTF material's texture maps on the GPU, with their mipmaps
-crates/graphics-rigs     node trees on the GPU: loaded from glTF, found by name
+crates/graphics-rigs     node trees on the GPU: loaded from glTF (skinned meshes too), found by name
 crates/graphics-draw     a frame's things: their uniforms, the order they are drawn in
 crates/graphics-clusters point lights and clustered shading's light lists (no GPU)
 crates/graphics-lights   a frame's point lights on the GPU, bound for every lit shader
@@ -413,7 +418,7 @@ demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests; lib/: shared lighting)
 tests/golden/            golden images
-tests/fixtures/          models the tests load (sculta/: try-sculta's GLBs; textured/: a GLB with every map, written by graphics-gltf's tests)
+tests/fixtures/          models the tests load (sculta/: try-sculta's GLBs; textured/: a GLB with every map; skinned/: a skinned tube and goblin; the last two written by graphics-gltf-write)
 reg/                     reg-rs goldens for the command line
 levels/                  grid maps (the maze); the rooms' map and the GLB made from it (just rooms-glb)
 sagas/                   saga plans kept for later (just start-saga NAME)
@@ -498,10 +503,24 @@ Its materials' textures come with it, as maps: base color,
 metal-roughness, emissive, normal (along glTF's tangents, or tangents
 computed when the file has none) and occlusion, from the GLB's own PNG
 and JPEG images through its first texture coordinates, each with its
-mipmaps. Skins, required extensions, a second set of texture
-coordinates, images outside the GLB and a base color map with alpha are
-not supported yet: such a file is refused with a message naming what it
-uses.
+mipmaps.
+
+Its skins come with it too: a skinned mesh's vertices (JOINTS_0 and
+WEIGHTS_0, up to four joints a vertex) follow its skin's joints, which
+are nodes of the same tree, so the rows that pose a rigid rig pose a
+skinned one the same way. Each frame a compute pass on the GPU blends
+the joints' matrices (each joint's world transform times its inverse
+bind matrix) for every vertex and writes the posed vertices where the
+mesh is drawn from, so shadows, ambient occlusion and everything else
+see the mesh posed. A skinned mesh is placed by its joints, not by its
+node; its node's row still gives its color, and hiding the node hides
+it. Skinning needs compute shaders (every backend here has them).
+
+More than four joints a vertex, morph targets, animations stored in the
+file, required extensions, a second set of texture coordinates, images
+outside the GLB and a base color map with alpha are not supported yet:
+such a file is refused with a message naming what it uses (animations
+are ignored; a program poses the tree itself).
 
 A lit mesh, grid or set of instances may have a material, as glTF's
 metal-roughness: metallic and roughness, and an alpha below 1 for a
@@ -652,6 +671,15 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   for 16, 64, 256 or 1,024 moving lights. Two views at 2 seconds are
   saved in `work/demos/` and match the rooms goldens. Run it from the
   repository's root.
+- `demos/08-animation.xtl`: two goblins side by side. On the left is
+  try-sculta's rigid goblin, a node a part; on the right the same
+  goblin is one skinned mesh a part (`tests/fixtures/skinned/goblin.glb`),
+  moved by its joints on the GPU. Every frame the program works out its
+  joints' turns about their pivots (the spine and neck sway, the left
+  arm waves, the right knee bends) and poses both by the same rows: they
+  move as one. Its start is saved as `work/demos/08-animation.png`,
+  which matches the skinning-pair golden. Run it from the repository's
+  root.
 
 ```
 just xg demos/01-triangle.xtl
@@ -660,6 +688,7 @@ just xg demos/02-transformations.xtl
 just xg demos/03-instancing.xtl
 just xg demos/04-maze.xtl
 just xg demos/05-rooms.xtl
+just xg demos/08-animation.xtl
 just bridge-cost                          # what the calls cost (docs/bridge-cost.md)
 just bench-xtl metal                      # the benchmark's field cases from X_eTaL (docs/bench.md)
 ```

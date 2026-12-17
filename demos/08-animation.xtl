@@ -1,0 +1,105 @@
+## 08 animation: two goblins, posed alike every frame by the same rows.
+## The one on the left is try-sculta's rigid goblin, a part a node; the
+## one on the right is the same goblin made one skinned mesh a part
+## (tests/fixtures/skinned/goblin.glb), each vertex weighted to its
+## node: its joints move it on the GPU. Every frame the joints' turns
+## are computed here (the spine and neck sway, the left arm waves, the
+## right knee bends) and sent as rows. Drawn once offscreen and saved
+## as work/demos/08-animation.png, then in a window until it closes or
+## q or Escape is pressed.
+## Run: just xg demos/08-animation.xtl
+## Headless: XETAL_HEADLESS=1 XETAL_EVENTS="frame,frame,key q" xetal-xg demos/08-animation.xtl
+
+"gx:" u_se< "Graphics"
+
+backend := gx:o_pen! "auto"
+_ := p_rint! "backend " c_at backend
+
+rigid := gx:g_ltf! "tests/fixtures/sculta/goblin_rig.glb"
+skinned := gx:g_ltf! "tests/fixtures/skinned/goblin.glb"
+
+### A turn: a joint's pivot and axis (the GLB's frame, y up; from
+## try-sculta's goblin_rig.joints.json) and an angle in degrees, as the
+## change to its node's rest row: the quaternion from 0 0 0 1, and the
+## place moved by p - R p so that it turns about the pivot.
+
+## a u:c_ross b: the cross product of two 3-vectors.
+u:c_ross := { a b ->
+  x := ((2 s_elect a) * 3 s_elect b) - (3 s_elect a) * 2 s_elect b
+  y := ((3 s_elect a) * 1 s_elect b) - (1 s_elect a) * 3 s_elect b
+  z := ((1 s_elect a) * 2 s_elect b) - (2 s_elect a) * 1 s_elect b
+  x c_at y c_at z
+}
+
+## u:t_urn joint: joint is px py pz ax ay az degrees; 13 Floats.
+u:t_urn := { joint ->
+  p := 3 t_ake joint
+  a := 3 t_ake 3 d_rop joint
+  h := (7 s_elect joint) * (p_i @) / 360.0
+  turned := (p * c_os 2.0 * h) + ((a u:c_ross p) * s_in 2.0 * h) + a * ('+ r_/ a * p) * 1.0 - c_os 2.0 * h
+  (p - turned) c_at (a * s_in h) c_at ((c_os h) - 1.0) c_at 0.0 0.0 0.0 0.0 0.0 0.0
+}
+
+## goblin u:a_t name: 1 at the goblin's node with that name, else 0.
+u:a_t := { goblin name -> f_loat (r_ange (f_irst s_hape gx:r_est! goblin)) = goblin gx:n_ode! name }
+
+## goblin u:p_ose (t c_at x): the goblin's rows at t seconds, moved x
+## along the x axis. At 0: the spine 15 degrees, the neck 40, the
+## shoulder 70, the elbow 60, the knee 50.
+u:p_ose := { goblin tx ->
+  t := 1 s_elect tx
+  spine := u:t_urn 0.0 0.46 0.0 1.0 0.0 0.0 15.0 * c_os t
+  neck := u:t_urn 0.0 0.78 0.02 0.0 1.0 0.0 40.0 * c_os t
+  shoulder := u:t_urn 0.17 0.74 0.02 -1.0 0.0 0.0 70.0
+  elbow := u:t_urn 0.25 0.55 0.1 -1.0 0.0 0.0 60.0 + 30.0 * s_in 3.0 * t
+  knee := u:t_urn -0.12 0.26 0.08 1.0 0.0 0.0 25.0 + 25.0 * c_os t
+  root := (2 s_elect tx) c_at 12 r_eshape 0.0
+  moves := ((goblin u:a_t "spine") '* t_able spine) + ((goblin u:a_t "neck") '* t_able neck) + ((goblin u:a_t "shoulder_l") '* t_able shoulder) + ((goblin u:a_t "elbow_l") '* t_able elbow) + (goblin u:a_t "knee_r") '* t_able knee
+  (gx:r_est! goblin) + moves + (goblin u:a_t "goblin_rig") '* t_able root
+}
+
+## Both goblins posed at t seconds: the rigid one left, the skinned one
+## right.
+u:p_air := { t ->
+  _ := rigid gx:p_ose! rigid u:p_ose t c_at -0.45
+  _ := skinned gx:p_ose! skinned u:p_ose t c_at 0.45
+  t
+}
+
+camera := (gx:c_amera! @) gx:e_ye! 0.15 0.8 2.4 0.0 -10.0
+goblins := rigid c_at skinned
+
+### Offscreen: a 320 by 240 target at the start, saved.
+
+picture := gx:t_arget! 320 240
+_ := u:p_air 0.0
+_ := (picture c_at camera) gx:r_ender! goblins
+_ := picture gx:s_ave! "work/demos/08-animation.png"
+
+### In a window: pose and draw on every "frame" (a sixtieth of a
+## second); stop on close, q or Escape.
+
+window := "08 animation" gx:w_indow! 320 240
+
+u:s_top := { event ->
+  ((event m_atch "close") + (event m_atch "key q") + (event m_atch "key Escape")) > 0
+}
+
+## The state: stopped (0 or 1), frames drawn, draw calls summed.
+u:s_tep := { state ->
+  (1 s_elect state) > 0 ? state
+  event := gx:n_ext! window
+  u:s_top event ? 1 c_at 1 d_rop state
+  (event m_atch "frame") = 0 ? state
+  frames := 2 s_elect state
+  _ := u:p_air (f_loat frames) / 60.0
+  _ := (window c_at camera) gx:r_ender! goblins
+  0 c_at (frames + 1) c_at (3 s_elect state) + 2 s_elect gx:m_etrics @
+}
+
+final := 100000 'u:s_tep p_ower 0 0 0
+frames := 2 s_elect final
+_ := p_rint! "frames " c_at f_ormat frames
+_ := p_rint! "draw calls a frame " c_at f_ormat (f_loat 3 s_elect final) / f_loat 1 m_ax frames
+_ := gx:r_elease! window
+"done"

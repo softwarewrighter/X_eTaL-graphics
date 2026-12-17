@@ -1,0 +1,15 @@
+[package]
+name = "graphics-skinning"
+description = "Skinning on the GPU: a compute pass that writes a skinned mesh's posed vertices where it is drawn from"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+bytemuck.workspace = true
+glam.workspace = true
+graphics-math.workspace = true
+graphics-skin.workspace = true
+wgpu.workspace = true

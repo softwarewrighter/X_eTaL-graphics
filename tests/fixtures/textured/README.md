@@ -1,7 +1,7 @@
 # The textured fixture
 
 `textured.glb` is written by this repository's own code
-(`crates/graphics-gltf/tests/write/`), every byte from formulas there,
+(`crates/graphics-gltf-write`), every byte from formulas there,
 so it is under this repository's license. It holds a cube with every
 texture map glTF has (a checker base color; occlusion, roughness and
 metallic packed in one image; a glowing ring as a JPEG emissive map; a

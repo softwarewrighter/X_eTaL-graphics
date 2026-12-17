@@ -824,9 +824,32 @@ dependencies = [
 name = "graphics-gltf"
 version = "0.1.0"
 dependencies = [
+ "glam",
  "gltf",
+ "graphics-gltf-maps",
+ "graphics-gltf-write",
  "graphics-image",
  "graphics-math",
+ "graphics-skin",
+ "graphics-tree",
+ "serde_json",
+]
+
+[[package]]
+name = "graphics-gltf-maps"
+version = "0.1.0"
+dependencies = [
+ "gltf",
+ "graphics-image",
+ "image",
+]
+
+[[package]]
+name = "graphics-gltf-write"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "gltf",
  "image",
  "serde_json",
 ]
@@ -854,6 +877,8 @@ dependencies = [
  "graphics-math",
  "graphics-metrics",
  "graphics-scenes",
+ "graphics-skin",
+ "graphics-skinning",
  "graphics-targets",
  "graphics-tree",
  "wgpu",
@@ -1064,6 +1089,26 @@ name = "graphics-size"
 version = "0.1.0"
 
 [[package]]
+name = "graphics-skin"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "graphics-math",
+]
+
+[[package]]
+name = "graphics-skinning"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "graphics-math",
+ "graphics-skin",
+ "wgpu",
+]
+
+[[package]]
 name = "graphics-stage"
 version = "0.1.0"
 dependencies = [
@@ -1116,6 +1161,7 @@ dependencies = [
  "bytemuck",
  "glam",
  "graphics-core",
+ "graphics-gltf",
  "graphics-image",
  "graphics-instanced",
  "graphics-lights",
@@ -1125,7 +1171,10 @@ dependencies = [
  "graphics-probe",
  "graphics-room-scene",
  "graphics-scenes",
+ "graphics-skin",
+ "graphics-skinning",
  "graphics-targets",
+ "graphics-tree",
  "naga",
  "pollster",
  "wgpu",

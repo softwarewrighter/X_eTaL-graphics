@@ -1,0 +1,13 @@
+[package]
+name = "graphics-gltf-maps"
+description = "A glTF material's texture maps: the GLB's PNG and JPEG images decoded once, each material's maps with their scale and strength applied"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+gltf.workspace = true
+graphics-image.workspace = true
+image.workspace = true

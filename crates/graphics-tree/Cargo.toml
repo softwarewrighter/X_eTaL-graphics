@@ -10,3 +10,6 @@ repository.workspace = true
 [dependencies]
 glam.workspace = true
 graphics-arrays.workspace = true
+
+[dev-dependencies]
+glam.workspace = true

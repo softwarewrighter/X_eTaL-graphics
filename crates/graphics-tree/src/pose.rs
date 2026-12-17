@@ -5,7 +5,7 @@
 //! its node; its children are carried as if it were not turned.
 
 use glam::{Mat4, Quat, Vec3};
-use graphics_arrays::{TRANSFORM_FLOATS, TransformRow, transforms};
+use graphics_arrays::TransformRow;
 
 use crate::Tree;
 
@@ -67,30 +67,16 @@ impl Tree {
     }
 
     /// The rows to draw at a pose: `values` are the joints' angles (one
-    /// a joint) or a node's local row each (TRANSFORM_FLOATS a node). Colors and hiding come from the local rows, or from the
-    /// rest rows when posed by angles.
+    /// a joint) or a node's local row each (TRANSFORM_FLOATS a node).
+    /// Colors and hiding come from the local rows, or from the rest rows
+    /// when posed by angles.
     pub fn pose(&self, values: &[f64]) -> Result<Vec<TransformRow>, String> {
-        let n = self.len();
-        let (locals, rows) = if values.len() == self.joints() && !self.joints.is_empty() {
-            (self.angled(values)?, self.rest.clone())
-        } else if values.len() == TRANSFORM_FLOATS * n {
-            let rows = transforms(values).map_err(|e| format!("tree pose {e}"))?;
-            (rows.iter().map(matrix).collect(), rows)
-        } else {
-            return Err(format!(
-                "tree pose: {} Floats for {n} nodes: an angle a joint ({}) or a row a node ({})",
-                values.len(),
-                self.joints(),
-                TRANSFORM_FLOATS * n
-            ));
-        };
-        let world = self.world(&locals);
-        Ok(world.iter().zip(&rows).map(|(m, r)| row(m, r)).collect())
+        Ok(self.posed(values)?.rows)
     }
 }
 
 /// A row's transform: scaled, turned (a zero quaternion as none), moved.
-fn matrix(r: &TransformRow) -> Mat4 {
+pub(crate) fn matrix(r: &TransformRow) -> Mat4 {
     let q = Quat::from_xyzw(r[3], r[4], r[5], r[6]);
     let turn = if q.length() > 0.0 {
         q.normalize()
@@ -102,7 +88,7 @@ fn matrix(r: &TransformRow) -> Mat4 {
 }
 
 /// A world transform as a row, with `local`'s color, hidden if it was.
-fn row(m: &Mat4, local: &TransformRow) -> TransformRow {
+pub(crate) fn row(m: &Mat4, local: &TransformRow) -> TransformRow {
     let (s, q, t) = m.to_scale_rotation_translation();
     let hidden = local[3..7].iter().all(|&f| f == 0.0);
     let q = if hidden { [0.0; 4] } else { q.to_array() };

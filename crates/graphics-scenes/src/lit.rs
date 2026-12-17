@@ -20,7 +20,9 @@ const SHADER: &str = concat!(
 pub struct LitMesh {
     /// Opaque, then blended (for a translucent surface).
     pipelines: [wgpu::RenderPipeline; 2],
-    vertices: wgpu::Buffer,
+    /// Its vertices: as uploaded, or a skinned mesh's posed ones
+    /// (graphics-skinning writes them).
+    pub vertices: wgpu::Buffer,
     indices: (wgpu::Buffer, wgpu::IndexFormat),
     index_count: u32,
     uniforms: wgpu::Buffer,

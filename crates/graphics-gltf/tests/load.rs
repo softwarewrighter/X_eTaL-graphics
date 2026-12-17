@@ -120,24 +120,7 @@ fn the_castle_loads_whole() {
 /// The arm's GLB with its JSON chunk changed by `edit`.
 fn edited(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<u8> {
     let bytes = std::fs::read(fixture("robot_arm_rig.glb")).unwrap();
-    let length = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
-    let mut json: serde_json::Value = serde_json::from_slice(&bytes[20..20 + length]).unwrap();
-    edit(&mut json);
-    let mut text = serde_json::to_vec(&json).unwrap();
-    while !text.len().is_multiple_of(4) {
-        text.push(b' ');
-    }
-    let rest = &bytes[20 + length..];
-    let total = 12 + 8 + text.len() + rest.len();
-    let mut out = Vec::new();
-    out.extend(b"glTF");
-    out.extend(2u32.to_le_bytes());
-    out.extend((total as u32).to_le_bytes());
-    out.extend((text.len() as u32).to_le_bytes());
-    out.extend(b"JSON");
-    out.extend(text);
-    out.extend(rest);
-    out
+    graphics_gltf_write::edited(&bytes, edit)
 }
 
 #[test]
@@ -148,7 +131,9 @@ fn an_unchanged_copy_still_loads() {
 #[test]
 fn what_is_not_supported_yet_is_refused_by_name() {
     let err = |edit: fn(&mut serde_json::Value)| parse(&edited(edit)).unwrap_err();
-    assert!(err(|j| j["skins"] = serde_json::json!([{"joints": [1]}])).contains("skins"));
+    let morph =
+        err(|j| j["meshes"][0]["primitives"][0]["targets"] = serde_json::json!([{"POSITION": 0}]));
+    assert!(morph.contains("morph targets"), "{morph}");
     let textures = err(|j| {
         j["images"] = serde_json::json!([{"uri": "wall.png"}]);
         j["textures"] = serde_json::json!([{"source": 0}]);

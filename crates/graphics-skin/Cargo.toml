@@ -1,0 +1,13 @@
+[package]
+name = "graphics-skin"
+description = "Skins: joints, inverse bind matrices and vertex weights, and skinning done on the CPU as the reference"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+bytemuck.workspace = true
+glam.workspace = true
+graphics-math.workspace = true
