@@ -1,5 +1,5 @@
-//! Node trees (try-sculta's ask T2), drawn through the operations:
-//! try-sculta's robot arm (models/gen/robot_arm_rig.sculta, its joint
+//! Node trees (try-3D-modelling-engines' ask T2), drawn through the operations:
+//! try-3D-modelling-engines' robot arm (models/gen/robot_arm_rig.sculta, its joint
 //! table robot_arm_rig.joints.json; mm, z up) built from one unit cube
 //! and one unit cylinder, each part a node placed by its rest row, at
 //! rest and at frame 60 of its own animation (arm_poses.anim.json).

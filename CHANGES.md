@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-23
+
+- 11:01 `docs` try-sculta is now try-3D-modelling-engines: comments, the fixtures' READMEs, the host tests' and demo 08's headers, README, docs/plan.md, docs/xetal-asks.md and the realistic saga's plan and step sources follow; dated history keeps the old names, and the goblin fixture's glTF generator string (written into tests/fixtures/skinned/goblin.glb) stays as written.
+
 ## 2026-12-17
 
 - 13:29 `chore` agentrail: Saga 5 step 12 (skinning) complete.

@@ -1,4 +1,4 @@
-//! A node tree drawn (try-sculta's ask T2): a lit mesh a node (or none,
+//! A node tree drawn (try-3D-modelling-engines' ask T2): a lit mesh a node (or none,
 //! for a node that only carries others), its nodes posed each frame by
 //! local rows or joint angles and composed here; drawn as one set of
 //! full-transform instances a distinct mesh, so a frame is a draw a

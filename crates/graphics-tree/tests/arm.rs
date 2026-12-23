@@ -1,6 +1,6 @@
-//! try-sculta's robot arm (models/gen/robot_arm_rig.joints.json, mm, z
+//! try-3D-modelling-engines' robot arm (models/gen/robot_arm_rig.joints.json, mm, z
 //! up) posed by its own animation's frame 60 (arm_poses.anim.json):
-//! each joint's pivot, carried by its parent, lands where try-sculta's
+//! each joint's pivot, carried by its parent, lands where try-3D-modelling-engines'
 //! check says.
 
 use glam::Vec3;

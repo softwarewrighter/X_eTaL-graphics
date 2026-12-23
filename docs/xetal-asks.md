@@ -14,7 +14,7 @@ both into work/ and builds the extension SDK and loader; `just pins
 
 Since 2026-12-11 (the user's go): XETAL_COMMIT is c8b09e7a, ahead of
 the extensions' bcdd3530, for `d_ata<`, `.xtln` and `[]ARGS`
-(try-sculta's ask T7). `just pins --check` holds that the extensions'
+(try-3D-modelling-engines' ask T7). `just pins --check` holds that the extensions'
 X_eTaL is ours or an ancestor of it; their SDK and loader build on
 ours, their host xetal-x does not (its main.rs predates X_eTaL's
 `Run { args }` and `Drawing::new(.., script)`), so xetal-xg stands in

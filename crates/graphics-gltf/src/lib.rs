@@ -1,4 +1,4 @@
-//! glTF 2.0 binaries (GLB) read into what the renderer draws (try-sculta's
+//! glTF 2.0 binaries (GLB) read into what the renderer draws (try-3D-modelling-engines'
 //! asks T3 and T4): its meshes, each once however many nodes draw it,
 //! with base color, metal-roughness and emissive from their materials
 //! and their textures as maps (base color, metal-roughness, emissive,

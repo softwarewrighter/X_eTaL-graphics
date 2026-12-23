@@ -1,4 +1,4 @@
-//! What try-sculta asked for (its docs/xetal-graphics-asks.md, asks T5 and
+//! What try-3D-modelling-engines asked for (its docs/xetal-graphics-asks.md, asks T5 and
 //! T8), drawn through the operations: a mesh over 65,536 vertices, and
 //! meshes and instances that give off light in fog.
 

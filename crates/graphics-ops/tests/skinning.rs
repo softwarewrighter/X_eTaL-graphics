@@ -1,5 +1,5 @@
-//! Skinned meshes (try-sculta's ask T4), drawn through the operations:
-//! the skinned goblin (tests/fixtures/skinned, try-sculta's goblin with
+//! Skinned meshes (try-3D-modelling-engines' ask T4), drawn through the operations:
+//! the skinned goblin (tests/fixtures/skinned, try-3D-modelling-engines' goblin with
 //! each part weighted wholly to its own node) drawn as the rigid goblin
 //! is, at rest and posed by the same rows; and the tube bent smoothly
 //! where its three joints hand over.
@@ -58,7 +58,7 @@ fn draw(g: &mut Graphics, tree: i64, eye: &[f64]) -> Rgba8 {
 const GOBLIN_EYE: [f64; 5] = [0.0, 0.75, 1.6, 0.0, -10.0];
 
 /// The goblin's turns: a joint's name, its pivot and axis (the GLB's
-/// frame, y up; from try-sculta's goblin_rig.joints.json), degrees.
+/// frame, y up; from try-3D-modelling-engines' goblin_rig.joints.json), degrees.
 const TURNS: [(&str, [f32; 3], [f32; 3], f32); 5] = [
     ("spine", [0.0, 0.46, 0.0], [1.0, 0.0, 0.0], 15.0),
     ("neck", [0.0, 0.78, 0.02], [0.0, 1.0, 0.0], 40.0),

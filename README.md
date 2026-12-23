@@ -418,7 +418,7 @@ demos/                   demos written in X_eTaL (run with xetal-xg)
 web/                     the live page's HTML (trunk); pages/ is its build, published
 shaders/wgsl/            WGSL shaders (validated by naga in the tests; lib/: shared lighting)
 tests/golden/            golden images
-tests/fixtures/          models the tests load (sculta/: try-sculta's GLBs; textured/: a GLB with every map; skinned/: a skinned tube and goblin; the last two written by graphics-gltf-write)
+tests/fixtures/          models the tests load (sculta/: try-3D-modelling-engines' GLBs; textured/: a GLB with every map; skinned/: a skinned tube and goblin; the last two written by graphics-gltf-write)
 reg/                     reg-rs goldens for the command line
 levels/                  grid maps (the maze); the rooms' map and the GLB made from it (just rooms-glb)
 sagas/                   saga plans kept for later (just start-saga NAME)
@@ -475,7 +475,7 @@ Floats, as above), optionally followed by a joint (an axis and a pivot
 in the node's frame, and the angle the part was built at). A frame
 then poses it with one angle a joint, or with a local transform a
 node; the renderer composes them, and draws once a mesh however many
-nodes share it. The tests build try-sculta's robot arm this way:
+nodes share it. The tests build try-3D-modelling-engines' robot arm this way:
 
 ```
 arm := nodes gx:t_ree! rows            ## n by 2, and n by 13 or n by 20
@@ -672,7 +672,7 @@ XETAL_FRAMES=DIR just xg FILE             # save each frame as DIR/graphics-W-N.
   saved in `work/demos/` and match the rooms goldens. Run it from the
   repository's root.
 - `demos/08-animation.xtl`: two goblins side by side. On the left is
-  try-sculta's rigid goblin, a node a part; on the right the same
+  try-3D-modelling-engines' rigid goblin, a node a part; on the right the same
   goblin is one skinned mesh a part (`tests/fixtures/skinned/goblin.glb`),
   moved by its joints on the GPU. Every frame the program works out its
   joints' turns about their pivots (the spine and neck sway, the left

@@ -1,4 +1,4 @@
-//! How a lit thing's surface answers the light (try-sculta's ask T6, as
+//! How a lit thing's surface answers the light (try-3D-modelling-engines' ask T6, as
 //! glTF's metal-roughness material): the light it gives off, how metal
 //! and how rough it is, and how opaque. Plain surfaces (no material
 //! given) keep the diffuse lighting every scene had before; a material

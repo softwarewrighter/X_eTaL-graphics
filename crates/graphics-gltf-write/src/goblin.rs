@@ -1,4 +1,4 @@
-//! try-sculta's goblin skinned: every part moved to where it stands at
+//! try-3D-modelling-engines' goblin skinned: every part moved to where it stands at
 //! rest and weighted wholly to its own node, every node a joint bound
 //! where it stands at rest. Posed by the rows that pose the rigid goblin,
 //! it is drawn as that goblin is.
@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use crate::Glb;
 
-/// The goblin in `rigid` (try-sculta's goblin_rig.glb) made skinned.
+/// The goblin in `rigid` (try-3D-modelling-engines' goblin_rig.glb) made skinned.
 pub fn goblin(rigid: &[u8]) -> Result<Vec<u8>, String> {
     let gltf = gltf::Gltf::from_slice(rigid).map_err(|e| e.to_string())?;
     let blob = gltf.blob.as_deref().ok_or("no binary chunk")?;

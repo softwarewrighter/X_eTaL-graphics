@@ -1,4 +1,4 @@
-//! Instances with full transforms (try-sculta's ask T1), drawn through
+//! Instances with full transforms (try-3D-modelling-engines' ask T1), drawn through
 //! the operations: the 100-cube field written as quaternions and three
 //! scales draws as it does with yaw and one scale, and unit boxes
 //! stretched and tilted make a small city block.

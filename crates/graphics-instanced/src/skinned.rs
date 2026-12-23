@@ -1,4 +1,4 @@
-//! A rig's skinned meshes (try-sculta's ask T4): each drawn as a set of
+//! A rig's skinned meshes (try-3D-modelling-engines' ask T4): each drawn as a set of
 //! one row from the vertices its skinning pass writes, posed by the
 //! values that pose the rig's nodes (the joints' world transforms times
 //! their inverse binds), so a rigid rig and a skinned one animate alike.

@@ -1,4 +1,4 @@
-## try-sculta's ask T4 from X_eTaL: graphics-ops' skinning goldens.
+## try-3D-modelling-engines' ask T4 from X_eTaL: graphics-ops' skinning goldens.
 ## The skinned goblin (tests/fixtures/skinned: each part weighted
 ## wholly to its own node) at rest (work/skinning/rest.png, the rigid
 ## goblin's golden); the rigid and the skinned goblin posed by the same

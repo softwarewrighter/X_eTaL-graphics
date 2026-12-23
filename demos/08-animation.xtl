@@ -1,5 +1,5 @@
 ## 08 animation: two goblins, posed alike every frame by the same rows.
-## The one on the left is try-sculta's rigid goblin, a part a node; the
+## The one on the left is try-3D-modelling-engines' rigid goblin, a part a node; the
 ## one on the right is the same goblin made one skinned mesh a part
 ## (tests/fixtures/skinned/goblin.glb), each vertex weighted to its
 ## node: its joints move it on the GPU. Every frame the joints' turns
@@ -19,7 +19,7 @@ rigid := gx:g_ltf! "tests/fixtures/sculta/goblin_rig.glb"
 skinned := gx:g_ltf! "tests/fixtures/skinned/goblin.glb"
 
 ### A turn: a joint's pivot and axis (the GLB's frame, y up; from
-## try-sculta's goblin_rig.joints.json) and an angle in degrees, as the
+## try-3D-modelling-engines' goblin_rig.joints.json) and an angle in degrees, as the
 ## change to its node's rest row: the quaternion from 0 0 0 1, and the
 ## place moved by p - R p so that it turns about the pivot.
 

@@ -1,10 +1,10 @@
-## try-sculta's ask T2 from X_eTaL: graphics-ops' tree-arm goldens.
-## try-sculta's robot arm (models/gen/robot_arm_rig.sculta and its joint
+## try-3D-modelling-engines' ask T2 from X_eTaL: graphics-ops' tree-arm goldens.
+## try-3D-modelling-engines' robot arm (models/gen/robot_arm_rig.sculta and its joint
 ## table; mm, z up) built from one unit box and one unit cylinder, a
 ## node a part, under six joint nodes: the base (a thousandth, z up
 ## turned to y up) and the waist, shoulder, elbow, wrist pitch and
 ## wrist roll. Saved at rest (work/trees/rest.png), at frame 60 of
-## try-sculta's arm_poses.anim.json (work/trees/posed.png), and posed at
+## try-3D-modelling-engines' arm_poses.anim.json (work/trees/posed.png), and posed at
 ## its rest angles (work/trees/again.png, the rest picture again).
 
 "gx:" u_se< "Graphics"

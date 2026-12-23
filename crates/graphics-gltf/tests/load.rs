@@ -1,4 +1,4 @@
-//! Loading try-sculta's GLBs (tests/fixtures/sculta): their nodes as a
+//! Loading try-3D-modelling-engines' GLBs (tests/fixtures/sculta): their nodes as a
 //! tree, parents first, meshes once, colors and glow from materials;
 //! and what is not supported yet refused by name.
 

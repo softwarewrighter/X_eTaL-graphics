@@ -1,5 +1,5 @@
-//! glTF models (try-sculta's ask T3), drawn through the operations:
-//! try-sculta's robot arm, goblin and coastal castle
+//! glTF models (try-3D-modelling-engines' ask T3), drawn through the operations:
+//! try-3D-modelling-engines' robot arm, goblin and coastal castle
 //! (tests/fixtures/sculta) loaded as node trees, a node turned by name;
 //! and the textured fixture (tests/fixtures/textured) with its maps.
 
