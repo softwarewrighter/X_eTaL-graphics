@@ -1,0 +1,1 @@
+Unplanned, the user's request (2026-12-23): softwarewrighter/try-sculta (formerly try-forma) is now softwarewrighter/try-3D-modelling-engines; references here follow it (comments, READMEs, docs, saga sources), dated history and the goblin fixture's generator string kept.

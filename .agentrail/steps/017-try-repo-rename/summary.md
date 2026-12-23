@@ -1,0 +1,1 @@
+References to try-sculta/try-forma updated to try-3D-modelling-engines (comments, READMEs, docs, saga sources); dated history and the goblin.glb generator string kept. Root and extension clippy clean; graphics-tree, -gltf, -skin tests pass; host not built here (crates.io index lacks anstyle-query 1.1.6, before this change too).
